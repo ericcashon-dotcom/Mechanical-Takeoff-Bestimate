@@ -1,0 +1,278 @@
+{
+  "reps": 3,
+  "rows": [
+    {
+      "workload": "200 x 64 KB, one at a time",
+      "transport": "handle+stream",
+      "totalMs": {
+        "min": 343.3,
+        "median": 364.7
+      },
+      "perRangeMs": {
+        "min": 1.72,
+        "median": 1.82
+      },
+      "mbPerSec": 34
+    },
+    {
+      "workload": "200 x 64 KB, one at a time",
+      "transport": "handle+buffer",
+      "totalMs": {
+        "min": 388.6,
+        "median": 396.3
+      },
+      "perRangeMs": {
+        "min": 1.94,
+        "median": 1.98
+      },
+      "mbPerSec": 32
+    },
+    {
+      "workload": "200 x 64 KB, one at a time",
+      "transport": "handle+net.fetch",
+      "totalMs": {
+        "min": 562.3,
+        "median": 567.6
+      },
+      "perRangeMs": {
+        "min": 2.81,
+        "median": 2.84
+      },
+      "mbPerSec": 22
+    },
+    {
+      "workload": "200 x 64 KB, one at a time",
+      "transport": "registerSource",
+      "totalMs": {
+        "min": 256.4,
+        "median": 258
+      },
+      "perRangeMs": {
+        "min": 1.28,
+        "median": 1.29
+      },
+      "mbPerSec": 48
+    },
+    {
+      "workload": "200 x 64 KB, one at a time",
+      "transport": "ipc invoke",
+      "totalMs": {
+        "min": 135.4,
+        "median": 151.7
+      },
+      "perRangeMs": {
+        "min": 0.68,
+        "median": 0.76
+      },
+      "mbPerSec": 82
+    },
+    {
+      "workload": "200 x 64 KB, 4 in flight",
+      "transport": "handle+stream",
+      "totalMs": {
+        "min": 209.2,
+        "median": 227.9
+      },
+      "perRangeMs": {
+        "min": 1.05,
+        "median": 1.14
+      },
+      "mbPerSec": 55
+    },
+    {
+      "workload": "200 x 64 KB, 4 in flight",
+      "transport": "handle+buffer",
+      "totalMs": {
+        "min": 211.4,
+        "median": 229.9
+      },
+      "perRangeMs": {
+        "min": 1.06,
+        "median": 1.15
+      },
+      "mbPerSec": 54
+    },
+    {
+      "workload": "200 x 64 KB, 4 in flight",
+      "transport": "handle+net.fetch",
+      "totalMs": {
+        "min": 307.6,
+        "median": 332.5
+      },
+      "perRangeMs": {
+        "min": 1.54,
+        "median": 1.66
+      },
+      "mbPerSec": 38
+    },
+    {
+      "workload": "200 x 64 KB, 4 in flight",
+      "transport": "registerSource",
+      "totalMs": {
+        "min": 145.3,
+        "median": 153.1
+      },
+      "perRangeMs": {
+        "min": 0.73,
+        "median": 0.77
+      },
+      "mbPerSec": 82
+    },
+    {
+      "workload": "200 x 64 KB, 4 in flight",
+      "transport": "ipc invoke",
+      "totalMs": {
+        "min": 49.2,
+        "median": 65.8
+      },
+      "perRangeMs": {
+        "min": 0.25,
+        "median": 0.33
+      },
+      "mbPerSec": 190
+    },
+    {
+      "workload": "50 x 1 MB, one at a time",
+      "transport": "handle+stream",
+      "totalMs": {
+        "min": 363.9,
+        "median": 376.4
+      },
+      "perRangeMs": {
+        "min": 7.28,
+        "median": 7.53
+      },
+      "mbPerSec": 133
+    },
+    {
+      "workload": "50 x 1 MB, one at a time",
+      "transport": "handle+buffer",
+      "totalMs": {
+        "min": 373.8,
+        "median": 399.8
+      },
+      "perRangeMs": {
+        "min": 7.48,
+        "median": 8
+      },
+      "mbPerSec": 125
+    },
+    {
+      "workload": "50 x 1 MB, one at a time",
+      "transport": "handle+net.fetch",
+      "totalMs": {
+        "min": 518.5,
+        "median": 532.4
+      },
+      "perRangeMs": {
+        "min": 10.37,
+        "median": 10.65
+      },
+      "mbPerSec": 94
+    },
+    {
+      "workload": "50 x 1 MB, one at a time",
+      "transport": "registerSource",
+      "totalMs": {
+        "min": 317.2,
+        "median": 321.1
+      },
+      "perRangeMs": {
+        "min": 6.34,
+        "median": 6.42
+      },
+      "mbPerSec": 156
+    },
+    {
+      "workload": "50 x 1 MB, one at a time",
+      "transport": "ipc invoke",
+      "totalMs": {
+        "min": 267,
+        "median": 271.8
+      },
+      "perRangeMs": {
+        "min": 5.34,
+        "median": 5.44
+      },
+      "mbPerSec": 184
+    }
+  ],
+  "wholeFile": [
+    {
+      "transport": "handle+stream",
+      "status": 200,
+      "bytes": 314572800,
+      "ms": 514,
+      "mbPerSec": 583,
+      "mainRssMb": {
+        "before": 243,
+        "peak": 259
+      },
+      "allProcessesMb": {
+        "before": 893,
+        "peak": 916
+      }
+    },
+    {
+      "transport": "handle+buffer",
+      "status": 200,
+      "bytes": 314572800,
+      "ms": 506,
+      "mbPerSec": 593,
+      "mainRssMb": {
+        "before": 215,
+        "peak": 252
+      },
+      "allProcessesMb": {
+        "before": 824,
+        "peak": 984
+      }
+    },
+    {
+      "transport": "handle+net.fetch",
+      "status": 200,
+      "bytes": 314572800,
+      "ms": 1106,
+      "mbPerSec": 271,
+      "mainRssMb": {
+        "before": 250,
+        "peak": 280
+      },
+      "allProcessesMb": {
+        "before": 992,
+        "peak": 1041
+      }
+    },
+    {
+      "transport": "registerSource",
+      "status": 200,
+      "bytes": 314572800,
+      "ms": 334,
+      "mbPerSec": 898,
+      "mainRssMb": {
+        "before": 230,
+        "peak": 232
+      },
+      "allProcessesMb": {
+        "before": 833,
+        "peak": 1164
+      }
+    }
+  ],
+  "memoryMb": {
+    "before": {
+      "mainRssMb": 178,
+      "totalMb": 558
+    },
+    "afterRanges": {
+      "mainRssMb": 243,
+      "totalMb": 893
+    },
+    "afterWholeFile": {
+      "mainRssMb": 230,
+      "totalMb": 847
+    }
+  },
+  "corsPreflightsSeen": 0,
+  "handlerRequests": 4104
+}

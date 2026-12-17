@@ -1,0 +1,253 @@
+### ls -l release
+  total 238524
+  -rw-r--r-- 1 root root 141766100 Dec 17 22:03 Pipe-Takeoff-0.0.1-win-x64.zip
+  -rw-r--r-- 1 root root 102458636 Dec 17 22:05 Pipe-Takeoff-Setup-0.0.1-x64.exe
+  -rw-r--r-- 1 root root      7617 Dec 17 22:05 builder-debug.yml
+  drwxr-xr-x 4 root root      4096 Dec 17 22:02 win-unpacked
+### sizes and sha256
+  102458636 release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  141766100 release/Pipe-Takeoff-0.0.1-win-x64.zip
+  250901504 release/win-unpacked/Pipe Takeoff.exe
+  259866 release/win-unpacked/resources/app.asar
+  39ce1fc1da7b8402116a3f9841b457b2ff1781da243005606618a2ca70cca64c  release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  a407541c879f1e6454ad15a1fac96f104b06273e8e862541554a4f048f266d3a  release/Pipe-Takeoff-0.0.1-win-x64.zip
+### file
+  release/Pipe-Takeoff-Setup-0.0.1-x64.exe: PE32 executable (GUI) Intel 80386, for MS Windows, Nullsoft Installer self-extracting archive, 5 sections
+  release/win-unpacked/Pipe Takeoff.exe:    PE32+ executable (GUI) x86-64, for MS Windows, 15 sections
+  release/win-unpacked/resources/app.asar:  Electron ASAR archive, header length: 2155 bytes
+### win-unpacked: file count, total size, top-level listing
+  files: 18  bytes: 324622139
+        1096 ./LICENSE.electron.txt
+     5716797 ./LICENSES.chromium.html
+   250901504 ./Pipe Takeoff.exe
+      568479 ./chrome_100_percent.pak
+      927818 ./chrome_200_percent.pak
+     4753864 ./d3dcompiler_47.dll
+    25784320 ./dxcompiler.dll
+      425472 ./electron_wer.dll
+     3098112 ./ffmpeg.dll
+    10824576 ./icudtl.dat
+      592299 ./locales/en-US.pak
+    13225326 ./resources.pak
+      259866 ./resources/app.asar
+      374568 ./snapshot_blob.bin
+      753600 ./v8_context_snapshot.bin
+     5456896 ./vk_swiftshader.dll
+         106 ./vk_swiftshader_icd.json
+      957440 ./vulkan-1.dll
+### forbidden files (auto-update leftovers) anywhere in release/
+  (end of list)
+### 7z l installer
+  
+  7-Zip 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20
+   64-bit locale=C.UTF-8 Threads:4 OPEN_MAX:20000
+  
+  Scanning the drive for archives:
+  1 file, 102458636 bytes (98 MiB)
+  
+  Listing archive: release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  
+  --
+  Path = release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  Type = Nsis
+  Physical Size = 102458636
+  Method = Deflate
+  Solid = -
+  Headers Size = 122912
+  Embedded Stub Size = 48128
+  SubType = NSIS-3 Unicode
+  
+     Date      Time    Attr         Size   Compressed  Name
+  ------------------- ----- ------------ ------------  ------------------------
+                      .....                      6931  $PLUGINSDIR/System.dll
+                      .....                     45608  $PLUGINSDIR/StdUtils.dll
+                      .....                      4615  $PLUGINSDIR/SpiderBanner.dll
+                      .....                      3299  $PLUGINSDIR/nsExec.dll
+  2026-12-17 22:05:24 .....    101968915    101968915  $PLUGINSDIR/app-64.7z
+                      .....                    242382  $PLUGINSDIR/nsis7z.dll
+  2026-12-17 22:05:24 .....                    109190  $R0/Uninstall Pipe Takeoff.exe
+                      .....                      1080  $PLUGINSDIR/WinShell.dll
+  ------------------- ----- ------------ ------------  ------------------------
+  2026-12-17 22:05:24          101968915    102382020  8 files
+### installer payload files
+        9216 ./$PLUGINSDIR/SpiderBanner.dll
+      102400 ./$PLUGINSDIR/StdUtils.dll
+       12288 ./$PLUGINSDIR/System.dll
+        3072 ./$PLUGINSDIR/WinShell.dll
+   101968915 ./$PLUGINSDIR/app-64.7z
+        6656 ./$PLUGINSDIR/nsExec.dll
+      434176 ./$PLUGINSDIR/nsis7z.dll
+      130374 ./$R0/Uninstall Pipe Takeoff.exe
+### 7z l app-64.7z (the application payload inside the installer)
+  
+  7-Zip 23.01 (x64) : Copyright (c) 1999-2023 Igor Pavlov : 2023-06-20
+   64-bit locale=C.UTF-8 Threads:4 OPEN_MAX:20000
+  
+  Scanning the drive for archives:
+  1 file, 101968915 bytes (98 MiB)
+  
+  Listing archive: /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/inspect-scratch/installer/$PLUGINSDIR/app-64.7z
+  
+  --
+  Path = /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/inspect-scratch/installer/$PLUGINSDIR/app-64.7z
+  Type = 7z
+  Physical Size = 101968915
+  Headers Size = 549
+  Method = LZMA2:28 BCJ
+  Solid = +
+  Blocks = 1
+  
+     Date      Time    Attr         Size   Compressed  Name
+  ------------------- ----- ------------ ------------  ------------------------
+                      D....            0            0  locales
+                      D....            0            0  resources
+                      ....A         1096    101968366  LICENSE.electron.txt
+                      ....A      5716797               LICENSES.chromium.html
+                      ....A    250901504               Pipe Takeoff.exe
+                      ....A       568479               chrome_100_percent.pak
+                      ....A       927818               chrome_200_percent.pak
+                      ....A      4753864               d3dcompiler_47.dll
+                      ....A     25784320               dxcompiler.dll
+                      ....A       425472               electron_wer.dll
+                      ....A      3098112               ffmpeg.dll
+                      ....A     10824576               icudtl.dat
+                      ....A       592299               locales/en-US.pak
+                      ....A       259866               resources/app.asar
+                      ....A     13225326               resources.pak
+                      ....A       374568               snapshot_blob.bin
+                      ....A       753600               v8_context_snapshot.bin
+                      ....A      5456896               vk_swiftshader.dll
+                      ....A          106               vk_swiftshader_icd.json
+                      ....A       957440               vulkan-1.dll
+  ------------------- ----- ------------ ------------  ------------------------
+                               324622139    101968366  18 files, 2 folders
+### zip listing (summary + entries)
+  Type = zip
+  Physical Size = 141766100
+  
+     Date      Time    Attr         Size   Compressed  Name
+  ------------------- ----- ------------ ------------  ------------------------
+  2026-12-17 22:02:26 .....         1096          626  LICENSE.electron.txt
+  2026-12-17 22:02:26 .....      5716797       659839  LICENSES.chromium.html
+  2026-12-17 22:02:30 .....    250901504    105774293  Pipe Takeoff.exe
+  2026-12-17 22:02:28 .....       568479       546695  chrome_100_percent.pak
+  2026-12-17 22:02:26 .....       927818       889423  chrome_200_percent.pak
+  2026-12-17 22:02:28 .....      4753864      2076447  d3dcompiler_47.dll
+  2026-12-17 22:02:28 .....     25784320      9886532  dxcompiler.dll
+  2026-12-17 22:02:28 .....       425472       186956  electron_wer.dll
+  2026-12-17 22:02:26 .....      3098112      1218308  ffmpeg.dll
+  2026-12-17 22:02:26 .....     10824576      4395601  icudtl.dat
+  2026-12-17 22:02:29 D....            0            0  locales
+  2026-12-17 22:02:26 .....       592299       184753  locales/en-US.pak
+  2026-12-17 22:02:28 D....            0            0  resources
+  2026-12-17 22:02:28 .....       259866        78184  resources/app.asar
+  2026-12-17 22:02:26 .....     13225326     13130132  resources.pak
+  2026-12-17 22:02:26 .....       374568        79745  snapshot_blob.bin
+  2026-12-17 22:02:26 .....       753600       203853  v8_context_snapshot.bin
+  2026-12-17 22:02:28 .....      5456896      2094185  vk_swiftshader.dll
+  2026-12-17 22:02:26 .....          106           89  vk_swiftshader_icd.json
+  2026-12-17 22:02:26 .....       957440       357519  vulkan-1.dll
+  ------------------- ----- ------------ ------------  ------------------------
+  2026-12-17 22:02:30          324622139    141763180  18 files, 2 folders
+### asar list
+  /dist
+  /dist/main
+  /dist/main/main.cjs
+  /dist/preload
+  /dist/preload/preload.cjs
+  /dist/renderer
+  /dist/renderer/assets
+  /dist/renderer/assets/add-DkMAU0Nf.wasm
+  /dist/renderer/assets/echo.worker-CxnEn2Lo.js
+  /dist/renderer/assets/index-9XHELENc.css
+  /dist/renderer/assets/index-CJ5FotO3.js
+  /dist/renderer/index.html
+  /package.json
+  package.json in asar:
+    {
+      "name": "pipe-takeoff-toolchain-spike",
+      "productName": "Pipe Takeoff",
+      "version": "0.0.1",
+      "description": "Throwaway spike: Electron toolchain for Pipe Takeoff",
+      "private": true,
+      "type": "module",
+      "author": "Pipe Takeoff",
+      "main": "dist/main/main.cjs"
+    }### URLs inside the files of app.asar (host, count)
+       18 http://www.w3.org
+        2 https://example.invalid
+        2 https://react.dev
+### fuses
+  Analyzing app: Pipe Takeoff.exe
+  Fuse Version: v1
+    RunAsNode is Disabled
+    EnableCookieEncryption is Disabled
+    EnableNodeOptionsEnvironmentVariable is Disabled
+    EnableNodeCliInspectArguments is Enabled
+    EnableEmbeddedAsarIntegrityValidation is Disabled
+    OnlyLoadAppFromAsar is Enabled
+    LoadBrowserProcessSpecificV8Snapshot is Disabled
+    GrantFileProtocolExtraPrivileges is Disabled
+    undefined is Enabled
+### icon groups and version resources (wrestool -l)
+  -- release/win-unpacked/Pipe Takeoff.exe
+           1 --type=14 --name=1 --language=1033
+           1 --type=16 --name=1 --language=1033
+           1 --type=24 --name=1 --language=1033
+           1 --type=3 --name=1 --language=1033
+           1 --type=3 --name=2 --language=1033
+           1 --type=3 --name=3 --language=1033
+           1 --type=3 --name=4 --language=1033
+           1 --type=3 --name=5 --language=1033
+           1 --type=3 --name=6 --language=1033
+           1 --type=3 --name=7 --language=1033
+  -- release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+           1 --type=14 --name=103 --language=1033
+           1 --type=16 --name=1 --language=1033
+           1 --type=24 --name=1 --language=1033
+           1 --type=3 --name=1 --language=1033
+           1 --type=3 --name=2 --language=1033
+           1 --type=3 --name=3 --language=1033
+           1 --type=3 --name=4 --language=1033
+           1 --type=3 --name=5 --language=1033
+           1 --type=3 --name=6 --language=1033
+           1 --type=3 --name=7 --language=1033
+  -- /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/inspect-scratch/installer/$R0/Uninstall Pipe Takeoff.exe
+           1 --type=14 --name=103 --language=1033
+           1 --type=16 --name=1 --language=1033
+           1 --type=24 --name=1 --language=1033
+           1 --type=3 --name=1 --language=1033
+           1 --type=3 --name=2 --language=1033
+           1 --type=3 --name=3 --language=1033
+           1 --type=3 --name=4 --language=1033
+           1 --type=3 --name=5 --language=1033
+           1 --type=3 --name=6 --language=1033
+           1 --type=3 --name=7 --language=1033
+### icon sizes embedded in the app exe
+  Pipe Takeoff.exe_14_1.ico: 16x16 24x24 32x32 48x48 64x64 128x128 256x256 
+### version strings and manifest of the app exe
+  CompanyName	CompanyShortName
+  InternalName	ProductName
+  ProductShortName	ProductVersion
+  FileDescription	FileVersion
+  OriginalFilename	SpecialBuild
+  CompanyName	Pipe Takeoff
+  FileDescription	Pipe Takeoff
+  FileVersion	0.0.1
+  InternalName	Pipe Takeoff
+  LegalCopyright	Copyright (c) 2026 Pipe Takeoff
+  OriginalFilename	ProductName
+  Pipe Takeoff	ProductVersion
+  0.0.1.0	
+  manifest: <dpiAware>true/pm</dpiAware>
+  manifest: <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+### version strings and manifest of the installer
+  CompanyName	Pipe Takeoff
+  FileDescription	Throwaway spike: Electron toolchain for Pipe Takeoff
+  FileVersion	0.0.1
+  LegalCopyright	Copyright (c) 2026 Pipe Takeoff
+  ProductName	Pipe Takeoff
+  ProductVersion	0.0.1
+  manifest: <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+### locales shipped
+  en-US.pak

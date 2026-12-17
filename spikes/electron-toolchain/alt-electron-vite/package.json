@@ -1,0 +1,17 @@
+{
+  "name": "pipe-takeoff-electron-vite-variant",
+  "productName": "Pipe Takeoff",
+  "version": "0.0.1",
+  "description": "Comparison only: the same app built with electron-vite instead of vite + esbuild",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "build": "electron-vite build"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "electron-vite": "6.0.0",
+    "vite": "8.4.4"
+  }
+}

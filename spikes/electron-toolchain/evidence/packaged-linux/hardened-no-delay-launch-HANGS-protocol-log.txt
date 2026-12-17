@@ -1,0 +1,23 @@
+2026-12-17T21:40:28.585Z pw:browser <launching> /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/release-linux-fuses/linux-unpacked/pipe-takeoff-toolchain-spike --no-sandbox --inspect=0 --remote-debugging-port=0 --user-data-dir=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/e2e/userdata-bJHxRd
+2026-12-17T21:40:28.591Z pw:browser <launched> pid=18460
+2026-12-17T21:40:28.614Z pw:browser [pid=18460][err] [18460:1217/214028.611840:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-17T21:40:28.614Z pw:browser [pid=18460][err] [18460:1217/214028.611884:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-17T21:40:28.634Z pw:browser [pid=18460][err] Debugger listening on ws://127.0.0.1:37539/00900e19-20d2-45c3-9b7e-9471c41c7d77
+2026-12-17T21:40:28.634Z pw:browser [pid=18460][err] For help, see: https://nodejs.org/learn/getting-started/debugging
+2026-12-17T21:40:28.634Z pw:browser <ws connecting> ws://127.0.0.1:37539/00900e19-20d2-45c3-9b7e-9471c41c7d77
+2026-12-17T21:40:28.639Z pw:browser <ws connected> ws://127.0.0.1:37539/00900e19-20d2-45c3-9b7e-9471c41c7d77
+2026-12-17T21:40:28.640Z pw:browser [pid=18460][err] Debugger attached.
+2026-12-17T21:40:28.679Z pw:browser [pid=18460][err] [18460:1217/214028.679232:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-17T21:40:28.679Z pw:browser [pid=18460][err] [18460:1217/214028.679254:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-17T21:40:28.680Z pw:browser [pid=18460][err] 
+2026-12-17T21:40:28.681Z pw:browser [pid=18460][err] DevTools listening on ws://127.0.0.1:38117/devtools/browser/1e9ebe5f-af01-4f07-ac9d-5fcb0587c29b
+2026-12-17T21:40:28.681Z pw:browser <ws connecting> ws://127.0.0.1:38117/devtools/browser/1e9ebe5f-af01-4f07-ac9d-5fcb0587c29b
+2026-12-17T21:40:28.700Z pw:browser [pid=18460][err] [18460:1217/214028.700898:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-17T21:40:28.701Z pw:browser [pid=18460][err] [18460:1217/214028.701869:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-17T21:40:28.708Z pw:browser [pid=18460][err] [18460:1217/214028.708238:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-17T21:40:28.712Z pw:browser <ws connected> ws://127.0.0.1:38117/devtools/browser/1e9ebe5f-af01-4f07-ac9d-5fcb0587c29b
+2026-12-17T21:40:36.578Z pw:browser [pid=18460] <kill>
+2026-12-17T21:40:36.578Z pw:browser [pid=18460] <will force kill>
+  +8011 ms FAILED: TimeoutError: electron.launch: Timeout 8000ms exceeded.
+RESULT fail mode=app
+

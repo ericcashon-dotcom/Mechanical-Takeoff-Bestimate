@@ -1,0 +1,12 @@
+{
+  "trials": 20,
+  "previousFileIntact": 13,
+  "newFileComplete": 0,
+  "corrupt": 7,
+  "killedWhileTempFilePartlyWritten": 0,
+  "killedWithTempFileLeft": 0,
+  "stageWhenKilled": {
+    "writeFile": 20
+  },
+  "exampleCorruption": "does not parse (0 chars): Unexpected end of JSON input"
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
+    "tsBuildInfoFile": "./tmp/tsbuildinfo/e2e.tsbuildinfo"
+  },
+  "include": [
+    "tests/e2e",
+    "src/renderer/src/env.d.ts",
+    "src/shared"
+  ]
+}

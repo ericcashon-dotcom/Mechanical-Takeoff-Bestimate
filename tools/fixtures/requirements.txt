@@ -1,0 +1,25 @@
+# Pinned environment for tools/fixtures (Python 3.13). Exact versions on purpose:
+# the fixtures are only byte-for-byte reproducible with exactly these wheels.
+#
+#   python3.13 -m venv tools/fixtures/.venv
+#   tools/fixtures/.venv/bin/pip install -r tools/fixtures/requirements.txt
+#
+# generate.py refuses to run when the installed versions differ from this file.
+
+# --- the generator ---
+numpy==2.5.3
+pillow==13.0.0
+reportlab==5.0.1
+pikepdf==10.18.4
+
+# --- verify.py only: the independent renderer (MuPDF). ---
+# PyMuPDF is AGPL / commercial dual-licensed. It is a development-time checker
+# here and must never be imported by, or shipped with, the product.
+# Do not move to PyMuPDF 2.x without looking first: 2.2 pulled in a large
+# machine-learning dependency stack (onnxruntime and friends) when tried here.
+pymupdf==1.28.2
+
+# --- transitive dependencies, pinned so a rebuild gets the same wheels ---
+charset-normalizer==3.5.3   # reportlab
+lxml==6.2.1                 # pikepdf
+packaging==26.4             # pikepdf

@@ -1,0 +1,23 @@
+
+> pipe-takeoff-toolchain-spike@0.0.1 package:win
+> electron-builder --win --x64 --config electron-builder.yml
+
+  • electron-builder  version=26.18.0 os=6.18.44-fc-v2771
+  • loaded configuration  file=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout/electron-builder.yml
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=win32 arch=x64 electron=45.8.1 appOutDir=release/win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout/release/win-unpacked
+  • searching for node modules  pm=npm searchDir=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout
+  • no node modules found in collection, trying next search directory  pm=npm searchDir=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout
+  • searching for node modules  pm=traversal searchDir=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout
+  • using manual traversal of node_modules to build dependency tree
+  • no node modules found in collection, trying next search directory  pm=traversal searchDir=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout
+  • no node modules returned while searching directories  searchDirectories=[""]
+  • updating asar integrity executable resource  executablePath=release/win-unpacked/Pipe Takeoff.exe
+  • executing @electron/fuses  electronPath=release/win-unpacked/Pipe Takeoff.exe
+  • file signing skipped via signExecutable configuration  file=release/win-unpacked/Pipe Takeoff.exe
+  • building        target=zip arch=x64 file=release/Pipe-Takeoff-0.0.1-win-x64.zip
+  • building        target=nsis file=release/Pipe-Takeoff-Setup-0.0.1-x64.exe archs=x64 oneClick=true perMachine=false
+  • file signing skipped via signExecutable configuration  file=release/Pipe-Takeoff-Setup-0.0.1-x64.__uninstaller.exe
+  • file signing skipped via signExecutable configuration  file=release/Pipe-Takeoff-Setup-0.0.1-x64.exe

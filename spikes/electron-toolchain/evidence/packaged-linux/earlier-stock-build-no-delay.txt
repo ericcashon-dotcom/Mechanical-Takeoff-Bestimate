@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/e2e/app.spec.ts:14:5 › renderer loaded via "app" › starts into a window; worker, wasm, CSP and canvas self-checks pass (453ms)
+  ✓  2 tests/e2e/app.spec.ts:14:5 › renderer loaded via "file" › starts into a window; worker, wasm, CSP and canvas self-checks pass (402ms)
+  ✓  3 tests/e2e/app.spec.ts:14:5 › renderer loaded via "source" › starts into a window; worker, wasm, CSP and canvas self-checks pass (391ms)
+
+  3 passed (1.6s)

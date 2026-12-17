@@ -1,0 +1,76 @@
+=== npm install typescript@7.1.2
+npm warn Found: typescript@6.0.3
+npm warn node_modules/typescript
+npm warn   peer typescript@">=4.8.4 <6.1.0" from @typescript-eslint/eslint-plugin@8.76.0
+npm warn   node_modules/@typescript-eslint/eslint-plugin
+npm warn     @typescript-eslint/eslint-plugin@"8.76.0" from typescript-eslint@8.76.0
+npm warn     node_modules/typescript-eslint
+npm warn   9 more (@typescript-eslint/parser, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.76.0
+npm warn node_modules/typescript-eslint
+npm warn   dev typescript-eslint@"8.76.0" from the root project
+npm warn ERESOLVE overriding peer dependency
+npm warn ERESOLVE overriding peer dependency
+npm warn ERESOLVE overriding peer dependency
+npm warn ERESOLVE overriding peer dependency
+npm warn ERESOLVE overriding peer dependency
+npm warn ERESOLVE overriding peer dependency
+npm warn ERESOLVE overriding peer dependency
+
+added 10 packages, removed 9 packages, and changed 1 package in 3s
+
+real	0m2.880s
+user	0m2.201s
+sys	0m0.404s
+install exit=0
+=== tsc -v
+Version 7.1.2
+=== npm ls typescript
+| | | `-- typescript@7.1.2 deduped invalid: ">=4.8.4 <6.1.0" from node_modules/typescript-eslint, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/eslint-plugin, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/parser, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/utils, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/type-utils, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree/node_modules/@typescript-eslint/project-service
+| | +-- @typescript-eslint/tsconfig-utils@8.76.0
+| | | `-- typescript@7.1.2 deduped invalid: ">=4.8.4 <6.1.0" from node_modules/typescript-eslint, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/eslint-plugin, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/parser, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/utils, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/type-utils, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree/node_modules/@typescript-eslint/project-service, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree/node_modules/@typescript-eslint/tsconfig-utils
+| | `-- typescript@7.1.2 deduped invalid: ">=4.8.4 <6.1.0" from node_modules/typescript-eslint, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/eslint-plugin, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/parser, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree
+| +-- @typescript-eslint/utils@8.76.0
+| | `-- typescript@7.1.2 deduped invalid: ">=4.8.4 <6.1.0" from node_modules/typescript-eslint, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/eslint-plugin, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/parser, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree, ">=4.8.4 <6.1.0" from node_modules/typescript-eslint/node_modules/@typescript-eslint/utils
+| `-- typescript@7.1.2 deduped invalid: ">=4.8.4 <6.1.0" from node_modules/typescript-eslint
+`-- typescript@7.1.2 invalid: ">=4.8.4 <6.1.0" from node_modules/typescript-eslint
+
+npm error code ELSPROBLEMS
+npm error invalid: typescript@7.1.2 /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout/node_modules/typescript
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-17T22_19_05_098Z-debug-0.log
+ls exit=0
+=== tsc -b
+
+real	0m0.507s
+user	0m0.554s
+sys	0m0.259s
+=== eslint .
+typescript-eslint does not support TS 7.0.
+Please see https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0 to run typescript-eslint using the TS 6 API.
+See also https://github.com/typescript-eslint/typescript-eslint/issues/10940 for tracking typescript-eslint's support for TS >=7.1
+
+Oops! Something went wrong! :(
+
+ESLint: 10.17.0
+
+Error: typescript-eslint does not support TS 7.0.
+    at Object.<anonymous> (/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout/node_modules/typescript-eslint/dist/index.js:52:11)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+=== vite build (TS 7.1.2)
+dist/renderer/assets/index-CJ5FotO3.js        227.78 kB │ gzip: 71.64 kB │ map: 1,085.89 kB
+
+✓ built in 107ms
+vite exit=0
+=== build:main
+main + preload bundled in 15 ms
+=== vitest pathGuard only (TS 7.1.2)
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Duration  199ms (tests 62%, transform 30%, import 7%, worker 2%)
+=== playwright app.spec (TS 7.1.2)
+  17 passed (7.9s)

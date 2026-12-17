@@ -1,0 +1,150 @@
+# DRAFT - written in the Linux build container and NEVER RUN. Nothing in this file has been
+# verified on a Windows runner. To use it, copy it to .github/workflows/windows-build.yml in
+# the repository root and adjust `working-directory` to wherever the app's package.json lives.
+#
+# What it is for: Wine cannot run the Electron app (measured in the toolchain spike), so a
+# real Windows machine is the only place where "it works on Windows" can be checked. This job
+# builds, tests and packages on windows-latest and keeps the installer as a build artifact.
+#
+# Things that are expected to need attention on the first run (all unverified):
+#   - action major versions below (v4 was current when this was written; check for newer);
+#   - the Playwright Electron tests have only ever run on Linux under Xvfb;
+#   - tests that create a symbolic link or kill a child process may behave differently;
+#   - the silent-install check assumes the per-user folder name used by electron-builder.
+
+name: windows-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/electron-toolchain
+    env:
+      # There is no code-signing certificate. Never let electron-builder go looking for one.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # Keep npm quiet and deterministic.
+      npm_config_fund: 'false'
+      npm_config_audit: 'false'
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # The spike ran on Node 22.23.5. Vite 8 needs ^20.19.0 or >=22.12.0.
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: spikes/electron-toolchain/package-lock.json
+
+      - name: Cache Electron and electron-builder downloads
+        uses: actions/cache@v4
+        with:
+          # @electron/get cache and electron-builder cache locations on Windows
+          # (read from the installed packages' source; not yet observed on Windows).
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('spikes/electron-toolchain/package-lock.json') }}
+
+      - name: Install dependencies (exact versions from the lockfile)
+        run: npm ci
+
+      - name: Download the Electron binary
+        # Electron 45 has no postinstall script: the binary is fetched on first use.
+        # Doing it here makes a download failure show up as its own step.
+        run: npx install-electron
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build main, preload and renderer
+        run: npm run build
+
+      - name: Generate test fixtures
+        run: npm run fixtures
+
+      - name: Electron UI tests (development build)
+        # No xvfb-run and no --no-sandbox on Windows: the runner has a desktop session.
+        run: npm run test:e2e
+
+      - name: Generate the placeholder icon
+        run: npm run icon
+
+      - name: Package (NSIS installer + zip)
+        # On Windows the NSIS step needs no Wine.
+        run: npm run package:win
+
+      - name: Show what was built
+        run: |
+          ls -la release
+          npx electron-fuses read --app "release/win-unpacked/Pipe Takeoff.exe"
+          npx asar list release/win-unpacked/resources/app.asar
+
+      - name: Smoke-test the PACKAGED app
+        # Drives release/win-unpacked/Pipe Takeoff.exe with Playwright.
+        # PT_TEST_DELAY_WINDOW_MS avoids a start-up race that made electron.launch() hang in
+        # 5 of 49 launches of a packaged Linux build (0 of 40 with the delay).
+        run: npx playwright test tests/e2e/app.spec.ts -g 'loaded via "app"'
+        env:
+          PT_E2E_EXECUTABLE: ${{ github.workspace }}\spikes\electron-toolchain\release\win-unpacked\Pipe Takeoff.exe
+          PT_TEST_DELAY_WINDOW_MS: '400'
+
+      - name: Silent install, check, silent uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release\Pipe-Takeoff-Setup-*-x64.exe | Select-Object -First 1
+          $name = (Get-Content package.json | ConvertFrom-Json).name
+          $dir = Join-Path $env:LOCALAPPDATA "Programs\$name"
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          if (-not (Test-Path (Join-Path $dir 'Pipe Takeoff.exe'))) { throw "app not installed in $dir" }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pipe Takeoff.lnk'))) { throw 'desktop shortcut missing' }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Pipe Takeoff.lnk'))) { throw 'Start Menu shortcut missing' }
+          if (Test-Path (Join-Path $env:LOCALAPPDATA "$name-updater")) { throw 'installer copy was left behind' }
+          Start-Process -FilePath (Join-Path $dir 'Uninstall Pipe Takeoff.exe') -ArgumentList '/currentuser', '/S' -Wait
+          Start-Sleep -Seconds 5
+          if (Test-Path (Join-Path $dir 'Pipe Takeoff.exe')) { throw 'uninstall left the app behind' }
+
+      - name: Upload the installer and the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipe-takeoff-windows-x64
+          path: |
+            spikes/electron-toolchain/release/Pipe-Takeoff-Setup-*-x64.exe
+            spikes/electron-toolchain/release/Pipe-Takeoff-*-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload test output when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            spikes/electron-toolchain/tmp/results
+            spikes/electron-toolchain/tmp/test-results
+          if-no-files-found: ignore
+          retention-days: 7

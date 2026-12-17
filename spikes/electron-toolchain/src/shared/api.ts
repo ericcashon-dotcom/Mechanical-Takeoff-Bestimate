@@ -29,15 +29,18 @@ export interface SaveResult {
   readonly attempts: number;
 }
 
+/** Bytes backed by a real ArrayBuffer (not a SharedArrayBuffer), so they can go into a Blob. */
+export type Bytes = Uint8Array<ArrayBuffer>;
+
 export interface PtApi {
   getInfo(): Promise<AppInfo>;
   preloadSelfCheck(): PreloadSelfCheck;
   /** Shows the native open dialog; resolves to the chosen paths ([] when cancelled). */
   openFileDialog(): Promise<string[]>;
   /** Reads a whole file below the files root. */
-  readFile(relPath: string): Promise<Uint8Array>;
+  readFile(relPath: string): Promise<Bytes>;
   /** Reads `length` bytes at `start` from a file below the files root. */
-  readRange(relPath: string, start: number, length: number): Promise<Uint8Array>;
+  readRange(relPath: string, start: number, length: number): Promise<Bytes>;
   /** Writes one file below the write root; resolves to the number of bytes written. */
   writeFile(relPath: string, data: ArrayBuffer): Promise<number>;
   /** Atomic JSON save of `project.json` below the write root. */

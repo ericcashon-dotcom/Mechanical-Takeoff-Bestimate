@@ -1,0 +1,24 @@
+
+Running 3 tests using 1 worker
+
+  ✘  1 tests/e2e/app.spec.ts:14:5 › renderer loaded via "app" › starts into a window; worker, wasm, CSP and canvas self-checks pass (40.0s)
+  ✘  2 tests/e2e/app.spec.ts:14:5 › renderer loaded via "file" › starts into a window; worker, wasm, CSP and canvas self-checks pass (40.0s)
+  ✓  3 tests/e2e/app.spec.ts:14:5 › renderer loaded via "source" › starts into a window; worker, wasm, CSP and canvas self-checks pass (415ms)
+
+
+  1) tests/e2e/app.spec.ts:14:5 › renderer loaded via "app" › starts into a window; worker, wasm, CSP and canvas self-checks pass 
+
+    Test timeout of 40000ms exceeded.
+
+    Error Context: tmp/test-results/app-renderer-loaded-via-ap-51485-and-canvas-self-checks-pass/error-context.md
+
+  2) tests/e2e/app.spec.ts:14:5 › renderer loaded via "file" › starts into a window; worker, wasm, CSP and canvas self-checks pass 
+
+    Test timeout of 40000ms exceeded.
+
+    Error Context: tmp/test-results/app-renderer-loaded-via-fi-298d0-and-canvas-self-checks-pass/error-context.md
+
+  2 failed
+    tests/e2e/app.spec.ts:14:5 › renderer loaded via "app" › starts into a window; worker, wasm, CSP and canvas self-checks pass 
+    tests/e2e/app.spec.ts:14:5 › renderer loaded via "file" › starts into a window; worker, wasm, CSP and canvas self-checks pass 
+  1 passed (1.4m)

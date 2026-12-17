@@ -1,0 +1,22 @@
+run 1 exit=0 wall=196.461s
+  141766100 release/Pipe-Takeoff-0.0.1-win-x64.zip
+  102458641 release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  1b516e2418c8078f972ca85c88709267719d030df86db36b395e7ed45ec6a5d8  release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  27e4b345eca88aa991cb54962501428525a7875d3ca97ea8135bd73486fa9ec7  release/Pipe-Takeoff-0.0.1-win-x64.zip
+  9f12f0a00257d72fc54f7fbcd3e94dd90beb32ce33c717f1b92e4b057591894b  release/win-unpacked/Pipe Takeoff.exe
+  9ffa9015616b13047d64927f28f6ce847d89a03668e9a3d75d8516c9ba981611  release/win-unpacked/resources/app.asar
+run 2 exit=0 wall=200.192s
+  141766100 release/Pipe-Takeoff-0.0.1-win-x64.zip
+  102458640 release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  d8fb0598f6d2ee65f8db5f7a980cfc1e927f5b9608baade186956d2daf826963  release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  eddfa0c06360e2a7a77b6705e8f71076badd0790bd368be60783cc1e327f62d1  release/Pipe-Takeoff-0.0.1-win-x64.zip
+  9f12f0a00257d72fc54f7fbcd3e94dd90beb32ce33c717f1b92e4b057591894b  release/win-unpacked/Pipe Takeoff.exe
+  9ffa9015616b13047d64927f28f6ce847d89a03668e9a3d75d8516c9ba981611  release/win-unpacked/resources/app.asar
+run 3 exit=0 wall=184.542s
+  141766100 release/Pipe-Takeoff-0.0.1-win-x64.zip
+  102458636 release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  39ce1fc1da7b8402116a3f9841b457b2ff1781da243005606618a2ca70cca64c  release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+  a407541c879f1e6454ad15a1fac96f104b06273e8e862541554a4f048f266d3a  release/Pipe-Takeoff-0.0.1-win-x64.zip
+  9f12f0a00257d72fc54f7fbcd3e94dd90beb32ce33c717f1b92e4b057591894b  release/win-unpacked/Pipe Takeoff.exe
+  9ffa9015616b13047d64927f28f6ce847d89a03668e9a3d75d8516c9ba981611  release/win-unpacked/resources/app.asar
+done

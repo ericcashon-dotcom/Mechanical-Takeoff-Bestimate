@@ -1,0 +1,6 @@
+{"ok":true,"readyMs":417,"url":"app://renderer/index.html","summary":"All 13 self-checks passed","count":"Clicked 1 times","screenshotBytes":111666}
+exit=0
+{"ok":true,"readyMs":399,"url":"app://renderer/index.html","summary":"All 13 self-checks passed","count":"Clicked 1 times","screenshotBytes":111666}
+exit=0
+{"ok":true,"readyMs":415,"url":"app://renderer/index.html","summary":"All 13 self-checks passed","count":"Clicked 1 times","screenshotBytes":111666}
+exit=0

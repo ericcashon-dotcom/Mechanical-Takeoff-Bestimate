@@ -1,0 +1,69 @@
+{
+  "files": 500,
+  "bytesEach": 61440,
+  "reps": 5,
+  "typeSeenInMain": "[object ArrayBuffer]",
+  "writesCounted": 7500,
+  "rows": [
+    {
+      "concurrency": 1,
+      "totalMs": {
+        "min": 209.5,
+        "median": 249.2,
+        "max": 290.1
+      },
+      "perFileMs": {
+        "min": 0.419,
+        "median": 0.498
+      },
+      "filesPerSec": {
+        "best": 2387,
+        "median": 2006
+      },
+      "mbPerSec": {
+        "best": 140,
+        "median": 118
+      }
+    },
+    {
+      "concurrency": 8,
+      "totalMs": {
+        "min": 68.5,
+        "median": 84.8,
+        "max": 87.6
+      },
+      "perFileMs": {
+        "min": 0.137,
+        "median": 0.17
+      },
+      "filesPerSec": {
+        "best": 7299,
+        "median": 5896
+      },
+      "mbPerSec": {
+        "best": 428,
+        "median": 345
+      }
+    },
+    {
+      "concurrency": 32,
+      "totalMs": {
+        "min": 81.8,
+        "median": 83.7,
+        "max": 88.3
+      },
+      "perFileMs": {
+        "min": 0.164,
+        "median": 0.167
+      },
+      "filesPerSec": {
+        "best": 6112,
+        "median": 5974
+      },
+      "mbPerSec": {
+        "best": 358,
+        "median": 350
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ],
+    "tsBuildInfoFile": "./tmp/tsbuildinfo/node.tsbuildinfo"
+  },
+  "include": [
+    "src/main",
+    "src/preload",
+    "src/shared",
+    "tests/unit",
+    "scripts",
+    "*.config.ts"
+  ]
+}

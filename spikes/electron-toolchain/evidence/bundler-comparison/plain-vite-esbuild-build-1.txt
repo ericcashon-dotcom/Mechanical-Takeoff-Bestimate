@@ -1,0 +1,35 @@
+
+> pipe-takeoff-toolchain-spike@0.0.1 build
+> npm run build:main && npm run build:renderer
+
+
+> pipe-takeoff-toolchain-spike@0.0.1 build:main
+> node scripts/build-main.mjs
+
+
+  dist/preload/preload.cjs      1.4kb
+  dist/preload/preload.cjs.map  5.0kb
+
+⚡ Done in 6ms
+
+  dist/main/main.cjs      25.5kb
+  dist/main/main.cjs.map  55.8kb
+
+⚡ Done in 8ms
+main + preload bundled in 14 ms
+
+> pipe-takeoff-toolchain-spike@0.0.1 build:renderer
+> vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/renderer/assets/add-DkMAU0Nf.wasm          0.04 kB │ gzip:  0.06 kB
+dist/renderer/assets/echo.worker-CxnEn2Lo.js    0.47 kB
+dist/renderer/index.html                        1.00 kB │ gzip:  0.51 kB
+dist/renderer/assets/index-9XHELENc.css         0.42 kB │ gzip:  0.28 kB
+dist/renderer/assets/index-CJ5FotO3.js        227.78 kB │ gzip: 71.64 kB │ map: 1,085.89 kB
+
+✓ built in 114ms

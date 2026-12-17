@@ -1,0 +1,42 @@
+{
+  "name": "plain-electron",
+  "exe": "/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/electron-win32-plain/electron.exe",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu",
+    "--remote-debugging-port=9333"
+  ],
+  "startedAt": "2026-12-17T21:13:17.062Z",
+  "cdpTargets": null,
+  "windows": [
+    "0xe00007 \"DXGI device window\": (\"electron.exe\" \"electron.exe\")  117x2+3+29  +3+29"
+  ],
+  "mainWindowState": [],
+  "x11ScreenshotStats": "mean=0 stddev=0",
+  "processes": [
+    "7431   370      27  3544 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_O",
+    "7440  7431      25  2092 /bin/sh /usr/bin/xvfb-run -a -s -screen 0 1280x1024x24 node scripts/wine-smoke.mjs plain-electron tmp/electron-win32-plain/electron.exe",
+    "7453  7440      25 98196 node scripts/wine-smoke.mjs plain-electron tmp/electron-win32-plain/electron.exe",
+    "7460  7453      25 15000 start.exe /exec /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/electron-win32-plain/electron.exe --no-sandbox --disable-gpu",
+    "7468     1      25 18508 C:\\windows\\system32\\services.exe",
+    "7471     1      25 19584 C:\\windows\\system32\\winedevice.exe",
+    "7480     1      25 28304 C:\\windows\\system32\\winedevice.exe",
+    "7490     1      24 19096 C:\\windows\\system32\\plugplay.exe",
+    "7498     1      24 11232 C:\\windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted",
+    "7508     1      24 24516 C:\\windows\\system32\\explorer.exe /desktop",
+    "7513     1      24 16520 C:\\windows\\system32\\rpcss.exe",
+    "7548     1      23 460304 Z:\\home\\user\\pipe-takeoff\\spikes\\electron-toolchain\\tmp\\electron-win32-plain\\electron.exe --type=gpu-process --gpu-recent-crash-count=0 --no-san",
+    "7577     1      23 664596 Z:\\home\\user\\pipe-takeoff\\spikes\\electron-toolchain\\tmp\\electron-win32-plain\\electron.exe --type=renderer --user-data-dir=C:\\users\\root\\AppData\\"
+  ],
+  "mainProcessAlive": true,
+  "defunct": [
+    "7506     1   38 Zl   CrBrowserMain"
+  ],
+  "stackOverflowLines": 1,
+  "logErrors": [
+    "[200:1217/211318.309:ERROR:net\\base\\network_change_notifier_win.cc:224] WSALookupServiceBegin failed with: 8\r",
+    "[436:1217/211318.757:ERROR:net\\base\\network_change_notifier_win.cc:224] WSALookupServiceBegin failed with: 8\r",
+    "[368:1217/211318.881:ERROR:ui\\gl\\direct_composition_support.cc:767] DCompositionCreateDevice3 failed: Not implemented. (0x80004001)\r",
+    "00cc:err:virtual:virtual_setup_exception stack overflow 2048 bytes addr 0x6fffffc80dfa stack 0x7ffffe100800 (0x7ffffe100000-0x7ffffe101000-0x7ffffe900000)"
+  ]
+}

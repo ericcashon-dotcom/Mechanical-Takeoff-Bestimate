@@ -1,0 +1,242 @@
+[
+  {
+    "transport": "handle+stream",
+    "attack": "../outside-secret.txt",
+    "outcome": "HTTP 404",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "..%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "tiles/..%2f..%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "%2e%2e/outside-secret.txt",
+    "outcome": "HTTP 404",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "%2e%2e%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "..%5coutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "%2fetc%2fpasswd",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "/etc/passwd",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+stream",
+    "attack": "link-to-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "../outside-secret.txt",
+    "outcome": "HTTP 404",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "..%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "tiles/..%2f..%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "%2e%2e/outside-secret.txt",
+    "outcome": "HTTP 404",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "%2e%2e%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "..%5coutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "%2fetc%2fpasswd",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "/etc/passwd",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+buffer",
+    "attack": "link-to-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "../outside-secret.txt",
+    "outcome": "HTTP 404",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "..%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "tiles/..%2f..%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "%2e%2e/outside-secret.txt",
+    "outcome": "HTTP 404",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "%2e%2e%2foutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "..%5coutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "%2fetc%2fpasswd",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "/etc/passwd",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "handle+net.fetch",
+    "attack": "link-to-secret.txt",
+    "outcome": "HTTP 403",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "../outside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "..%2foutside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "tiles/..%2f..%2foutside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "%2e%2e/outside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "%2e%2e%2foutside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "..%5coutside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "%2fetc%2fpasswd",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "/etc/passwd",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  },
+  {
+    "transport": "registerSource",
+    "attack": "link-to-secret.txt",
+    "outcome": "fetch failed: Failed to fetch",
+    "leaked": false
+  }
+]

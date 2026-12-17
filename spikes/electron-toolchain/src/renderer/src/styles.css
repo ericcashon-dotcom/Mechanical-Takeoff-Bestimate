@@ -1,0 +1,39 @@
+:root {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #1b1f24;
+  background: #ffffff;
+}
+body {
+  margin: 0;
+  padding: 16px 20px;
+}
+h1 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+button {
+  font: inherit;
+  padding: 6px 14px;
+  margin-right: 8px;
+}
+.row {
+  margin: 10px 0;
+}
+.checks {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.ok {
+  color: #116329;
+}
+.bad {
+  color: #a40e26;
+  font-weight: 700;
+}
+canvas {
+  border: 1px solid #8c959f;
+}

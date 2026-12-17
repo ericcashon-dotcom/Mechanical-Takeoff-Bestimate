@@ -1,0 +1,13 @@
+{
+  "isRoot": true,
+  "withoutNoSandbox": {
+    "status": null,
+    "signal": "SIGTRAP",
+    "lastLines": "[1217/203705.597031:FATAL:electron/shell/app/electron_main_delegate.cc:224] Running as root without --no-sandbox is not supported. See https://crbug.com/638180."
+  },
+  "withoutDisplay": {
+    "status": 1,
+    "signal": null,
+    "lastLines": "[27608:1217/203705.617093:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\") | [27608:1217/203705.646082:ERROR:ui/ozone/platform/x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY | [27608:1217/203705.646103:ERROR:ui/aura/env.cc:253] The platform failed to initialize.  Exiting."
+  }
+}

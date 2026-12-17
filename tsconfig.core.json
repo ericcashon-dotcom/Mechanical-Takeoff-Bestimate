@@ -1,0 +1,12 @@
+{
+  // Purity check for src/core: the same strict options, but with no DOM library
+  // and no Node typings, so a core source file that touches `document`,
+  // `window`, `process`, `Buffer`, `console`, timers or a `node:` module does
+  // not compile. Test files are excluded (they may use Node).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/core/**/*.ts"],
+  "exclude": ["src/core/**/*.test.ts"]
+}

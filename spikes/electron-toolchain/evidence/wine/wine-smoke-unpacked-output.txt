@@ -1,0 +1,29 @@
+002c:err:wineboot:process_run_key Error running cmd L"C:\\windows\\system32\\winemenubuilder.exe -a -r" (126).
+
+[200:1217/210649.362:ERROR:net\base\network_change_notifier_win.cc:224] WSALookupServiceBegin failed with: 8
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/97ffa489-9d0d-4acc-9b2f-bbd3de7f2169
+019c:err:ole:com_get_class_object class {7ab36653-1796-484b-bdfa-e74f1db7c1dc} not registered
+016c:err:combase:RoGetActivationFactory Failed to find library for L"Windows.Devices.Input.PenDevice"
+019c:err:ole:create_server class {7ab36653-1796-484b-bdfa-e74f1db7c1dc} not registered
+019c:err:ole:com_get_class_object no class object {7ab36653-1796-484b-bdfa-e74f1db7c1dc} could be created for context 0x5
+[432:1217/210649.845:ERROR:net\base\network_change_notifier_win.cc:224] WSALookupServiceBegin failed with: 8
+[368:1217/210649.927:ERROR:ui\gl\direct_composition_support.cc:767] DCompositionCreateDevice3 failed: Not implemented. (0x80004001)
+01c0:err:ole:ensure_mta Failed, hr 0x800401f0.
+00cc:err:virtual:virtual_setup_exception stack overflow 2112 bytes addr 0x6fffffc80dfa stack 0x7ffffe1007c0 (0x7ffffe100000-0x7ffffe101000-0x7ffffe900000)

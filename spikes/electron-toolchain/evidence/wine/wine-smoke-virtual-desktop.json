@@ -1,0 +1,48 @@
+{
+  "name": "virtual-desktop",
+  "exe": "/home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu",
+    "--remote-debugging-port=9333"
+  ],
+  "startedAt": "2026-12-17T21:13:57.379Z",
+  "cdpTargets": null,
+  "windows": [
+    "0xe00007 \"DXGI device window\": (\"pipe takeoff.exe\" \"pipe takeoff.exe\")  123x34+0+0  +0+0",
+    "0xa00006 \"Pipe Takeoff\": (\"pipe takeoff.exe\" \"pipe takeoff.exe\")  1200x800+40+112  +40+112"
+  ],
+  "mainWindowState": [
+    "Absolute upper-left X:  40",
+    "Absolute upper-left Y:  112",
+    "Width: 1200",
+    "Height: 800",
+    "Map State: IsUnMapped"
+  ],
+  "x11ScreenshotStats": "mean=0.400013 stddev=0.0841405",
+  "processes": [
+    "7662   370      25  3544 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_O",
+    "7685  7678      25 15124 start.exe /exec explorer /desktop=pt,1280x1024 /home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe --no-sandb",
+    "7693     1      25 19536 C:\\windows\\system32\\services.exe",
+    "7696     1      25 19612 C:\\windows\\system32\\winedevice.exe",
+    "7705     1      24 28296 C:\\windows\\system32\\winedevice.exe",
+    "7716     1      24 19164 C:\\windows\\system32\\plugplay.exe",
+    "7724     1      24 11232 C:\\windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted",
+    "7732     1      24 29056 C:\\windows\\system32\\explorer.exe /desktop=pt,1280x1024 /home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe --",
+    "7740     1      24 16528 C:\\windows\\system32\\rpcss.exe",
+    "7778     1      23 460172 Z:\\home\\user\\pipe-takeoff\\spikes\\electron-toolchain\\release\\win-unpacked\\Pipe Takeoff.exe --type=gpu-process --gpu-recent-crash-count=0 --no-san",
+    "7803     1      23 664684 Z:\\home\\user\\pipe-takeoff\\spikes\\electron-toolchain\\release\\win-unpacked\\Pipe Takeoff.exe --type=renderer --user-data-dir=C:\\users\\root\\AppData\\"
+  ],
+  "mainProcessAlive": true,
+  "defunct": [
+    "7736     1   37 Zsl  CrBrowserMain"
+  ],
+  "overflowAddress": "0x6fffffc80dfa",
+  "overflowModule": [
+    "6fffffc51000-6fffffcbd000 r-xp 00001000 fe:00 590848                     /usr/lib/x86_64-linux-gnu/wine/x86_64-windows/ntdll.dll"
+  ],
+  "stackOverflowLines": 1,
+  "logErrors": [
+    "00e0:err:virtual:virtual_setup_exception stack overflow 2112 bytes addr 0x6fffffc80dfa stack 0x7ffffe1007c0 (0x7ffffe100000-0x7ffffe101000-0x7ffffe900000)"
+  ]
+}

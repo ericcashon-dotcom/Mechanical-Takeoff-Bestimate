@@ -1,0 +1,13 @@
+
+> pipe-takeoff-toolchain-spike@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout
+
+
+ Test Files  2 passed (2)
+      Tests  48 passed (48)
+   Start at  21:52:34
+   Duration  34.37s (tests 100%)
+

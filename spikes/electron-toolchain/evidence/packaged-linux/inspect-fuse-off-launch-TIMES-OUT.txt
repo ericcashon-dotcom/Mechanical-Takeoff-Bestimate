@@ -1,0 +1,22 @@
+2026-12-17T21:45:58.098Z pw:browser <launching> /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/release-linux-noinspect/linux-unpacked/pipe-takeoff-toolchain-spike --no-sandbox --inspect=0 --remote-debugging-port=0 --user-data-dir=/home/user/pipe-takeoff/spikes/electron-toolchain/tmp/e2e/userdata-ihgYeV
+2026-12-17T21:45:58.107Z pw:browser <launched> pid=3730
+2026-12-17T21:45:58.193Z pw:browser [pid=3730][err] [3730:1217/214558.192053:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-17T21:45:58.193Z pw:browser [pid=3730][err] [3730:1217/214558.192089:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-17T21:45:58.193Z pw:browser [pid=3730][err] [3730:1217/214558.192099:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-17T21:45:58.193Z pw:browser [pid=3730][err] [3730:1217/214558.192106:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-17T21:45:58.198Z pw:browser [pid=3730][err] 
+2026-12-17T21:45:58.198Z pw:browser [pid=3730][err] DevTools listening on ws://127.0.0.1:39097/devtools/browser/a0980602-e77c-419d-9e43-1e4d2b168e43
+2026-12-17T21:45:58.204Z pw:browser [pid=3730][err] [3730:1217/214558.204151:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-17T21:45:58.204Z pw:browser [pid=3730][err] [3730:1217/214558.204260:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-17T21:45:58.207Z pw:browser [pid=3730][err] [3730:1217/214558.207143:ERROR:dbus/object_proxy.cc:589] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+2026-12-17T21:46:04.094Z pw:browser [pid=3730] <kill>
+2026-12-17T21:46:04.094Z pw:browser [pid=3730] <will force kill>
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+TimeoutError: Timeout 6000ms exceeded.
+    at _ProgressController.run (/home/user/pipe-takeoff/spikes/electron-toolchain/node_modules/playwright-core/lib/coreBundle.js:12360:32)
+    at DispatcherConnection.dispatch (/home/user/pipe-takeoff/spikes/electron-toolchain/node_modules/playwright-core/lib/coreBundle.js:19135:44)
+
+Node.js v22.23.5

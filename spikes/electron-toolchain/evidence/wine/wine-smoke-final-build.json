@@ -1,0 +1,54 @@
+{
+  "name": "final-build",
+  "exe": "/home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe",
+  "args": [
+    "--no-sandbox",
+    "--disable-gpu",
+    "--remote-debugging-port=9333"
+  ],
+  "startedAt": "2026-12-17T22:14:22.739Z",
+  "cdpTargets": null,
+  "windows": [
+    "0xe00007 \"DXGI device window\": (\"pipe takeoff.exe\" \"pipe takeoff.exe\")  117x2+3+29  +3+29",
+    "0xa00006 \"Pipe Takeoff\": (\"pipe takeoff.exe\" \"pipe takeoff.exe\")  1192x766+44+142  +44+142"
+  ],
+  "mainWindowState": [
+    "Absolute upper-left X:  44",
+    "Absolute upper-left Y:  142",
+    "Width: 1192",
+    "Height: 766",
+    "Map State: IsUnMapped"
+  ],
+  "x11ScreenshotStats": "mean=0 stddev=0",
+  "processes": [
+    "27605   370      45  3516 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_",
+    "27606 27605      45  2304 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_",
+    "27607 27606      45  2088 /bin/sh /usr/bin/xvfb-run -a -s -screen 0 1280x1024x24 node scripts/wine-smoke.mjs final-build release/win-unpacked/Pipe Takeoff.exe",
+    "27620 27607      45 98640 node scripts/wine-smoke.mjs final-build release/win-unpacked/Pipe Takeoff.exe",
+    "27627 27620      45 15128 start.exe /exec /home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe --no-sandbox --disable-gpu",
+    "27635     1      45 18508 C:\\windows\\system32\\services.exe",
+    "27638     1      45 19600 C:\\windows\\system32\\winedevice.exe",
+    "27647     1      44 28324 C:\\windows\\system32\\winedevice.exe",
+    "27657     1      44 19144 C:\\windows\\system32\\plugplay.exe",
+    "27665     1      44 11236 C:\\windows\\system32\\svchost.exe -k LocalServiceNetworkRestricted",
+    "27699     1      44 24464 C:\\windows\\system32\\explorer.exe /desktop",
+    "27704     1      44 16520 C:\\windows\\system32\\rpcss.exe",
+    "27751     1      43 461568 Z:\\home\\user\\pipe-takeoff\\spikes\\electron-toolchain\\release\\win-unpacked\\Pipe Takeoff.exe --type=gpu-process --gpu-recent-crash-count=0 --no-sa",
+    "27777     1      43 664736 Z:\\home\\user\\pipe-takeoff\\spikes\\electron-toolchain\\release\\win-unpacked\\Pipe Takeoff.exe --type=renderer --user-data-dir=C:\\users\\root\\AppData"
+  ],
+  "mainProcessAlive": true,
+  "defunct": [
+    "27685     1   39 Zl   CrBrowserMain"
+  ],
+  "overflowAddress": "0x6fffffc80dfa",
+  "overflowModule": [
+    "6fffffc51000-6fffffcbd000 r-xp 00001000 fe:00 590848                     /usr/lib/x86_64-linux-gnu/wine/x86_64-windows/ntdll.dll"
+  ],
+  "stackOverflowLines": 1,
+  "logErrors": [
+    "[200:1217/221423.889:ERROR:net\\base\\network_change_notifier_win.cc:224] WSALookupServiceBegin failed with: 8\r",
+    "[440:1217/221424.304:ERROR:net\\base\\network_change_notifier_win.cc:224] WSALookupServiceBegin failed with: 8\r",
+    "[364:1217/221424.395:ERROR:ui\\gl\\direct_composition_support.cc:767] DCompositionCreateDevice3 failed: Not implemented. (0x80004001)\r",
+    "00cc:err:virtual:virtual_setup_exception stack overflow 2112 bytes addr 0x6fffffc80dfa stack 0x7ffffe1007c0 (0x7ffffe100000-0x7ffffe101000-0x7ffffe900000)"
+  ]
+}

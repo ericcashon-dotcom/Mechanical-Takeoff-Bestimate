@@ -1,0 +1,9 @@
+npm-ci exit=0 wall=2.934s
+install-electron exit=0 wall=1.208s
+typecheck exit=0 wall=1.985s
+lint exit=0 wall=5.257s
+unit exit=0 wall=34.663s
+build exit=0 wall=0.555s
+fixtures exit=0 wall=1.454s
+icon exit=0 wall=0.114s
+e2e exit=0 wall=116.323s

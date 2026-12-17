@@ -1,0 +1,846 @@
+
+> pipe-takeoff-toolchain-spike@0.0.1 test:e2e
+> playwright test
+
+
+Running 30 tests using 1 worker
+
+  ✓   1 tests/e2e/app.spec.ts:14:5 › renderer loaded via "app" › starts into a window; worker, wasm, CSP and canvas self-checks pass (404ms)
+  ✓   2 tests/e2e/app.spec.ts:53:5 › renderer loaded via "app" › click a button, read the text back, take a screenshot (506ms)
+  ✓   3 tests/e2e/app.spec.ts:73:5 › renderer loaded via "app" › the native file-open dialog is replaced by a stub (446ms)
+  ✓   4 tests/e2e/app.spec.ts:106:5 › renderer loaded via "app" › canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels (431ms)
+  ✓   5 tests/e2e/app.spec.ts:152:5 › renderer loaded via "app" › new windows, navigation away and out-of-root IPC paths are refused (675ms)
+  ✓   6 tests/e2e/app.spec.ts:14:5 › renderer loaded via "file" › starts into a window; worker, wasm, CSP and canvas self-checks pass (410ms)
+  ✓   7 tests/e2e/app.spec.ts:53:5 › renderer loaded via "file" › click a button, read the text back, take a screenshot (446ms)
+  ✓   8 tests/e2e/app.spec.ts:73:5 › renderer loaded via "file" › the native file-open dialog is replaced by a stub (408ms)
+  ✓   9 tests/e2e/app.spec.ts:106:5 › renderer loaded via "file" › canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels (419ms)
+  ✓  10 tests/e2e/app.spec.ts:152:5 › renderer loaded via "file" › new windows, navigation away and out-of-root IPC paths are refused (657ms)
+  ✓  11 tests/e2e/app.spec.ts:14:5 › renderer loaded via "source" › starts into a window; worker, wasm, CSP and canvas self-checks pass (366ms)
+  ✓  12 tests/e2e/app.spec.ts:53:5 › renderer loaded via "source" › click a button, read the text back, take a screenshot (476ms)
+  ✓  13 tests/e2e/app.spec.ts:73:5 › renderer loaded via "source" › the native file-open dialog is replaced by a stub (459ms)
+  ✓  14 tests/e2e/app.spec.ts:106:5 › renderer loaded via "source" › canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels (426ms)
+  ✓  15 tests/e2e/app.spec.ts:152:5 › renderer loaded via "source" › new windows, navigation away and out-of-root IPC paths are refused (642ms)
+  ✓  16 tests/e2e/app.spec.ts:187:1 › control: without 'wasm-unsafe-eval' in the CSP header, WebAssembly is blocked (and only WebAssembly) (387ms)
+  ✓  17 tests/e2e/app.spec.ts:200:1 › the app root used by these tests is the built output, not a dev server (1ms)
+[
+ {
+  "variant": "default (no GPU flags)",
+  "launches": 3,
+  "failed": 0,
+  "failedChecks": [],
+  "uiReadyMs": {
+   "min": 303,
+   "median": 306
+  },
+  "hardwareAccelerationEnabled": false,
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "disabled_off",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "stderrErrorLinesLastRun": {}
+ },
+ {
+  "variant": "--disable-gpu",
+  "launches": 3,
+  "failed": 0,
+  "failedChecks": [],
+  "uiReadyMs": {
+   "min": 293,
+   "median": 296
+  },
+  "hardwareAccelerationEnabled": false,
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "disabled_off",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "stderrErrorLinesLastRun": {}
+ },
+ {
+  "variant": "--disable-gpu --disable-software-rasterizer",
+  "launches": 3,
+  "failed": 0,
+  "failedChecks": [],
+  "uiReadyMs": {
+   "min": 274,
+   "median": 289
+  },
+  "hardwareAccelerationEnabled": false,
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "disabled_off",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "stderrErrorLinesLastRun": {}
+ },
+ {
+  "variant": "--use-gl=angle --use-angle=swiftshader",
+  "launches": 3,
+  "failed": 0,
+  "failedChecks": [],
+  "uiReadyMs": {
+   "min": 495,
+   "median": 510
+  },
+  "hardwareAccelerationEnabled": true,
+  "gpuFeatureStatus": {
+   "2d_canvas": "enabled",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "enabled",
+   "multiple_raster_threads": "enabled_on",
+   "opengl": "enabled_on",
+   "rasterization": "enabled",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "enabled",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "enabled",
+   "webgpu": "unavailable_software",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "stderrErrorLinesLastRun": {}
+ },
+ {
+  "variant": "--disable-gpu-compositing",
+  "launches": 3,
+  "failed": 0,
+  "failedChecks": [],
+  "uiReadyMs": {
+   "min": 298,
+   "median": 308
+  },
+  "hardwareAccelerationEnabled": false,
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "disabled_off",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "stderrErrorLinesLastRun": {}
+ },
+ {
+  "variant": "app.disableHardwareAcceleration()",
+  "launches": 3,
+  "failed": 0,
+  "failedChecks": [],
+  "uiReadyMs": {
+   "min": 271,
+   "median": 289
+  },
+  "hardwareAccelerationEnabled": false,
+  "gpuFeatureStatus": {
+   "2d_canvas": "disabled_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "disabled_off",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "raw_draw": "disabled_off_ok",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "vulkan": "disabled_off",
+   "webgl": "disabled_off",
+   "webgpu": "disabled_off",
+   "webgpu_on_vk_via_gl_interop": "disabled_off",
+   "webnn": "disabled_off"
+  },
+  "stderrErrorLinesLastRun": {}
+ }
+]
+  ✓  18 tests/e2e/flags.spec.ts:36:1 › which command-line flags are needed here; canvas works in every variant (13.0s)
+TimeoutError: electronApplication.firstWindow: Timeout 8000ms exceeded while waiting for event "window"
+--- stderr (last lines) ---
+[11864:1217/215343.954308:ERROR:content/browser/network_service_instance_impl.cc:652] Network service crashed or was terminated, restarting service.
+[1217/215343.973958:FATAL:electron/shell/app/electron_main_delegate.cc:224] Running as root without --no-sandbox is not supported. See https://crbug.com/638180.
+[11864:1217/215343.975935:ERROR:content/browser/network_service_instance_impl.cc:652] Network service crashed or was terminated, restarting service.
+[1217/215343.994700:FATAL:electron/shell/app/electron_main_delegate.cc:224] Running as root without --no-sand
+  ✓  19 tests/e2e/flags.spec.ts:79:1 › app.enableSandbox() cannot be combined with --no-sandbox (so not usable when tests run as root) (8.2s)
+{
+ "isRoot": true,
+ "withoutNoSandbox": {
+  "status": null,
+  "signal": "SIGTRAP",
+  "lastLines": "[1217/215344.068342:FATAL:electron/shell/app/electron_main_delegate.cc:224] Running as root without --no-sandbox is not supported. See https://crbug.com/638180."
+ },
+ "withoutDisplay": {
+  "status": 1,
+  "signal": null,
+  "lastLines": "[12427:1217/215344.089508:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\") | [12427:1217/215344.117175:ERROR:ui/ozone/platform/x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY | [12427:1217/215344.117210:ERROR:ui/aura/env.cc:253] The platform failed to initialize.  Exiting."
+ }
+}
+  ✓  20 tests/e2e/flags.spec.ts:94:1 › what happens WITHOUT --no-sandbox as root, and WITHOUT a display (78ms)
+{
+ "files": 500,
+ "bytesEach": 61440,
+ "reps": 5,
+ "typeSeenInMain": "[object ArrayBuffer]",
+ "writesCounted": 7500,
+ "rows": [
+  {
+   "concurrency": 1,
+   "totalMs": {
+    "min": 197.2,
+    "median": 207.4,
+    "max": 255.5
+   },
+   "perFileMs": {
+    "min": 0.394,
+    "median": 0.415
+   },
+   "filesPerSec": {
+    "best": 2535,
+    "median": 2411
+   },
+   "mbPerSec": {
+    "best": 149,
+    "median": 141
+   }
+  },
+  {
+   "concurrency": 8,
+   "totalMs": {
+    "min": 88.1,
+    "median": 92.8,
+    "max": 102
+   },
+   "perFileMs": {
+    "min": 0.176,
+    "median": 0.186
+   },
+   "filesPerSec": {
+    "best": 5675,
+    "median": 5388
+   },
+   "mbPerSec": {
+    "best": 333,
+    "median": 316
+   }
+  },
+  {
+   "concurrency": 32,
+   "totalMs": {
+    "min": 88,
+    "median": 97,
+    "max": 105.5
+   },
+   "perFileMs": {
+    "min": 0.176,
+    "median": 0.194
+   },
+   "filesPerSec": {
+    "best": 5682,
+    "median": 5155
+   },
+   "mbPerSec": {
+    "best": 333,
+    "median": 302
+   }
+  }
+ ]
+}
+  ✓  21 tests/e2e/ipcwrite.spec.ts:22:1 › 500 ArrayBuffers of 60 KB each: renderer -> IPC -> main -> disk (3.5s)
+  ✓  22 tests/e2e/ipcwrite.spec.ts:69:1 › atomic project save through IPC: file, backup and no temp files (359ms)
+handle+stream     ../outside-secret.txt                          HTTP 404
+handle+stream     ..%2foutside-secret.txt                        HTTP 403
+handle+stream     tiles/..%2f..%2foutside-secret.txt             HTTP 403
+handle+stream     %2e%2e/outside-secret.txt                      HTTP 404
+handle+stream     %2e%2e%2foutside-secret.txt                    HTTP 403
+handle+stream     ..%5coutside-secret.txt                        HTTP 403
+handle+stream     tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     HTTP 403
+handle+stream     %2fetc%2fpasswd                                HTTP 403
+handle+stream     /etc/passwd                                    HTTP 403
+handle+stream     link-to-secret.txt                             HTTP 403
+handle+buffer     ../outside-secret.txt                          HTTP 404
+handle+buffer     ..%2foutside-secret.txt                        HTTP 403
+handle+buffer     tiles/..%2f..%2foutside-secret.txt             HTTP 403
+handle+buffer     %2e%2e/outside-secret.txt                      HTTP 404
+handle+buffer     %2e%2e%2foutside-secret.txt                    HTTP 403
+handle+buffer     ..%5coutside-secret.txt                        HTTP 403
+handle+buffer     tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     HTTP 403
+handle+buffer     %2fetc%2fpasswd                                HTTP 403
+handle+buffer     /etc/passwd                                    HTTP 403
+handle+buffer     link-to-secret.txt                             HTTP 403
+handle+net.fetch  ../outside-secret.txt                          HTTP 404
+handle+net.fetch  ..%2foutside-secret.txt                        HTTP 403
+handle+net.fetch  tiles/..%2f..%2foutside-secret.txt             HTTP 403
+handle+net.fetch  %2e%2e/outside-secret.txt                      HTTP 404
+handle+net.fetch  %2e%2e%2foutside-secret.txt                    HTTP 403
+handle+net.fetch  ..%5coutside-secret.txt                        HTTP 403
+handle+net.fetch  tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     HTTP 403
+handle+net.fetch  %2fetc%2fpasswd                                HTTP 403
+handle+net.fetch  /etc/passwd                                    HTTP 403
+handle+net.fetch  link-to-secret.txt                             HTTP 403
+registerSource    ../outside-secret.txt                          fetch failed: Failed to fetch
+registerSource    ..%2foutside-secret.txt                        fetch failed: Failed to fetch
+registerSource    tiles/..%2f..%2foutside-secret.txt             fetch failed: Failed to fetch
+registerSource    %2e%2e/outside-secret.txt                      fetch failed: Failed to fetch
+registerSource    %2e%2e%2foutside-secret.txt                    fetch failed: Failed to fetch
+registerSource    ..%5coutside-secret.txt                        fetch failed: Failed to fetch
+registerSource    tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     fetch failed: Failed to fetch
+registerSource    %2fetc%2fpasswd                                fetch failed: Failed to fetch
+registerSource    /etc/passwd                                    fetch failed: Failed to fetch
+registerSource    link-to-secret.txt                             fetch failed: Failed to fetch
+  ✓  23 tests/e2e/localfiles.spec.ts:44:1 › path traversal is refused on every transport (64ms)
+ok   handle+stream     bytes=0-99                   -> 206 "bytes 0-99/314572800" 100 B
+ok   handle+stream     bytes=1048577-2097152        -> 206 "bytes 1048577-2097152/314572800" 1048576 B
+ok   handle+stream     bytes=314572700-314572799    -> 206 "bytes 314572700-314572799/314572800" 100 B
+ok   handle+stream     bytes=314507264-             -> 206 "bytes 314507264-314572799/314572800" 65536 B
+ok   handle+stream     bytes=-100                   -> 206 "bytes 314572700-314572799/314572800" 100 B
+ok   handle+stream     bytes=314572790-314577800    -> 206 "bytes 314572790-314572799/314572800" 10 B
+ok   handle+stream     bytes=314572800-             -> 416 "bytes */314572800" 0 B
+ok   handle+buffer     bytes=0-99                   -> 206 "bytes 0-99/314572800" 100 B
+ok   handle+buffer     bytes=1048577-2097152        -> 206 "bytes 1048577-2097152/314572800" 1048576 B
+ok   handle+buffer     bytes=314572700-314572799    -> 206 "bytes 314572700-314572799/314572800" 100 B
+ok   handle+buffer     bytes=314507264-             -> 206 "bytes 314507264-314572799/314572800" 65536 B
+ok   handle+buffer     bytes=-100                   -> 206 "bytes 314572700-314572799/314572800" 100 B
+ok   handle+buffer     bytes=314572790-314577800    -> 206 "bytes 314572790-314572799/314572800" 10 B
+ok   handle+buffer     bytes=314572800-             -> 416 "bytes */314572800" 0 B
+DIFF handle+net.fetch  bytes=0-99                   -> 200 "null" 100 B   (expected 206 "bytes 0-99/314572800" 100 B)
+DIFF handle+net.fetch  bytes=1048577-2097152        -> 200 "null" 1048576 B   (expected 206 "bytes 1048577-2097152/314572800" 1048576 B)
+DIFF handle+net.fetch  bytes=314572700-314572799    -> 200 "null" 100 B   (expected 206 "bytes 314572700-314572799/314572800" 100 B)
+DIFF handle+net.fetch  bytes=314507264-             -> 200 "null" 65536 B   (expected 206 "bytes 314507264-314572799/314572800" 65536 B)
+DIFF handle+net.fetch  bytes=-100                   -> 200 "null" 100 B   (expected 206 "bytes 314572700-314572799/314572800" 100 B)
+DIFF handle+net.fetch  bytes=314572790-314577800    -> 200 "null" 10 B   (expected 206 "bytes 314572790-314572799/314572800" 10 B)
+DIFF handle+net.fetch  bytes=314572800-             -> -1 "null" 0 B CONTENT: fetch failed: Failed to fetch   (expected 416 "bytes */314572800" 0 B)
+ok   registerSource    bytes=0-99                   -> 206 "bytes 0-99/314572800" 100 B
+ok   registerSource    bytes=1048577-2097152        -> 206 "bytes 1048577-2097152/314572800" 1048576 B
+ok   registerSource    bytes=314572700-314572799    -> 206 "bytes 314572700-314572799/314572800" 100 B
+ok   registerSource    bytes=314507264-             -> 206 "bytes 314507264-314572799/314572800" 65536 B
+ok   registerSource    bytes=-100                   -> 206 "bytes 314572700-314572799/314572800" 100 B
+ok   registerSource    bytes=314572790-314577800    -> 206 "bytes 314572790-314572799/314572800" 10 B
+ok   registerSource    bytes=314572800-             -> 416 "bytes */314572800" 0 B
+  ✓  24 tests/e2e/localfiles.spec.ts:81:1 › Range requests on a 300 MB file: 206, Content-Range, exact bytes (144ms)
+{
+ "reps": 3,
+ "rows": [
+  {
+   "workload": "200 x 64 KB, one at a time",
+   "transport": "handle+stream",
+   "totalMs": {
+    "min": 343.3,
+    "median": 364.7
+   },
+   "perRangeMs": {
+    "min": 1.72,
+    "median": 1.82
+   },
+   "mbPerSec": 34
+  },
+  {
+   "workload": "200 x 64 KB, one at a time",
+   "transport": "handle+buffer",
+   "totalMs": {
+    "min": 388.6,
+    "median": 396.3
+   },
+   "perRangeMs": {
+    "min": 1.94,
+    "median": 1.98
+   },
+   "mbPerSec": 32
+  },
+  {
+   "workload": "200 x 64 KB, one at a time",
+   "transport": "handle+net.fetch",
+   "totalMs": {
+    "min": 562.3,
+    "median": 567.6
+   },
+   "perRangeMs": {
+    "min": 2.81,
+    "median": 2.84
+   },
+   "mbPerSec": 22
+  },
+  {
+   "workload": "200 x 64 KB, one at a time",
+   "transport": "registerSource",
+   "totalMs": {
+    "min": 256.4,
+    "median": 258
+   },
+   "perRangeMs": {
+    "min": 1.28,
+    "median": 1.29
+   },
+   "mbPerSec": 48
+  },
+  {
+   "workload": "200 x 64 KB, one at a time",
+   "transport": "ipc invoke",
+   "totalMs": {
+    "min": 135.4,
+    "median": 151.7
+   },
+   "perRangeMs": {
+    "min": 0.68,
+    "median": 0.76
+   },
+   "mbPerSec": 82
+  },
+  {
+   "workload": "200 x 64 KB, 4 in flight",
+   "transport": "handle+stream",
+   "totalMs": {
+    "min": 209.2,
+    "median": 227.9
+   },
+   "perRangeMs": {
+    "min": 1.05,
+    "median": 1.14
+   },
+   "mbPerSec": 55
+  },
+  {
+   "workload": "200 x 64 KB, 4 in flight",
+   "transport": "handle+buffer",
+   "totalMs": {
+    "min": 211.4,
+    "median": 229.9
+   },
+   "perRangeMs": {
+    "min": 1.06,
+    "median": 1.15
+   },
+   "mbPerSec": 54
+  },
+  {
+   "workload": "200 x 64 KB, 4 in flight",
+   "transport": "handle+net.fetch",
+   "totalMs": {
+    "min": 307.6,
+    "median": 332.5
+   },
+   "perRangeMs": {
+    "min": 1.54,
+    "median": 1.66
+   },
+   "mbPerSec": 38
+  },
+  {
+   "workload": "200 x 64 KB, 4 in flight",
+   "transport": "registerSource",
+   "totalMs": {
+    "min": 145.3,
+    "median": 153.1
+   },
+   "perRangeMs": {
+    "min": 0.73,
+    "median": 0.77
+   },
+   "mbPerSec": 82
+  },
+  {
+   "workload": "200 x 64 KB, 4 in flight",
+   "transport": "ipc invoke",
+   "totalMs": {
+    "min": 49.2,
+    "median": 65.8
+   },
+   "perRangeMs": {
+    "min": 0.25,
+    "median": 0.33
+   },
+   "mbPerSec": 190
+  },
+  {
+   "workload": "50 x 1 MB, one at a time",
+   "transport": "handle+stream",
+   "totalMs": {
+    "min": 363.9,
+    "median": 376.4
+   },
+   "perRangeMs": {
+    "min": 7.28,
+    "median": 7.53
+   },
+   "mbPerSec": 133
+  },
+  {
+   "workload": "50 x 1 MB, one at a time",
+   "transport": "handle+buffer",
+   "totalMs": {
+    "min": 373.8,
+    "median": 399.8
+   },
+   "perRangeMs": {
+    "min": 7.48,
+    "median": 8
+   },
+   "mbPerSec": 125
+  },
+  {
+   "workload": "50 x 1 MB, one at a time",
+   "transport": "handle+net.fetch",
+   "totalMs": {
+    "min": 518.5,
+    "median": 532.4
+   },
+   "perRangeMs": {
+    "min": 10.37,
+    "median": 10.65
+   },
+   "mbPerSec": 94
+  },
+  {
+   "workload": "50 x 1 MB, one at a time",
+   "transport": "registerSource",
+   "totalMs": {
+    "min": 317.2,
+    "median": 321.1
+   },
+   "perRangeMs": {
+    "min": 6.34,
+    "median": 6.42
+   },
+   "mbPerSec": 156
+  },
+  {
+   "workload": "50 x 1 MB, one at a time",
+   "transport": "ipc invoke",
+   "totalMs": {
+    "min": 267,
+    "median": 271.8
+   },
+   "perRangeMs": {
+    "min": 5.34,
+    "median": 5.44
+   },
+   "mbPerSec": 184
+  }
+ ],
+ "wholeFile": [
+  {
+   "transport": "handle+stream",
+   "status": 200,
+   "bytes": 314572800,
+   "ms": 514,
+   "mbPerSec": 583,
+   "mainRssMb": {
+    "before": 243,
+    "peak": 259
+   },
+   "allProcessesMb": {
+    "before": 893,
+    "peak": 916
+   }
+  },
+  {
+   "transport": "handle+buffer",
+   "status": 200,
+   "bytes": 314572800,
+   "ms": 506,
+   "mbPerSec": 593,
+   "mainRssMb": {
+    "before": 215,
+    "peak": 252
+   },
+   "allProcessesMb": {
+    "before": 824,
+    "peak": 984
+   }
+  },
+  {
+   "transport": "handle+net.fetch",
+   "status": 200,
+   "bytes": 314572800,
+   "ms": 1106,
+   "mbPerSec": 271,
+   "mainRssMb": {
+    "before": 250,
+    "peak": 280
+   },
+   "allProcessesMb": {
+    "before": 992,
+    "peak": 1041
+   }
+  },
+  {
+   "transport": "registerSource",
+   "status": 200,
+   "bytes": 314572800,
+   "ms": 334,
+   "mbPerSec": 898,
+   "mainRssMb": {
+    "before": 230,
+    "peak": 232
+   },
+   "allProcessesMb": {
+    "before": 833,
+    "peak": 1164
+   }
+  }
+ ],
+ "memoryMb": {
+  "before": {
+   "mainRssMb": 178,
+   "totalMb": 558
+  },
+  "afterRanges": {
+   "mainRssMb": 243,
+   "totalMb": 893
+  },
+  "afterWholeFile": {
+   "mainRssMb": 230,
+   "totalMb": 847
+  }
+ },
+ "corsPreflightsSeen": 0,
+ "handlerRequests": 4104
+}
+  ✓  25 tests/e2e/localfiles.spec.ts:118:1 › random ranges out of the 300 MB file: time and memory, URL transports vs IPC (16.6s)
+[
+ {
+  "concurrency": 1,
+  "transport": "handle+stream",
+  "totalMs": {
+   "min": 760,
+   "median": 801.3,
+   "max": 813.4
+  },
+  "perFileMs": {
+   "min": 2.53,
+   "median": 2.67
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 1,
+  "transport": "handle+buffer",
+  "totalMs": {
+   "min": 792.5,
+   "median": 856.1,
+   "max": 875.8
+  },
+  "perFileMs": {
+   "min": 2.64,
+   "median": 2.85
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 1,
+  "transport": "handle+net.fetch",
+  "totalMs": {
+   "min": 1065,
+   "median": 1107.8,
+   "max": 1169
+  },
+  "perFileMs": {
+   "min": 3.55,
+   "median": 3.69
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 1,
+  "transport": "registerSource",
+  "totalMs": {
+   "min": 585.7,
+   "median": 647.6,
+   "max": 717.1
+  },
+  "perFileMs": {
+   "min": 1.95,
+   "median": 2.16
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 1,
+  "transport": "ipc invoke",
+  "totalMs": {
+   "min": 527.5,
+   "median": 599.6,
+   "max": 658.9
+  },
+  "perFileMs": {
+   "min": 1.76,
+   "median": 2
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 6,
+  "transport": "handle+stream",
+  "totalMs": {
+   "min": 374.3,
+   "median": 410.9,
+   "max": 434.9
+  },
+  "perFileMs": {
+   "min": 1.25,
+   "median": 1.37
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 6,
+  "transport": "handle+buffer",
+  "totalMs": {
+   "min": 387.9,
+   "median": 410.6,
+   "max": 431.3
+  },
+  "perFileMs": {
+   "min": 1.29,
+   "median": 1.37
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 6,
+  "transport": "handle+net.fetch",
+  "totalMs": {
+   "min": 479.5,
+   "median": 513,
+   "max": 539.3
+  },
+  "perFileMs": {
+   "min": 1.6,
+   "median": 1.71
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 6,
+  "transport": "registerSource",
+  "totalMs": {
+   "min": 307.5,
+   "median": 321.3,
+   "max": 335.2
+  },
+  "perFileMs": {
+   "min": 1.02,
+   "median": 1.07
+  },
+  "bytes": 18091031
+ },
+ {
+  "concurrency": 6,
+  "transport": "ipc invoke",
+  "totalMs": {
+   "min": 281.2,
+   "median": 301.1,
+   "max": 331.8
+  },
+  "perFileMs": {
+   "min": 0.94,
+   "median": 1
+  },
+  "bytes": 18091031
+ }
+]
+  ✓  26 tests/e2e/localfiles.spec.ts:204:1 › 300 PNG tiles (about 60 KB each): fetch + createImageBitmap, URL transports vs IPC (30.0s)
+  ✓  27 tests/e2e/network-silence.spec.ts:35:1 › the app makes no network request at all (15 s after start, idle) (15.1s)
+  ✓  28 tests/e2e/network-silence.spec.ts:41:1 › the app makes no network request while being used (proxy sink + Playwright) (5.6s)
+control saw: ["CONNECT redirector.gvt1.com:443 HTTP/1.1"]
+  ✓  29 tests/e2e/network-silence.spec.ts:65:1 › control: with the spellchecker left alone the sink DOES see a request (so the sink works) (10.1s)
+{
+ "launches": 10,
+ "failures": 0,
+ "testSide": {
+  "launchResolvedMs": {
+   "min": 138,
+   "median": 146,
+   "max": 153
+  },
+  "firstWindowMs": {
+   "min": 157,
+   "median": 170,
+   "max": 180
+  },
+  "uiReadyAllSelfChecksDoneMs": {
+   "min": 288,
+   "median": 306,
+   "max": 418
+  },
+  "closeMs": {
+   "min": 30,
+   "median": 49,
+   "max": 52
+  }
+ },
+ "appSide": {
+  "mainScriptStartMs": {
+   "min": 50,
+   "median": 58,
+   "max": 61
+  },
+  "appReadyMs": {
+   "min": 91,
+   "median": 102,
+   "max": 111
+  },
+  "readyToShowMs": {
+   "min": 194,
+   "median": 212,
+   "max": 222
+  },
+  "pageLoadFinishedMs": {
+   "min": 187,
+   "median": 208,
+   "max": 219
+  }
+ }
+}
+  ✓  30 tests/e2e/startup.spec.ts:8:1 › start-up time and flakiness over 10 launches (4.4s)
+
+  30 passed (1.9m)

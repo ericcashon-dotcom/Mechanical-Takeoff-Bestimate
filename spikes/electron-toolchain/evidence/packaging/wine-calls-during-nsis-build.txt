@@ -1,0 +1,1 @@
+21:03:07 wine /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/release-nsis-count/Pipe-Takeoff-Setup-0.0.1-x64.exe | WINEDEBUG=-all,err+all WINEDLLOVERRIDES=winemenubuilder.exe=d __COMPAT_LAYER=RunAsInvoker WINEPREFIX=<unset> DISPLAY=<unset>

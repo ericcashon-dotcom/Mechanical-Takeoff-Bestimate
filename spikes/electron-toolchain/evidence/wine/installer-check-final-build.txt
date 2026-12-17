@@ -1,0 +1,35 @@
+installer: /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/clean-checkout/release/Pipe-Takeoff-Setup-0.0.1-x64.exe (102458636 bytes)
+wine: wine-9.0 (Ubuntu 9.0~repack-4build3)   prefix: /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/wineprefix-final
+--- silent install (/S)
+  exit code 0 after 13s
+  PASS  app executable installed in AppData/Local/Programs/pipe-takeoff-toolchain-spike
+  PASS  uninstaller present
+  PASS  desktop shortcut 'Pipe Takeoff.lnk'
+  PASS  Start Menu shortcut 'Pipe Takeoff.lnk'
+  PASS  no stored copy of the installer (pipe-takeoff-toolchain-spike-updater)
+  PASS  one per-user uninstall registry key
+  installed files: 19, 324752513 bytes
+  shortcuts:
+    AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Pipe Takeoff.lnk
+    Desktop/Pipe Takeoff.lnk
+  registry, HKCU\...\Uninstall:
+    HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\f514318d-6c1f-56cb-b4ad-9ce0f5320ce7
+    DisplayName    REG_SZ    Pipe Takeoff 0.0.1
+    DisplayVersion    REG_SZ    0.0.1
+    EstimatedSize    REG_DWORD    0x4d656
+    NoModify    REG_DWORD    0x1
+    NoRepair    REG_DWORD    0x1
+    Publisher    REG_SZ    Pipe Takeoff
+    QuietUninstallString    REG_SZ    "C:\users\root\AppData\Local\Programs\pipe-takeoff-toolchain-spike\Uninstall Pipe Takeoff.exe" /currentuser /S
+    UninstallString    REG_SZ    "C:\users\root\AppData\Local\Programs\pipe-takeoff-toolchain-spike\Uninstall Pipe Takeoff.exe" /currentuser
+  registry, HKLM\...\Uninstall lines naming the app (expected 0: a per-user install writes nothing machine-wide): 0
+--- silent uninstall (/currentuser /S)
+  exit code 0 after 0s
+  PASS  install folder removed
+  PASS  desktop shortcut removed
+  PASS  Start Menu shortcut removed
+  PASS  no stored copy of the installer left behind
+  PASS  uninstall registry key removed
+  left in AppData/Local: Microsoft Programs 
+  left in AppData/Roaming: Microsoft 
+RESULT: all checks passed (under Wine; says nothing about real Windows)

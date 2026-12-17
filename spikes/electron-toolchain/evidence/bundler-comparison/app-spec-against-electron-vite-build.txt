@@ -1,0 +1,26 @@
+
+Running 17 tests using 1 worker
+
+  ✓   1 tests/e2e/app.spec.ts:14:5 › renderer loaded via "app" › starts into a window; worker, wasm, CSP and canvas self-checks pass (414ms)
+  ✓   2 tests/e2e/app.spec.ts:53:5 › renderer loaded via "app" › click a button, read the text back, take a screenshot (495ms)
+  ✓   3 tests/e2e/app.spec.ts:73:5 › renderer loaded via "app" › the native file-open dialog is replaced by a stub (558ms)
+  ✓   4 tests/e2e/app.spec.ts:106:5 › renderer loaded via "app" › canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels (416ms)
+  ✓   5 tests/e2e/app.spec.ts:152:5 › renderer loaded via "app" › new windows, navigation away and out-of-root IPC paths are refused (702ms)
+  ✓   6 tests/e2e/app.spec.ts:14:5 › renderer loaded via "file" › starts into a window; worker, wasm, CSP and canvas self-checks pass (374ms)
+  ✓   7 tests/e2e/app.spec.ts:53:5 › renderer loaded via "file" › click a button, read the text back, take a screenshot (457ms)
+  ✓   8 tests/e2e/app.spec.ts:73:5 › renderer loaded via "file" › the native file-open dialog is replaced by a stub (422ms)
+  ✓   9 tests/e2e/app.spec.ts:106:5 › renderer loaded via "file" › canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels (423ms)
+  ✓  10 tests/e2e/app.spec.ts:152:5 › renderer loaded via "file" › new windows, navigation away and out-of-root IPC paths are refused (645ms)
+  ✓  11 tests/e2e/app.spec.ts:14:5 › renderer loaded via "source" › starts into a window; worker, wasm, CSP and canvas self-checks pass (358ms)
+  ✓  12 tests/e2e/app.spec.ts:53:5 › renderer loaded via "source" › click a button, read the text back, take a screenshot (464ms)
+  ✓  13 tests/e2e/app.spec.ts:73:5 › renderer loaded via "source" › the native file-open dialog is replaced by a stub (431ms)
+  ✓  14 tests/e2e/app.spec.ts:106:5 › renderer loaded via "source" › canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels (435ms)
+  ✓  15 tests/e2e/app.spec.ts:152:5 › renderer loaded via "source" › new windows, navigation away and out-of-root IPC paths are refused (626ms)
+  ✓  16 tests/e2e/app.spec.ts:187:1 › control: without 'wasm-unsafe-eval' in the CSP header, WebAssembly is blocked (and only WebAssembly) (385ms)
+  ✓  17 tests/e2e/app.spec.ts:200:1 › the app root used by these tests is the built output, not a dev server (1ms)
+
+  17 passed (8.1s)
+
+real	0m8.638s
+user	0m4.835s
+sys	0m1.869s
