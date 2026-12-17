@@ -26,16 +26,16 @@ Provisional choice: **Electron + TypeScript**, React for the chrome, a custom
 Canvas 2D engine for the drawing surface, **pdf.js** to rasterize PDFs,
 electron-builder for a per-user Windows installer.
 
-Why not Python/Qt (the spec mentions Python is on Eric's machine):
+Why not Python/Qt (the spec mentions Python is on the owner's machine):
 - The build machine is a Linux cloud container. An Electron app can be
   cross-built for Windows and driven by automated tests here. A Python
   desktop executable cannot be built for Windows from Linux in any supported
   way. **[VERIFY: Electron cross-build + automated UI tests work here]**
 - Electron ships its own Chromium, so what is tested here is the same engine
-  that runs on Eric's machine. A quiet rendering or measuring difference
+  that runs on the owner's machine. A quiet rendering or measuring difference
   between "tested" and "shipped" is exactly the bug the spec warns about.
 - Big-image pan/zoom and PDF rendering are what a browser engine is built for.
-- Eric never touches the code either way; he gets an installer.
+- The owner never touches the code either way; they get an installer.
 Costs accepted: ~100 MB installer, higher memory use than a native app,
 unsigned installer triggers a Windows SmartScreen prompt on first run.
 

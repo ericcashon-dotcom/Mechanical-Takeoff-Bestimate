@@ -19,6 +19,12 @@
   runs were made about 80 minutes apart: **run A** in the working folder and **run B** from
   a clean copy of the final sources. Where both exist, both are shown. All rendering here
   was software rendering (no GPU), and other agents were using the machine at the same time.
+- A third complete run, **run C**, was made in the working folder at 22:31 UTC as the final
+  gate on the files as they are left: type-check, lint, 48 unit tests, build and 30 UI tests,
+  every step exit 0. Its start-up and kill-test results are quoted where they add something;
+  its other numbers were not folded into the tables and are in
+  `evidence/e2e-run3-final-gate/`. (One word in a unit-test sample path was changed after
+  run C; that file's 36 tests, the type-check and the lint were re-run and pass.)
 
 ## 1. The short version
 
@@ -26,16 +32,16 @@ Works, measured here:
 
 1. From a clean copy, every step exits 0: install, type-check, lint, 48 unit tests, build,
    30 automated UI tests, Windows packaging. Build takes 0.5 s; the UI test suite 2 minutes.
-2. The app reaches "window drawn, all checks done" in about 0.3 s (median 304 and 306 ms,
-   20 launches, 0 failures).
+2. The app reaches "window drawn, all checks done" in about 0.3 s (median 304, 306 and
+   276 ms in three runs of 10 launches; 0 failures in 30).
 3. A strict security policy with no remote content is in force, and Web Workers and
    WebAssembly work under it (13 of 13 in-app self-checks).
 4. Local files reach the page through a custom address scheme with path validation and
    byte-range support: 10 of 10 escape attempts refused; ranges of a 300 MB file are exact;
-   a 60 KB image tile takes 1.3 to 2.8 ms.
+   a 60 KB image tile takes 1.2 to 2.8 ms.
 5. Writing 500 files of 60 KB from the page takes 0.08 to 0.25 s. The crash-safe save
-   helper survived 160 forced kills with 0 damaged files; a plain save was damaged in
-   29 of 80.
+   helper survived 240 forced kills with 0 damaged files (the same 40 kill points, on two
+   runtimes, in three runs); a plain save was damaged in 44 of 120.
 6. A Windows x64 installer (102.5 MB, per-user, no administrator prompt, shortcuts, product
    name "Pipe Takeoff", own icon) and a zip (141.8 MB) are built on Linux in about 3.3 minutes.
    Under Wine the installer installs and uninstalls cleanly.
@@ -260,8 +266,8 @@ switches that suppress background networking.
 ## 4. Automated UI testing with Playwright (question 3)
 
 All **VERIFIED** with `xvfb-run -a npm run test:e2e`: 30 passed in 1.9 min (run B, one
-command). In run A the same test files were run one at a time and all passed. The tests
-launch the built app (`dist/`), not a dev server.
+command, and again in run C). In run A the same test files were run one at a time and all
+passed. The tests launch the built app (`dist/`), not a dev server.
 
 | Asked for | Test | Result |
 |---|---|---|
@@ -285,8 +291,10 @@ launch the built app (`dist/`), not a dev server.
 | app side: `ready-to-show` | 199 / 211 / 230 | 194 / 212 / 222 |
 | closing the app | 35 / 49 / 64 | 30 / 49 / 52 |
 
-Failures: **0 of 20** in this test. A full suite run launches the app about 50 times; two
-full runs and several partial ones had no unexpected launch failure. These numbers are for
+Failures: **0 of 20** in this test, and 0 of 10 more in run C (launch returned 97 / 134 /
+142 ms, first window 143 / 153 / 168 ms, UI ready 264 / 276 / 299 ms; the machine was
+quieter then). A full suite run launches the app about 50 times; three full runs and several
+partial ones had no unexpected launch failure. These numbers are for
 the unpackaged development build on Linux with software rendering. **UNVERIFIED**: start-up
 time on Windows, and with antivirus scanning a freshly installed 251 MB executable.
 
@@ -462,8 +470,8 @@ Reading:
 - IPC is the fastest for small pieces (about 1.4 times faster than the stream handler for a
   60 KB tile one at a time, 2.5 times for a 64 KB range), but it has no URL, so it cannot
   feed an `<img>`, and every call copies the bytes.
-- The stream handler costs 1.3 to 2.8 ms per 60 KB tile. At 6 in flight, 300 tiles arrive
-  and decode in 0.4 s.
+- The stream handler costs 1.3 to 2.8 ms per 60 KB tile in runs A and B (run C: 2.67 ms one
+  at a time, 1.23 ms at 6 in flight). At 6 in flight, 300 tiles arrive and decode in 0.4 s.
 - **UNVERIFIED**: after the range workloads the total memory of all app processes was
   595 -> 879 MB (run A) and 558 -> 893 MB (run B). Whether that is released after garbage
   collection was not measured. `<img src="ptfile://...">` was not tested, only
@@ -512,17 +520,21 @@ temporary files left behind, retry timing `25, 50, 100 ms` for each of the three
 (simulated), giving up cleanly, no retry for `ENOSPC`, fallback to `.bak`.
 
 Kill test, **VERIFIED**: a child process saves a 16 MB JSON document over and over; after
-two complete saves it is killed with `SIGKILL` at a random moment inside the third. The file
-must then parse and be entirely the previous or entirely the new document.
+two complete saves it is killed with `SIGKILL` at a pseudo-random moment inside the third
+(between 0 and 1.1 times the duration of the previous save). The file must then parse and be
+entirely the previous or entirely the new document. The generator has a fixed seed, so every
+run replays the same 40 kill points (20 for the control) and the runs differ only by timing
+jitter: three runs are three repeats, not 120 independent kill points.
 
 | Writer | Runtime | Kills | Previous intact | New complete | **Damaged** |
 |---|---|---|---|---|---|
-| atomic helper | Node 22.23.5 | 40 + 40 | 29 + 29 | 11 + 11 | **0** |
-| atomic helper | Electron 45.8.1 as Node (Node 24.24.0) | 40 + 40 | 35 + 33 | 5 + 7 | **0** |
-| plain `fs.writeFile` (control) | Node 22.23.5 | 20 + 20 | 13 + 13 | 1 + 0 | **6 + 7** |
-| plain `fs.writeFile` (control) | Electron as Node | 20 + 20 | 12 + 12 | 0 + 0 | **8 + 8** |
+| atomic helper | Node 22.23.5 | 40 + 40 + 40 | 29 + 29 + 29 | 11 + 11 + 11 | **0** |
+| atomic helper | Electron 45.8.1 as Node (Node 24.24.0) | 40 + 40 + 40 | 35 + 33 + 34 | 5 + 7 + 6 | **0** |
+| plain `fs.writeFile` (control) | Node 22.23.5 | 20 + 20 + 20 | 13 + 13 + 13 | 1 + 0 + 0 | **6 + 7 + 7** |
+| plain `fs.writeFile` (control) | Electron as Node | 20 + 20 + 20 | 12 + 12 + 12 | 0 + 0 + 0 | **8 + 8 + 8** |
 
-(Each cell is run A + run B.) The kills landed in every stage of the save: of the 40 kills
+(Each cell is run A + run B + run C. Totals: atomic helper 0 damaged in 240 kills, plain
+write 44 damaged in 120.) The kills landed in every stage of the save: of the 40 kills
 in one run, 13 while the temporary file was partly written, 3 during its `fsync`, 13 during
 the backup, 3 during the rename, 1 during the folder `fsync`, 7 just after. A killed save leaves a temporary file behind
 (29 to 35 of 40); `removeStaleTempFiles` deletes those on the next save.
@@ -955,7 +967,11 @@ Things changed outside `spikes/electron-toolchain/`, all by this spike:
   electron-builder's one Wine call).
 - Download caches under `/root/.cache/electron` and `/root/.cache/electron-builder`, and
   temporary folders that Wine and electron-builder made under `/tmp`.
-- No project file outside the spike folder was modified. Nothing was committed.
+- No project file outside the spike folder was modified. This spike committed nothing.
+- Repository hygiene: a sample Windows path in `tests/unit/pathGuard.test.ts` used a personal
+  first name as the user folder. It was replaced with `estimator` at 22:35 UTC. The
+  checkpoint commit that the orchestrating session made before that still contains the old
+  line, which matters because the repository is public.
 
 ## 12. Recommendations
 
@@ -971,9 +987,9 @@ Things changed outside `spikes/electron-toolchain/`, all by this spike:
 5. **Call `session.setSpellCheckerLanguages([])` at start-up and keep the network-sink test
    as a permanent gate for rule 4.** Without the call the app contacts a Google server.
 6. **Serve drawings and tiles through a `protocol.handle` stream handler behind
-   `pathGuard.ts`** (1.3 to 2.8 ms per 60 KB tile, exact ranges, +30 MB for a 300 MB file);
+   `pathGuard.ts`** (1.2 to 2.8 ms per 60 KB tile, exact ranges, +30 MB for a 300 MB file);
    use IPC for small data. Not `net.fetch('file://')`, not `registerSource`.
-7. **Save project files with the atomic helper** (0 damaged in 160 kills against 29 of 80
+7. **Save project files with the atomic helper** (0 damaged in 240 kills against 44 of 120
    for a plain write), and treat its Windows behaviour as untested until it has run there.
 8. **Keep every npm package in `devDependencies`** (app.asar 260 KB instead of 8.6 MB).
 9. **Package with electron-builder 26.18.0 as configured**: one-click per-user NSIS,
@@ -1020,8 +1036,13 @@ All paths are under `spikes/electron-toolchain/evidence/`.
 |---|---|
 | `e2e-run1/` | Result JSON of run A: start-up, flags, traversal, ranges, benchmarks, kill tests, network silence |
 | `e2e-run2-clean-copy/` | The same for run B, plus exit codes and times of every step from the clean copy, the full test output and two screenshots |
+| `e2e-run3-final-gate/` | The same for run C: exit codes and times of the final gate in the working folder, test output, result JSON |
 | `packaging/` | The three timed packaging runs, the artifact inspection, and the logs of each failed installer build |
 | `wine/` | Wine smoke results for the app (JSON), the installer check output, the screenshot of the false dialog |
 | `packaged-linux/` | Packaged-build tests: with and without the delay, inspect fuse off, debugging-port attach |
 | `bundler-comparison/` | Build outputs of both setups and the UI test run against the electron-vite build |
 | `typescript-7.1.2-experiment.txt` | The TypeScript 7.1.2 run |
+
+One thing in the evidence was edited after the fact: in the process listings of
+`wine/wine-smoke-*.json`, the line for the shell that started the test was removed (it was
+listed only because its own command text mentioned an `.exe`). Nothing else was changed.

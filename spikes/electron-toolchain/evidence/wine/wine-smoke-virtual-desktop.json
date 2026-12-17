@@ -21,7 +21,6 @@
   ],
   "x11ScreenshotStats": "mean=0.400013 stddev=0.0841405",
   "processes": [
-    "7662   370      25  3544 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_O",
     "7685  7678      25 15124 start.exe /exec explorer /desktop=pt,1280x1024 /home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe --no-sandb",
     "7693     1      25 19536 C:\\windows\\system32\\services.exe",
     "7696     1      25 19612 C:\\windows\\system32\\winedevice.exe",

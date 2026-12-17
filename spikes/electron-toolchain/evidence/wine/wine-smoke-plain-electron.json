@@ -14,7 +14,6 @@
   "mainWindowState": [],
   "x11ScreenshotStats": "mean=0 stddev=0",
   "processes": [
-    "7431   370      27  3544 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_O",
     "7440  7431      25  2092 /bin/sh /usr/bin/xvfb-run -a -s -screen 0 1280x1024x24 node scripts/wine-smoke.mjs plain-electron tmp/electron-win32-plain/electron.exe",
     "7453  7440      25 98196 node scripts/wine-smoke.mjs plain-electron tmp/electron-win32-plain/electron.exe",
     "7460  7453      25 15000 start.exe /exec /home/user/pipe-takeoff/spikes/electron-toolchain/tmp/electron-win32-plain/electron.exe --no-sandbox --disable-gpu",

@@ -21,8 +21,6 @@
   ],
   "x11ScreenshotStats": "mean=0 stddev=0",
   "processes": [
-    "27605   370      45  3516 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_",
-    "27606 27605      45  2304 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_",
     "27607 27606      45  2088 /bin/sh /usr/bin/xvfb-run -a -s -screen 0 1280x1024x24 node scripts/wine-smoke.mjs final-build release/win-unpacked/Pipe Takeoff.exe",
     "27620 27607      45 98640 node scripts/wine-smoke.mjs final-build release/win-unpacked/Pipe Takeoff.exe",
     "27627 27620      45 15128 start.exe /exec /home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe --no-sandbox --disable-gpu",

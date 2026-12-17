@@ -61,7 +61,8 @@ result.windows = sh('xwininfo', ['-root', '-tree']).split('\n').filter((l) => /P
 result.mainWindowState = sh('xwininfo', ['-name', 'Pipe Takeoff']).split('\n').filter((l) => /Map State|Width|Height|Absolute/.test(l)).map((l) => l.trim());
 sh('import', ['-window', 'root', path.join(outDir, `wine-smoke-${name}-x11.png`)]);
 result.x11ScreenshotStats = sh('identify', ['-format', 'mean=%[fx:mean] stddev=%[fx:standard_deviation]', path.join(outDir, `wine-smoke-${name}-x11.png`)]);
-result.processes = sh('ps', ['-eo', 'pid,ppid,etimes,rss,args']).split('\n').filter((l) => /\.exe/i.test(l)).map((l) => l.trim().slice(0, 170));
+// Shell wrappers whose command text merely mentions an .exe are not Wine processes: leave them out.
+result.processes = sh('ps', ['-eo', 'pid,ppid,etimes,rss,args']).split('\n').filter((l) => /\.exe/i.test(l) && !/\/bin\/(ba)?sh -c /.test(l)).map((l) => l.trim().slice(0, 170));
 result.mainProcessAlive = result.processes.some((l) => /(Pipe Takeoff|electron)\.exe/.test(l) && !/--type=/.test(l) && !/start\.exe/.test(l));
 // A process whose first thread has exited while other threads live on shows up as "defunct" with no arguments.
 result.defunct = sh('ps', ['-eo', 'pid,ppid,nlwp,stat,comm']).split('\n').filter((l) => /defunct|\sZ/.test(l)).map((l) => l.trim());

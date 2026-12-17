@@ -117,15 +117,21 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem release\Pipe-Takeoff-Setup-*-x64.exe | Select-Object -First 1
-          $name = (Get-Content package.json | ConvertFrom-Json).name
+          $name = (Get-Content package.json -Raw | ConvertFrom-Json).name
           $dir = Join-Path $env:LOCALAPPDATA "Programs\$name"
-          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          $install = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          # Under Wine a misfiring "is the app already running" check made the silent installer
+          # exit with code 2 and install nothing. Show the exit code if that happens here.
+          if ($install.ExitCode -ne 0) { throw "installer exit code $($install.ExitCode)" }
           if (-not (Test-Path (Join-Path $dir 'Pipe Takeoff.exe'))) { throw "app not installed in $dir" }
           if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Pipe Takeoff.lnk'))) { throw 'desktop shortcut missing' }
           if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Pipe Takeoff.lnk'))) { throw 'Start Menu shortcut missing' }
           if (Test-Path (Join-Path $env:LOCALAPPDATA "$name-updater")) { throw 'installer copy was left behind' }
           Start-Process -FilePath (Join-Path $dir 'Uninstall Pipe Takeoff.exe') -ArgumentList '/currentuser', '/S' -Wait
-          Start-Sleep -Seconds 5
+          # The uninstaller copies itself to a temporary folder and returns at once (seen under
+          # Wine), so poll instead of trusting -Wait.
+          $deadline = (Get-Date).AddSeconds(120)
+          while ((Test-Path (Join-Path $dir 'Pipe Takeoff.exe')) -and ((Get-Date) -lt $deadline)) { Start-Sleep -Seconds 2 }
           if (Test-Path (Join-Path $dir 'Pipe Takeoff.exe')) { throw 'uninstall left the app behind' }
 
       - name: Upload the installer and the zip

@@ -1,0 +1,146 @@
+{
+  "reps": 5,
+  "files": 300,
+  "rows": [
+    {
+      "concurrency": 1,
+      "transport": "handle+stream",
+      "totalMs": {
+        "min": 781.8,
+        "median": 799.5,
+        "max": 1027.2
+      },
+      "perFileMs": {
+        "min": 2.61,
+        "median": 2.67
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 1,
+      "transport": "handle+buffer",
+      "totalMs": {
+        "min": 808.1,
+        "median": 885.4,
+        "max": 1012.6
+      },
+      "perFileMs": {
+        "min": 2.69,
+        "median": 2.95
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 1,
+      "transport": "handle+net.fetch",
+      "totalMs": {
+        "min": 983.4,
+        "median": 1119.9,
+        "max": 1239.9
+      },
+      "perFileMs": {
+        "min": 3.28,
+        "median": 3.73
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 1,
+      "transport": "registerSource",
+      "totalMs": {
+        "min": 640,
+        "median": 656.3,
+        "max": 824.7
+      },
+      "perFileMs": {
+        "min": 2.13,
+        "median": 2.19
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 1,
+      "transport": "ipc invoke",
+      "totalMs": {
+        "min": 593.8,
+        "median": 609.2,
+        "max": 980.8
+      },
+      "perFileMs": {
+        "min": 1.98,
+        "median": 2.03
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 6,
+      "transport": "handle+stream",
+      "totalMs": {
+        "min": 337.7,
+        "median": 368.8,
+        "max": 549.2
+      },
+      "perFileMs": {
+        "min": 1.13,
+        "median": 1.23
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 6,
+      "transport": "handle+buffer",
+      "totalMs": {
+        "min": 379.8,
+        "median": 413.5,
+        "max": 541.9
+      },
+      "perFileMs": {
+        "min": 1.27,
+        "median": 1.38
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 6,
+      "transport": "handle+net.fetch",
+      "totalMs": {
+        "min": 443.4,
+        "median": 517.1,
+        "max": 803
+      },
+      "perFileMs": {
+        "min": 1.48,
+        "median": 1.72
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 6,
+      "transport": "registerSource",
+      "totalMs": {
+        "min": 268.7,
+        "median": 286.2,
+        "max": 529.7
+      },
+      "perFileMs": {
+        "min": 0.9,
+        "median": 0.95
+      },
+      "bytes": 18091031
+    },
+    {
+      "concurrency": 6,
+      "transport": "ipc invoke",
+      "totalMs": {
+        "min": 247.8,
+        "median": 270.7,
+        "max": 393.8
+      },
+      "perFileMs": {
+        "min": 0.83,
+        "median": 0.9
+      },
+      "bytes": 18091031
+    }
+  ]
+}

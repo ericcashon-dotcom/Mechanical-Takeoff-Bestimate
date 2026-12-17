@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseRange, resolveInsideRoot, resolveRelPathInsideRoot } from '../../src/main/pathGuard';
 
 const ROOT = '/srv/project';
-const WIN_ROOT = 'C:\\Users\\eric\\Documents\\Pipe Takeoff\\Projects\\Job 1';
+const WIN_ROOT = 'C:\\Users\\estimator\\Documents\\Pipe Takeoff\\Projects\\Job 1';
 
 /** What the URL parser hands to protocol.handle for a given URL string. */
 const pathnameOf = (url: string): string => new URL(url).pathname;

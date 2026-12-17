@@ -1,0 +1,18 @@
+{
+  "host": "6.18.44-fc-v2771",
+  "trials": 40,
+  "previousFileIntact": 29,
+  "newFileComplete": 11,
+  "corrupt": 0,
+  "killedWhileTempFilePartlyWritten": 12,
+  "killedWithTempFileLeft": 29,
+  "stageWhenKilled": {
+    "write-temp": 12,
+    "backup": 13,
+    "fsync-temp": 4,
+    "rename": 5,
+    "done": 4,
+    "fsync-dir": 2
+  },
+  "exampleCorruption": null
+}

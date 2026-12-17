@@ -1,0 +1,6 @@
+typecheck    exit=0     1.9 s  (npm run typecheck)
+lint         exit=0     4.9 s  (npm run lint)
+unit         exit=0    31.7 s  (npm test)
+build        exit=0     0.5 s  (npm run build)
+e2e          exit=0   117.2 s  (xvfb-run -a npm run test:e2e)
+finished 2026-12-17 22:33:30 UTC

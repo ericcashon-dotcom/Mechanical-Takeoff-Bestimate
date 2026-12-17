@@ -1,0 +1,200 @@
+{
+  "launches": 10,
+  "failures": 0,
+  "testSide": {
+    "launchResolvedMs": {
+      "min": 97,
+      "median": 134,
+      "max": 142
+    },
+    "firstWindowMs": {
+      "min": 143,
+      "median": 153,
+      "max": 168
+    },
+    "uiReadyAllSelfChecksDoneMs": {
+      "min": 264,
+      "median": 276,
+      "max": 299
+    },
+    "closeMs": {
+      "min": 38,
+      "median": 46,
+      "max": 57
+    }
+  },
+  "appSide": {
+    "mainScriptStartMs": {
+      "min": 48,
+      "median": 52,
+      "max": 58
+    },
+    "appReadyMs": {
+      "min": 85,
+      "median": 93,
+      "max": 98
+    },
+    "readyToShowMs": {
+      "min": 183,
+      "median": 190,
+      "max": 207
+    },
+    "pageLoadFinishedMs": {
+      "min": 169,
+      "median": 182,
+      "max": 201
+    }
+  },
+  "rows": [
+    {
+      "run": 1,
+      "ok": true,
+      "spawnedAt": 1797546806897,
+      "launchMs": 136.90816400000767,
+      "windowMs": 153.64196600001014,
+      "readyMs": 276.1295490000048,
+      "closeMs": 57.053143999990425,
+      "timeline": {
+        "mainScriptMs": 55,
+        "appReadyMs": 95,
+        "readyToShowMs": 191,
+        "loadFinishedMs": 185
+      }
+    },
+    {
+      "run": 2,
+      "ok": true,
+      "spawnedAt": 1797546807288,
+      "launchMs": 134.4437159999943,
+      "windowMs": 146.80973700000322,
+      "readyMs": 269.8039080000017,
+      "closeMs": 48.37480499999947,
+      "timeline": {
+        "mainScriptMs": 50,
+        "appReadyMs": 88,
+        "readyToShowMs": 184,
+        "loadFinishedMs": 177
+      }
+    },
+    {
+      "run": 3,
+      "ok": true,
+      "spawnedAt": 1797546807666,
+      "launchMs": 131.58596199999738,
+      "windowMs": 153.22318099999393,
+      "readyMs": 278.7642179999966,
+      "closeMs": 43.7043479999993,
+      "timeline": {
+        "mainScriptMs": 50,
+        "appReadyMs": 91,
+        "readyToShowMs": 196,
+        "loadFinishedMs": 183
+      }
+    },
+    {
+      "run": 4,
+      "ok": true,
+      "spawnedAt": 1797546808042,
+      "launchMs": 131.57817599999544,
+      "windowMs": 144.51031299999158,
+      "readyMs": 268.34530699999596,
+      "closeMs": 43.5958069999906,
+      "timeline": {
+        "mainScriptMs": 50,
+        "appReadyMs": 89,
+        "readyToShowMs": 188,
+        "loadFinishedMs": 174
+      }
+    },
+    {
+      "run": 5,
+      "ok": true,
+      "spawnedAt": 1797546808408,
+      "launchMs": 134.23823000000266,
+      "windowMs": 149.12203600000066,
+      "readyMs": 276.8168120000046,
+      "closeMs": 48.848635000002105,
+      "timeline": {
+        "mainScriptMs": 50,
+        "appReadyMs": 92,
+        "readyToShowMs": 186,
+        "loadFinishedMs": 179
+      }
+    },
+    {
+      "run": 6,
+      "ok": true,
+      "spawnedAt": 1797546808797,
+      "launchMs": 129.13906699999643,
+      "windowMs": 142.7215989999968,
+      "readyMs": 263.92000100000587,
+      "closeMs": 43.27420699999493,
+      "timeline": {
+        "mainScriptMs": 48,
+        "appReadyMs": 85,
+        "readyToShowMs": 183,
+        "loadFinishedMs": 169
+      }
+    },
+    {
+      "run": 7,
+      "ok": true,
+      "spawnedAt": 1797546809157,
+      "launchMs": 137.24007100000745,
+      "windowMs": 153.5151199999964,
+      "readyMs": 275.87297700000636,
+      "closeMs": 54.01376000000164,
+      "timeline": {
+        "mainScriptMs": 53,
+        "appReadyMs": 94,
+        "readyToShowMs": 187,
+        "loadFinishedMs": 181
+      }
+    },
+    {
+      "run": 8,
+      "ok": true,
+      "spawnedAt": 1797546809539,
+      "launchMs": 138.4558459999971,
+      "windowMs": 156.83813000000373,
+      "readyMs": 283.5344909999985,
+      "closeMs": 40.68356499999936,
+      "timeline": {
+        "mainScriptMs": 55,
+        "appReadyMs": 95,
+        "readyToShowMs": 193,
+        "loadFinishedMs": 187
+      }
+    },
+    {
+      "run": 9,
+      "ok": true,
+      "spawnedAt": 1797546809938,
+      "launchMs": 96.53140000000712,
+      "windowMs": 160.64033800001198,
+      "readyMs": 284.97580500000913,
+      "closeMs": 38.32011399998737,
+      "timeline": {
+        "mainScriptMs": 55,
+        "appReadyMs": 96,
+        "readyToShowMs": 197,
+        "loadFinishedMs": 190
+      }
+    },
+    {
+      "run": 10,
+      "ok": true,
+      "spawnedAt": 1797546810336,
+      "launchMs": 142.1649380000017,
+      "windowMs": 167.68245700000261,
+      "readyMs": 298.8713620000053,
+      "closeMs": 55.938232000000426,
+      "timeline": {
+        "mainScriptMs": 58,
+        "appReadyMs": 98,
+        "readyToShowMs": 207,
+        "loadFinishedMs": 201
+      }
+    }
+  ]
+}

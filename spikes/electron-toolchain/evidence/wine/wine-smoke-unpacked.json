@@ -21,7 +21,6 @@
   ],
   "x11ScreenshotStats": "mean=0 stddev=0",
   "processes": [
-    "6252   370     302  3608 /bin/bash -c source /root/.claude/shell-snapshots/snapshot-bash-kgbzzzlbhpxp.sh 2>/dev/null || true && \\builtin export BUN_OPTIONS=\"--smol${BUN_O",
     "6278  6271     302 14996 start.exe /exec /home/user/pipe-takeoff/spikes/electron-toolchain/release/win-unpacked/Pipe Takeoff.exe --no-sandbox --disable-gpu",
     "6286     1     302 18504 C:\\windows\\system32\\services.exe",
     "6289     1     302 19612 C:\\windows\\system32\\winedevice.exe",

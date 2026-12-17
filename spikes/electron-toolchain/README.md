@@ -20,16 +20,18 @@ Everything below was run on 2026-12-17 in the Linux build container (Ubuntu 24.0
 | `xvfb-run` | Ubuntu package `xvfb` | every command that starts Electron |
 | Wine 9.0 with 32-bit support | Ubuntu `wine`, `wine64`, `wine32:i386` | only the NSIS installer build on Linux |
 | `7z`, `wrestool`, `file` | Ubuntu `7zip`, `icoutils` | only for looking inside the artifacts |
+| `xwininfo`, `import`, `identify` | Ubuntu `x11-utils`; ImageMagick 6 (was already installed here) | only `scripts/wine-smoke.mjs` |
 
-Setting up Wine on Ubuntu 24.04 (as root). This is what was run here; note that the
-second `apt-get install` also upgraded 74 already-installed system packages:
+Setting up Wine on Ubuntu 24.04 (as root). These are the commands that were run here; note
+that installing `wine32:i386` also upgraded 74 already-installed system packages:
 
 ```bash
 apt-get update
-apt-get install -y --no-install-recommends wine wine64 7zip icoutils x11-utils
+apt-get install -y --no-install-recommends wine wine64 7zip icoutils
 dpkg --add-architecture i386
 apt-get update
 apt-get install -y --no-install-recommends wine32:i386
+apt-get install -y --no-install-recommends x11-utils
 mkdir -p /run/user/$(id -u) && chmod 700 /run/user/$(id -u)   # Wine 9.0 aborts without this folder
 rm -rf ~/.wine    # only if a Wine prefix was created before wine32 was installed
 ```

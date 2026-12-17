@@ -626,7 +626,7 @@ this section).
 | Job-default templates (5) | Files in the library folder | |
 
 Things the existing takeoff sheet implies that the spec does not yet say
-(raise with Eric before Phase 2): each line there carries **Area / Level** and
+(raise with the owner before Phase 2): each line there carries **Area / Level** and
 **Drawing**; sizes and material wording must match the sheet's catalogue text
 exactly; pipe lines carry a **Spec / Rating** such as stick length.
 
