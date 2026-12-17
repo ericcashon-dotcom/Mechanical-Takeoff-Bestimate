@@ -1,0 +1,3 @@
+# Scripts in this folder are run by Git Bash, Node and PowerShell on Windows runners.
+# Bash cannot run a script that Git for Windows checked out with CRLF line endings.
+* text=auto eol=lf

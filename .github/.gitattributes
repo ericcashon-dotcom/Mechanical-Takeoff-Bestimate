@@ -1,0 +1,4 @@
+# The scripts in this folder are run by Git Bash and Node on Windows runners. Git for
+# Windows checks text files out with CRLF line endings by default (core.autocrlf=true on the
+# hosted runners), and bash cannot run a script with CRLF endings. Keep LF everywhere here.
+* text=auto eol=lf

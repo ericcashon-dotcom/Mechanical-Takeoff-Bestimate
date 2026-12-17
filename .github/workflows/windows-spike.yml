@@ -1,0 +1,283 @@
+# Runs the Electron toolchain spike (spikes/electron-toolchain) on a real Windows machine.
+#
+# RUN 1 OF THIS FILE: the spike's tests are run exactly as they were written on Linux, to
+# record what really fails on Windows before anything is changed. Every step runs even if an
+# earlier one failed, so one run shows every failure.
+#
+# How results get back to people who cannot open the Actions log: every step goes through
+# .github/scripts/ci-step.sh, which keeps the step's output in a results folder; the last job
+# pushes that folder to the branch "ci-results". See docs/spikes/windows-ci.md.
+
+name: windows-spike
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci-windows]
+    # A change to the reports alone must not start a 20-minute Windows run.
+    paths-ignore:
+      - 'docs/**'
+
+# Least privilege by default; only the publishing job at the end may write, and only contents.
+permissions:
+  contents: read
+
+# A new push cancels the run of the previous push.
+concurrency:
+  group: windows-spike-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # There is no code-signing certificate. Never let electron-builder go looking for one.
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  npm_config_fund: 'false'
+  npm_config_audit: 'false'
+  # Plain text logs: the logs are read as files, not in a terminal.
+  FORCE_COLOR: '0'
+  NO_COLOR: '1'
+
+jobs:
+  probe:
+    name: Log-channel probe (Linux, seconds)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say something recognisable
+        run: |
+          echo "PROBE-LINE: this job only exists to find out whether a job log can be fetched through the REST API"
+          echo "::notice title=probe::PROBE-ANNOTATION: annotations are the third candidate channel"
+          uname -sr
+
+  test:
+    name: Test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/electron-toolchain
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: spikes/electron-toolchain/package-lock.json
+
+      - name: Decide where results go
+        run: |
+          root="$(cd ../.. && (pwd -W 2>/dev/null || pwd))"
+          echo "PT_RESULTS_DIR=$root/_results/test" >> "$GITHUB_ENV"
+          echo "results folder: $root/_results/test"
+
+      - name: Describe the runner
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh runner-info node ../../.github/scripts/runner-info.mjs "$PT_RESULTS_DIR/runner-info.json"
+
+      - name: Line endings after checkout
+        if: ${{ !cancelled() }}
+        # "git ls-files --eol" prints, per file: line endings in the repository (i/), in the
+        # checked-out file (w/), and the attribute that decided. Counted per combination.
+        run: |
+          bash ../../.github/scripts/ci-step.sh line-endings bash -c 'cd ../.. && git ls-files --eol | cut -f1 | tr -s " " | sort | uniq -c'
+
+      - name: Install dependencies (exact versions from the lockfile)
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh npm-ci npm ci
+
+      - name: Download the Electron binary
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh install-electron npx install-electron
+
+      - name: Type-check
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh typecheck npm run typecheck
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh lint npm run lint
+
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: bash ../../.github/scripts/ci-step.sh unit npm test
+
+      - name: Build main, preload and renderer
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh build npm run build
+
+      - name: Generate test fixtures
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh fixtures npm run fixtures
+
+      - name: UI tests against the built app (first start of the app on Windows)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: bash ../../.github/scripts/ci-step.sh e2e npm run test:e2e
+
+      - name: Collect result files
+        if: ${{ always() }}
+        run: |
+          mkdir -p "$PT_RESULTS_DIR/results"
+          cp -R tmp/results/. "$PT_RESULTS_DIR/results/" 2>/dev/null || echo "no tmp/results folder"
+          # Playwright's notes about failed tests (small text files).
+          if [ -d tmp/test-results ]; then (cd tmp/test-results && find . -name 'error-context.md' -exec cp --parents {} "$PT_RESULTS_DIR/results/" \;) || true; fi
+          ls -la "$PT_RESULTS_DIR" "$PT_RESULTS_DIR/results" || true
+
+      - name: Verdict
+        if: ${{ always() }}
+        run: node ../../.github/scripts/verdict.mjs runner-info line-endings npm-ci install-electron typecheck lint unit build fixtures e2e
+
+      - name: Upload the results folder
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: results-test
+          path: _results/test
+          if-no-files-found: warn
+          retention-days: 14
+
+  package:
+    name: Package and install (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: spikes/electron-toolchain
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22.x'
+          cache: npm
+          cache-dependency-path: spikes/electron-toolchain/package-lock.json
+
+      - name: Cache the Electron and electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('spikes/electron-toolchain/package-lock.json') }}
+
+      - name: Decide where results go
+        run: |
+          root="$(cd ../.. && (pwd -W 2>/dev/null || pwd))"
+          echo "PT_RESULTS_DIR=$root/_results/package" >> "$GITHUB_ENV"
+          echo "results folder: $root/_results/package"
+
+      - name: Describe the runner
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh runner-info node ../../.github/scripts/runner-info.mjs "$PT_RESULTS_DIR/runner-info.json"
+
+      - name: Install dependencies (exact versions from the lockfile)
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh npm-ci npm ci
+
+      - name: Download the Electron binary
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh install-electron npx install-electron
+
+      - name: Build main, preload and renderer
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh build npm run build
+
+      - name: Generate the placeholder icon
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh icon npm run icon
+
+      - name: Package with electron-builder (NSIS installer + zip, no Wine)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: bash ../../.github/scripts/ci-step.sh package npm run package:win
+
+      - name: Inspect the package (sizes, fuses read back from the exe, app.asar)
+        if: ${{ !cancelled() }}
+        run: bash ../../.github/scripts/ci-step.sh inspect-package bash ci/inspect-package.sh
+
+      - name: Smoke-test the PACKAGED app (exactly as the never-run draft had it)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        env:
+          PT_E2E_EXECUTABLE: ${{ github.workspace }}\spikes\electron-toolchain\release\win-unpacked\Pipe Takeoff.exe
+          PT_TEST_DELAY_WINDOW_MS: '400'
+        run: bash ../../.github/scripts/ci-step.sh draft-smoke npx playwright test tests/e2e/app.spec.ts -g 'loaded via "app"'
+
+      - name: Silent install, check, silent uninstall (exactly as the never-run draft had it)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: bash ../../.github/scripts/ci-step.sh draft-install-check pwsh -NoProfile -File ci/draft-install-check.ps1
+
+      - name: Upload the installer and the zip
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: pipe-takeoff-spike-windows-x64
+          path: |
+            spikes/electron-toolchain/release/Pipe-Takeoff-Setup-*-x64.exe
+            spikes/electron-toolchain/release/Pipe-Takeoff-*-win-x64.zip
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Collect result files
+        if: ${{ always() }}
+        run: |
+          mkdir -p "$PT_RESULTS_DIR/results"
+          cp -R tmp/results/. "$PT_RESULTS_DIR/results/" 2>/dev/null || echo "no tmp/results folder"
+          cp release/builder-debug.yml "$PT_RESULTS_DIR/results/" 2>/dev/null || true
+          if [ -d tmp/test-results ]; then (cd tmp/test-results && find . -name 'error-context.md' -exec cp --parents {} "$PT_RESULTS_DIR/results/" \;) || true; fi
+          ls -la "$PT_RESULTS_DIR" "$PT_RESULTS_DIR/results" || true
+
+      - name: Verdict
+        if: ${{ always() }}
+        run: node ../../.github/scripts/verdict.mjs runner-info npm-ci install-electron build icon package inspect-package draft-smoke draft-install-check
+
+      - name: Upload the results folder
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: results-package
+          path: _results/package
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish-results:
+    name: Publish results to the ci-results branch
+    needs: [probe, test, package]
+    # Also after failures (that is when the results matter most), but not when the whole run
+    # was cancelled because a newer push replaced it.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The only job with write access, and it runs no project code: it copies files.
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the publishing script only
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Download the results folders of the other jobs
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: results-*
+          path: incoming
+
+      - name: Push them to the branch ci-results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PT_JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          mkdir -p incoming
+          find incoming -maxdepth 2 | sort
+          bash .github/scripts/publish-results.sh incoming

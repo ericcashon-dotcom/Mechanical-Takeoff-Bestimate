@@ -1,0 +1,67 @@
+[
+  {
+    "name": "preload-bridge",
+    "ok": true,
+    "text": "PASS preload-bridge: {\"sandboxed\":true,\"contextIsolated\":true,\"requireFs\":\"blocked: module not found: node:fs\",\"nodeVersionType\":\"string\"}"
+  },
+  {
+    "name": "no-node-in-page",
+    "ok": true,
+    "text": "PASS no-node-in-page: require, process and Buffer are undefined in the page"
+  },
+  {
+    "name": "secure-context",
+    "ok": true,
+    "text": "PASS secure-context: origin=app://renderer isSecureContext=true crossOriginIsolated=false"
+  },
+  {
+    "name": "worker",
+    "ok": true,
+    "text": "PASS worker: module worker replied 42"
+  },
+  {
+    "name": "wasm-main-thread",
+    "ok": true,
+    "text": "PASS wasm-main-thread: instantiateStreaming(add-DkMAU0Nf.wasm) -> add(2,3)=5"
+  },
+  {
+    "name": "wasm-in-worker",
+    "ok": true,
+    "text": "PASS wasm-in-worker: instantiateStreaming inside the worker -> add(40,2)=42"
+  },
+  {
+    "name": "csp-blocks-eval",
+    "ok": true,
+    "text": "PASS csp-blocks-eval: blocked: EvalError"
+  },
+  {
+    "name": "csp-blocks-eval-in-worker",
+    "ok": true,
+    "text": "PASS csp-blocks-eval-in-worker: blocked: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval'\".\n"
+  },
+  {
+    "name": "csp-blocks-inline-script",
+    "ok": true,
+    "text": "PASS csp-blocks-inline-script: blocked by script-src-elem"
+  },
+  {
+    "name": "csp-blocks-remote-fetch",
+    "ok": true,
+    "text": "PASS csp-blocks-remote-fetch: fetch rejected (TypeError); violation connect-src https://example.invalid/ping"
+  },
+  {
+    "name": "csp-blocks-remote-image",
+    "ok": true,
+    "text": "PASS csp-blocks-remote-image: violation img-src https://example.invalid/pixel.png"
+  },
+  {
+    "name": "canvas-2d-readback",
+    "ok": true,
+    "text": "PASS canvas-2d-readback: red=255,0,0,255 white=255,255,255,255 blue=0,0,255,255"
+  },
+  {
+    "name": "canvas-large",
+    "ok": true,
+    "text": "PASS canvas-large: 4096x4096 canvas, far corner = 16,32,48,255"
+  }
+]
