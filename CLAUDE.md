@@ -6,6 +6,23 @@ no cloud. The product spec is `docs/SPEC.md`; read it before changing
 behaviour. Architecture is in `docs/ARCHITECTURE.md` once it exists
 (`docs/DIRECTION.md` until then).
 
+## This repository is public
+
+It is pushed to a **public** GitHub repository. Anyone can read every file and
+every commit message.
+
+- `docs/SPEC.md` and `docs/reviews/` are deliberately **not** in the
+  repository: they name people and describe the owner's company. They exist
+  only as local, untracked files (listed in `.git/info/exclude`). In a fresh
+  clone they are missing: ask the owner for the spec (it is a Claude doc
+  called "Piping takeoff software — build spec") before changing behaviour.
+  Never `git add -f` them without the owner saying so.
+- Never commit personal names, e-mail addresses, company or customer details,
+  real drawings, or real project files. Test sheets are synthetic
+  (`tools/fixtures/`). A real scan the owner provides for testing stays out of
+  git.
+- Only the orchestrating session pushes. The default branch is `main`.
+
 ## Rules that do not bend
 
 1. **Geometry is the source of truth; counts and lengths are derived.** Never
