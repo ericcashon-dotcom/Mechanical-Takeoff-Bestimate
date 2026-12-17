@@ -33,11 +33,11 @@ Works, measured here:
 4. Local files reach the page through a custom address scheme with path validation and
    byte-range support: 10 of 10 escape attempts refused; ranges of a 300 MB file are exact;
    a 60 KB image tile takes 1.3 to 2.8 ms.
-5. Writing 500 files of 60 KB from the page takes 0.09 to 0.25 s. The crash-safe save
+5. Writing 500 files of 60 KB from the page takes 0.08 to 0.25 s. The crash-safe save
    helper survived 160 forced kills with 0 damaged files; a plain save was damaged in
    29 of 80.
 6. A Windows x64 installer (102.5 MB, per-user, no administrator prompt, shortcuts, product
-   name "Pipe Takeoff", own icon) and a zip (141.8 MB) are built on Linux in about 3.2 minutes.
+   name "Pipe Takeoff", own icon) and a zip (141.8 MB) are built on Linux in about 3.3 minutes.
    Under Wine the installer installs and uninstalls cleanly.
 7. The built app made no network connection attempt in 180 s idle, and none while being
    used, once one Chromium default was switched off.
@@ -108,7 +108,7 @@ Same project, only the `typescript` version changed. **VERIFIED**; the 7.1.2 row
 
 | TypeScript | `npm install` | `tsc -b` | `eslint .` (typescript-eslint 8.76.0) | vite build, esbuild | vitest | Playwright |
 |---|---|---|---|---|---|---|
-| 7.1.2 (published 2026-12-17 21:07 UTC) | 7 `ERESOLVE overriding peer dependency` warnings; `npm ls` reports `invalid` | pass, 0.51 s | **FAILS** | pass | 36 of 36 (one file run) | 17 of 17 (`app.spec.ts`) |
+| 7.1.2 (published 2026-12-17 21:07 UTC) | repeated `ERESOLVE overriding peer dependency` warnings; `npm ls` reports `invalid` | pass, 0.51 s | **FAILS** | pass | 36 of 36 (one file run) | 17 of 17 (`app.spec.ts`) |
 | 7.0.2 | same warnings | pass, 0.49 s | **FAILS** | pass | pass | pass |
 | **6.0.3** | clean | pass, 1.5 to 2.0 s | pass, 4.7 to 5.3 s | pass | 48 of 48 | 30 of 30 |
 | 5.9.3 | clean | pass, 1.8 s | pass, 5.7 s | pass | pass | not run |
@@ -147,18 +147,22 @@ What was built (**VERIFIED** by the tests in sections 3 and 4):
 - The preload reported `sandboxed: true, contextIsolated: true`, and its attempt to
   `require('node:fs')` was refused (`module not found: node:fs`). In the page, `require`,
   `process` and `Buffer` are undefined.
-- Extra hardening that the tests exercise: a second instance is refused; `window.open`,
-  navigation away, `<webview>` and every permission request are denied; every request whose
-  scheme is not on a short allow-list is cancelled in the main process; IPC calls are only
-  accepted from the app's own page.
+- Extra hardening, **VERIFIED** by a test: `window.open` returns `null`, navigating away is
+  prevented, and four out-of-root paths sent over IPC are refused while a legitimate read
+  returns the right number of bytes.
+- Extra hardening that is written but has **no test of its own (UNVERIFIED)**: a second
+  instance is refused; `<webview>` and every permission request are denied; every request
+  whose scheme is not on a short allow-list is cancelled in the main process; IPC calls are
+  only accepted from the app's own page.
 
 Build times, **VERIFIED**:
 
 | Step | Runs | Min | Median |
 |---|---|---|---|
 | `npm run build` (esbuild main + preload, then vite renderer), wall clock | 3 | 0.484 s | 0.493 s |
-| of which esbuild, as reported by the tool | 6 | 14 ms | 15 ms |
-| of which vite, as reported by the tool | 6 | 101 ms | 110 ms |
+
+Inside that, the tools themselves reported 13 to 16 ms for esbuild and 101 to 121 ms for
+Vite over the day's builds; the rest is npm and Node start-up. The clean-copy run took 0.555 s.
 
 The build is deterministic: `dist/` built in the working folder and in the clean copy were
 byte-identical (`cmp` on every file).
@@ -172,7 +176,7 @@ same sources. **VERIFIED** unless marked.
 |---|---|---|
 | Works with vite 8.4.4 | yes | yes |
 | Extra packages | none beyond vite, plugin-react, esbuild | 48 more packages, 71 MB, including `@babel/core` and a second, older bundler (rolldown 1.2.19 next to Vite's 1.5.1) |
-| Config needed | `vite.config.ts` (45 lines) + `scripts/build-main.mjs` (45 lines) | one file, about the same length once the defaults are corrected |
+| Config needed | `vite.config.ts` (51 lines) + `scripts/build-main.mjs` (44 lines) | one file of 48 lines once the defaults are corrected |
 | Default preload output when the package is `"type": "module"` | not applicable (the script asks for CommonJS) | `preload.mjs`, an ES module. **A sandboxed window cannot load it**: `Cannot use import statement outside a module`, and `window.pt` is `undefined` |
 | Default minification | page script minified: 227.78 kB | `minify: false` for all three parts: page script **580.98 kB** |
 | With CommonJS forced and dependencies bundled into the preload | | works: `app.spec.ts` 17 of 17 against that build (twice) |
@@ -227,7 +231,7 @@ Three ways of loading the page were compared, **VERIFIED**:
 |---|---|---|
 | `app://renderer` served by `protocol.handle`, policy sent as a response header | 13 of 13 | recommended |
 | `app://renderer` served by `protocol.registerSource` (new in Electron 45, marked experimental in its type definitions) | 13 of 13 | works, but experimental |
-| `file://`, policy only in a `<meta>` tag | **12 of 13** | `new Function()` is **allowed inside the worker**: a `<meta>` policy does not govern a worker loaded from `file://`. In a hardened packaged build `file://` loading fails outright (section 6) |
+| `file://`, policy only in a `<meta>` tag | **12 of 13** | `new Function()` is **allowed inside the worker**: a `<meta>` policy does not govern a worker loaded from `file://`. In a hardened packaged build `file://` loading fails outright (section 7) |
 
 Control, **VERIFIED**: with `'wasm-unsafe-eval'` removed from the header, exactly the two
 WebAssembly checks fail and the other 11 pass. So that token is what WebAssembly needs, and
@@ -255,15 +259,16 @@ switches that suppress background networking.
 
 ## 4. Automated UI testing with Playwright (question 3)
 
-All **VERIFIED** with `xvfb-run -a npm run test:e2e`: 30 passed in 1.9 min (run B; run A
-the same). The tests launch the built app (`dist/`), not a dev server.
+All **VERIFIED** with `xvfb-run -a npm run test:e2e`: 30 passed in 1.9 min (run B, one
+command). In run A the same test files were run one at a time and all passed. The tests
+launch the built app (`dist/`), not a dev server.
 
 | Asked for | Test | Result |
 |---|---|---|
 | Launch and get a window | `app.spec.ts` "starts into a window" | pass; title `Pipe Takeoff`, URL `app://renderer/index.html` |
 | Click a button, read the text back | "click a button, read the text back, take a screenshot" | pass; `Clicked 3 times` |
 | Take a screenshot | same test | pass; 1200 x 800 PNG |
-| Replace the native file-open dialog | "the native file-open dialog is replaced by a stub" | pass. `electronApp.evaluate(({ dialog }, paths) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: paths }); }, files)`. The app must look `dialog.showOpenDialog` up at call time, not keep a reference |
+| Replace the native file-open dialog | "the native file-open dialog is replaced by a stub" | pass, for "files chosen" and for "cancelled". In the test: `app.evaluate(({ dialog }, filePaths) => { dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths }); }, fake)`. It runs in the main process; the app must look `dialog.showOpenDialog` up at call time, not keep a reference. The test also checks the options the app passed (title, `openFile`, `multiSelections`) |
 | Draw on a canvas and read the pixels back | "canvas 2D: draw, read pixels back ..." | pass. `getImageData` returns the exact colours, and the same pixels in the composited screenshot match exactly |
 
 ### Start-up time and flakiness
@@ -384,7 +389,8 @@ a secret file was placed next to the served folder and 10 attacks were tried on 
 | a symbolic link inside the root pointing outside | 403 | fetch fails |
 
 Nothing leaked in 40 of 40 attempts. The same guard refuses out-of-root paths arriving over
-IPC (`app.spec.ts`). Unit tests, **VERIFIED** (`npm test`, 36 path tests): the guard is run
+IPC (`app.spec.ts`: `../outside-secret.txt`, `tiles/../../outside-secret.txt`, `/etc/passwd`
+and a backslash variant, all refused). Unit tests, **VERIFIED** (`npm test`, 36 path tests): the guard is run
 with Windows path rules on Linux (`path.win32`) and also refuses drive letters, alternate
 data streams (`:`), trailing dots and spaces, and device names such as `NUL` and `COM1`;
 a fuzz test of 20,000 random inputs never produced a path outside the root under either
@@ -408,8 +414,8 @@ rule set. **UNVERIFIED**: the same tests on a real Windows file system.
 So passing the request on to `net.fetch('file://')` returns the right bytes but labels them
 as a complete response, and turns an unsatisfiable range into a network error. Anything
 that checks for 206 (a PDF library loading by range, a media element) cannot use it.
-`registerSource` is correct but does not expose `Accept-Ranges`.
-No CORS preflight request was seen for any range request (counter: 0 of about 4,100 requests).
+`registerSource` is correct, but the page saw no `Accept-Ranges` header from it.
+No CORS preflight request reached the handler for any range request (counter: 0 among about 4,100 requests).
 
 ### Speed
 
@@ -517,8 +523,8 @@ must then parse and be entirely the previous or entirely the new document.
 | plain `fs.writeFile` (control) | Electron as Node | 20 + 20 | 12 + 12 | 0 + 0 | **8 + 8** |
 
 (Each cell is run A + run B.) The kills landed in every stage of the save: of the 40 kills
-in one run, 13 while the temporary file was partly written, 13 during the backup, 3 during
-`fsync`, 3 during the rename, 7 just after. A killed save leaves a temporary file behind
+in one run, 13 while the temporary file was partly written, 3 during its `fsync`, 13 during
+the backup, 3 during the rename, 1 during the folder `fsync`, 7 just after. A killed save leaves a temporary file behind
 (29 to 35 of 40); `removeStaleTempFiles` deletes those on the next save.
 
 What this does and does not show:
@@ -645,13 +651,21 @@ Artifacts of run 3, now in `spikes/electron-toolchain/release/`:
 
 SHA-256 of the installer: `39ce1fc1da7b8402116a3f9841b457b2ff1781da243005606618a2ca70cca64c`.
 
-Where the time goes (the first of each pair of figures is from a single earlier run, see
-the note below the table):
+Where the time goes. **VERIFIED**, every run exit 0. The first run of each kind was made
+earlier in the day and included a one-off download of a helper tool; the other runs were
+made from the clean copy.
 
-PENDING-VARIANTS
+| Target built alone | Runs | Min | Median | Output |
+|---|---|---|---|---|
+| unpacked folder (`--win dir`) | 5 | 5.2 s | 5.4 s | 18 files, 324.6 MB |
+| zip | 3 | 53.5 s | 54.6 s | 141,766,100 bytes |
+| NSIS installer with `-c.compression=store` | 3 | 11.4 s | 11.6 s | 325,646,116 bytes |
+| portable single exe | 3 | 128.4 s | 140.2 s | 102,360,625 bytes |
+| NSIS installer + zip, default compression (`npm run package:win`) | 3 | 184.5 s | 196.5 s | see above |
 
 The time is almost entirely compression of a 325 MB folder, once for the zip and once for
-the installer.
+the installer. While iterating, `-c.compression=store` gives a working installer in 12 s at
+three times the size.
 
 ### What is inside
 
@@ -731,16 +745,22 @@ That worked through the proxy with no extra setting.
 final Windows executable, patched from Linux:
 
 ```
-RunAsNode is Disabled
-EnableNodeOptionsEnvironmentVariable is Disabled
-EnableNodeCliInspectArguments is Enabled
-EnableEmbeddedAsarIntegrityValidation is Disabled
-OnlyLoadAppFromAsar is Enabled
-GrantFileProtocolExtraPrivileges is Disabled
+Analyzing app: Pipe Takeoff.exe
+Fuse Version: v1
+  RunAsNode is Disabled
+  EnableCookieEncryption is Disabled
+  EnableNodeOptionsEnvironmentVariable is Disabled
+  EnableNodeCliInspectArguments is Enabled
+  EnableEmbeddedAsarIntegrityValidation is Disabled
+  OnlyLoadAppFromAsar is Enabled
+  LoadBrowserProcessSpecificV8Snapshot is Disabled
+  GrantFileProtocolExtraPrivileges is Disabled
+  undefined is Enabled
 ```
 
-(A stock Electron has the first two enabled, `OnlyLoadAppFromAsar` disabled and
-`GrantFileProtocolExtraPrivileges` enabled. The tool also prints one fuse it has no name for.)
+(A stock Electron 45.8.1 has `RunAsNode` and `EnableNodeOptionsEnvironmentVariable` enabled,
+`OnlyLoadAppFromAsar` disabled and `GrantFileProtocolExtraPrivileges` enabled. The last line
+is a fuse that `@electron/fuses` 1.8.0 has no name for.)
 
 - **VERIFIED** on a packaged **Linux** build with the same fuses: the app starts, 13 of 13
   self-checks pass, the 5 UI tests pass (55 launches), and no network attempt is made.
@@ -905,8 +925,10 @@ Tooling:
     `import`).
 14. `electron-builder` rejects unknown configuration keys (`zip:`), copies production
     `dependencies` into the app, and names the install folder after the package name.
-15. `asar extract-file <archive> package.json` writes into the current folder and would
-    overwrite the project's own `package.json`. Extract into a scratch folder.
+15. `asar extract-file <archive> package.json` writes the file into the current folder
+    (read in the installed `@electron/asar` 3.4.1; caught before running it). In the
+    project folder that would overwrite the project's own `package.json`. Extract into a
+    scratch folder instead.
 
 Wine:
 

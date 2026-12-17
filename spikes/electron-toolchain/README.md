@@ -87,13 +87,16 @@ the uninstaller). Without Wine the command fails after about 2 min 40 s with
 exit code, not whether the file exists. These need no Wine:
 
 ```bash
-npx electron-builder --win dir --x64 --config electron-builder.yml        # unpacked folder only (6 s)
+npx electron-builder --win dir --x64 --config electron-builder.yml        # unpacked folder only (5 s)
 npx electron-builder --win zip --x64 --config electron-builder.yml        # zip (55 s)
-npx electron-builder --win portable --x64 --config electron-builder.yml   # single-file portable exe (2.5 min)
+npx electron-builder --win portable --x64 --config electron-builder.yml   # single-file portable exe (2.3 min)
 ```
 
-For a quick installer while iterating, add `-c.compression=store` (11 s instead of 3 min;
-the installer is then 326 MB instead of 102 MB).
+For a quick installer while iterating (this one does need Wine on Linux):
+
+```bash
+npx electron-builder --win nsis --x64 --config electron-builder.yml -c.compression=store   # 12 s, 326 MB
+```
 
 Look inside the result:
 

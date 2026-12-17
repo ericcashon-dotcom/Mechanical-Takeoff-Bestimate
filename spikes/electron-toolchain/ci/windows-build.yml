@@ -107,7 +107,7 @@ jobs:
       - name: Smoke-test the PACKAGED app
         # Drives release/win-unpacked/Pipe Takeoff.exe with Playwright.
         # PT_TEST_DELAY_WINDOW_MS avoids a start-up race that made electron.launch() hang in
-        # 5 of 49 launches of a packaged Linux build (0 of 40 with the delay).
+        # 5 of 49 launches of a packaged Linux build (0 of 100 with the delay).
         run: npx playwright test tests/e2e/app.spec.ts -g 'loaded via "app"'
         env:
           PT_E2E_EXECUTABLE: ${{ github.workspace }}\spikes\electron-toolchain\release\win-unpacked\Pipe Takeoff.exe

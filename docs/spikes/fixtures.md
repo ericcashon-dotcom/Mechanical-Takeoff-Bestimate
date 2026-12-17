@@ -33,7 +33,7 @@ The generator works, and the checker says the ground truth is right. I trust the
 What I can stand behind:
 
 1. Every truth coordinate was computed from the model through the exact transform that was applied to the pixels; none was found by looking at pixels. Independent decoders (MuPDF, poppler's cairo backend, ImageMagick, and pdf.js) then find the marks where the truth says they are. **[VERIFIED]** sections 6 and 7.
-2. The checker is not a rubber stamp: it rejects every deliberate corruption I tried, including a half-pixel convention slip, a 0.3 % scale error, a 0.15 degree rotation, two swapped points, and a drawing that moved 2 px relative to its marks. **[VERIFIED]** section 7.3.
+2. The checker is not a rubber stamp: it rejects every deliberate corruption I tried, including a half-pixel convention slip, a 0.3 % scale error, a 0.15 degree rotation, two swapped points, and a drawing that moved 2 px relative to its marks. **[VERIFIED]** section 7.4.
 3. The same code and the same pinned wheels give the same bytes. **[VERIFIED]** section 5.3.
 
 What I cannot stand behind, bluntly:
@@ -41,13 +41,13 @@ What I cannot stand behind, bluntly:
 1. **Windows.** Not run there. **[UNVERIFIED]**
 2. **The app's own drawing path.** `check_pdfjs.py` shows that pdf.js draws these pages onto one canvas where the truth says; the app will draw tiles at several zoom levels inside Electron, and that has not been measured by anybody. **[UNVERIFIED]**
 3. **Real scans.** These sheets are geometrically perfect apart from skew: no paper curl, no stretch that differs between the two axes, no curved feed. A product that passes here has not yet met a real sheet. **[UNVERIFIED]**
-4. **The words on the raster sheets.** The dimension text in the scans is drawn from the same strings as the truth labels, but no program read it back (there is no OCR here). I looked at two sheets by eye. The vector PDF's text is read back by two programs.
+4. **The words on the raster sheets.** The dimension text in the scans is drawn from the same strings as the truth labels, but no program read it back (there is no OCR here). I looked at two sheets by eye. The vector PDF's text is read back by two programs, and a third check found every one of its 16 dimension labels at the middle of its own dimension (section 7.7).
 5. **A single wrong point smaller than about 0.7 px** in a 1-bit fixture cannot be seen by the mark check, because the 1-bit threshold itself moves a thin mark by up to 0.79 px. See section 11 for the exact detection limits.
 
 Five things found on the way that matter outside this spike (details in section 9):
 
 1. In headless Chromium 158, pdf.js drawing the 19200 x 14400 px page onto one canvas **fails silently**: `page.render()` resolves, no error, no console message, and the canvas is transparent black. **[VERIFIED]**
-2. Renderers do not agree where a scanned image's pixels go. MuPDF, poppler-cairo and pdf.js agree with each other to the pixel on 1-bit pages; poppler's Splash (`pdftoppm`, the tool the task named) stretches the image by about one pixel. **[VERIFIED]**
+2. Renderers do not agree where a scanned image's pixels go. MuPDF and poppler-cairo produce identical pixels on 35 of 36 scanned pages and pdf.js gives the same mark measurements to three decimals; poppler's Splash (`pdftoppm`, the tool the task named) stretches the image by about one pixel. **[VERIFIED]**
 3. MuPDF "repairs" the truncated PDF into one blank page without raising an error; pdf.js refuses it. A blank sheet is the worse behaviour for an estimator. **[VERIFIED]**
 4. Resolution metadata is not exact and not reliable: a PNG cannot say 300 DPI exactly (it says 299.9994), and for a file with no metadata MuPDF assumes 96 DPI. **[VERIFIED]**
 5. PyMuPDF 2.x now pulls in a machine-learning stack (onnxruntime and others). I pinned 1.28.2. **[VERIFIED]**
@@ -187,7 +187,7 @@ Other versions:
 
 Not relying on memory of library behaviour:
 
-- For Pillow, nothing the truth depends on is taken from documentation or memory: `generate.py --selftest` measures it on every run (which way a rotation turns, where the centre of rotation is, what `reduce` does to a centroid, whether `rectangle` includes its end pixel, what the threshold does at grey 128, whether a G4 strip survives my TIFF container). Output in section 7.4. It found two real traps (section 9.3 and 9.4).
+- For Pillow, nothing the truth depends on is taken from documentation or memory: `generate.py --selftest` measures it on every run (which way a rotation turns, where the centre of rotation is, what `reduce` does to a centroid, whether `rectangle` includes its end pixel, what the threshold does at grey 128, whether a G4 strip survives my TIFF container). Output in section 7.4. Two real traps of exactly this kind turned up during the spike (sections 9.3 and 9.4); each now has its own self-test line.
 - For pdf.js I read `node_modules/pdfjs-dist/types/src/display/api.d.ts` of the installed version before writing the helper. It still caught me once: I called `doc.destroy()` from memory and got `TypeError: doc.destroy is not a function`; in 6.5.438 `destroy()` belongs to the loading task. **[VERIFIED]** first run of the helper; fixed by reading the type file.
 
 ## 4. What the generator does
@@ -769,6 +769,7 @@ FAIL quick-letter-skew.pdf: 1 page(s)
        page 1: CCITTFaxDecode, 1673x1304 px @ 150 DPI, /Rotate 0; found 49 of 49 marks, max 2.296 px, rms 1.988, bias (-1.977, -0.039), fit scale -110 ppm
 FAIL plan-rotate-flag.pdf: 1 page(s)
        page 1: CCITTFaxDecode, 7200x10800 px @ 300 DPI, /Rotate 90; found 1 of 84 marks, max 1.496 px, rms 1.496, bias (-1.496, -0.000), fit scale +0 ppm
+pdf.js files the page asked for: build/pdf.mjs, build/pdf.worker.mjs, wasm/jbig2.wasm
 PROBLEM: quick-letter-skew.pdf page 1: 49 marks further than 1.5 px from the truth, e.g. [('TOP1.0', 1.776), ('TOP1.1', 1.941), ('TOP1.2', 1.77), ('TOP1.3', 2.08)]
 PROBLEM: quick-letter-skew.pdf page 1: mean error (-1.977, -0.039) px exceeds 0.4
 PROBLEM: plan-rotate-flag.pdf page 1: no mark found for 83 of 84 points, e.g. ['TOP1.0', 'TOP1.1', 'TOP1.2', 'TOP1.3']
@@ -864,6 +865,24 @@ Helvetica-Bold                22 spans: ink overlap (IoU) min 0.22, median 0.69;
 
 The Vera text (title block, drawn with the same font in both) overlaps well; the Helvetica spans of the vector file (drawn in Vera in the raster) all have raster ink at the same place. That shows each text is where it should be; it does not prove what each raster text says.
 
+A second program checked that the words in `vector-cad.pdf` are attached to the right things, reading the text back with MuPDF: every labelled dimension has a text of its own that equals its truth label and sits at the middle of that dimension, and every run has exactly one text carrying its name, next to that run, reading the truth label. **[VERIFIED]** `PY tmp/fx/labelpos.py` (25 lines of output, saved as `tmp/fx/ev-labelpos.txt`; the lines for the other bays are the same as the first):
+
+```text
+bay-x-1             25'-0"    3.12 in long; nearest equal text   6.7 pt (0.094 in) from its midpoint; next equal text   225.1 pt away
+overall-width      200'-0"   25.00 in long; nearest equal text   6.7 pt (0.094 in) from its midpoint; next equal text     inf pt away
+bay-y-1             30'-0"    3.75 in long; nearest equal text   6.7 pt (0.094 in) from its midpoint; next equal text   270.1 pt away
+overall-depth      120'-0"   15.00 in long; nearest equal text   6.7 pt (0.094 in) from its midpoint; next equal text     inf pt away
+room-width          24'-0"    3.00 in long; nearest equal text   6.7 pt (0.094 in) from its midpoint; next equal text     inf pt away
+corridor-width       6'-0"    0.75 in long; nearest equal text   6.7 pt (0.094 in) from its midpoint; next equal text     inf pt away
+16 labelled dimensions, each with its own text; farthest label is 6.7 pt (0.094 in) from the midpoint of its dimension
+RUN-1: label text ['RUN-1  2" CW'] is 23.7 pt from the nearest vertex of that run; truth label '2" CW'
+RUN-5: label text ['RUN-5  2-1/2" CHWR'] is 36.0 pt from the nearest vertex of that run; truth label '2-1/2" CHWR'
+6 of 6 runs have exactly one text containing their name, and it reads exactly 'NAME  LABEL' with the truth label
+distances in the truth file: 19; with a label: 16; with label null (check distances, no text to look for): ['diag-grid', 'diag-run1-run4', 'diag-overall']
+```
+
+This is the vector sheet only. The raster sheets are drawn from the same list of lines and texts, and the comparison above shows the raster ink of `plan.png` lying where the vector text lies, but no program has read a raster label.
+
 ## 8. Encodings: sizes and times
 
 Same pixels, different encodings. **[VERIFIED]** `PY tmp/fx/encodings.py` (three repetitions each; "a / b" is min / median):
@@ -920,7 +939,8 @@ Observations:
 check_pdfjs.py: pdf.js 6.5.438 (build 0a4153349) in Chromium 158.0.8127.88; WebAssembly decoders on; fixtures in /home/user/pipe-takeoff/fixtures/generated
 limits (from verify.py): mark centre 1.5 px, mean bias 0.4 px
 FAIL plan-arch-e-400dpi-jpeg.pdf: 1 page(s)
-       page 1: DCTDecode, 19200x14400 px @ 400 DPI, /Rotate 0; 98 marks, max 0.000 px, rms 0.000, bias (+0.000, +0.000), fit scale +0 ppm
+       page 1: DCTDecode, 19200x14400 px @ 400 DPI, /Rotate 0; found 0 of 98 marks, max 0.000 px, rms 0.000, bias (+0.000, +0.000), fit scale +0 ppm
+pdf.js files the page asked for: build/pdf.mjs, build/pdf.worker.mjs
 PROBLEM: plan-arch-e-400dpi-jpeg.pdf page 1: the 19200x14400 canvas was not drawn (it reads back transparent); lower --max-canvas-mp
 PROBLEM: plan-arch-e-400dpi-jpeg.pdf page 1: no mark found for 98 of 98 points, e.g. ['TOP1.0', 'TOP1.1', 'TOP1.2', 'TOP1.3']
 RESULT: FAILED: 0 truth points on 1 pages measured under pdf.js; worst mark error 0.000 px (limit 1.5); 2 problem(s)
@@ -952,13 +972,13 @@ pages with a stretch between 0.8 and 1.2 px in both directions: 28; with a NEGAT
    other: vector-cad.pdf page 1 10800x7200: stretch +0.04, +0.36; max 0.702; bias (+0.101, +0.325)
 ```
 
-Poppler's Splash backend (`pdftoppm`) draws a W-pixel image across about W + 1 device pixels (W - 1 on pages with `/Rotate`), so marks drift by up to a pixel towards one corner and the mean error is about half a pixel. All points are still within the task's 1.5 px (worst 1.355 px), but 29 of 37 pages break my 0.40 px mean-error limit. MuPDF, poppler-cairo and pdf.js do not do this; they agree with each other to the pixel on the 1-bit pages. I therefore gate on MuPDF and poppler-cairo and report Splash for information. The fixture is not what is wrong here: three renderers out of four put the pixels where the PDF says.
+Poppler's Splash backend (`pdftoppm`) draws a W-pixel image across about W + 1 device pixels (W - 1 on pages with `/Rotate`), so marks drift by up to a pixel towards one corner and the mean error is about half a pixel. All points are still within the task's 1.5 px (worst 1.355 px), but 29 of 37 pages break my 0.40 px mean-error limit. MuPDF, poppler-cairo and pdf.js do not do this: MuPDF and poppler-cairo produce identical pixels on 35 of the 36 scanned pages (section 7.3), and pdf.js gives the same mark figures as MuPDF to three decimals on every 1-bit, JPEG and JPEG 2000 page (section 7.5). I therefore gate on MuPDF and poppler-cairo and report Splash for information. The fixture is not what is wrong here: three renderers out of four put the pixels where the PDF says.
 
 Consequence for the product's tests: a registration tolerance tighter than about 1 px of native resolution is only meaningful after the app's own drawing path has been measured with these fixtures.
 
 ### 9.3 `ImageChops.invert` on a 1-bit image returned all white
 
-G4 wants black-is-1 data, so the first version inverted the 1-bit page with `ImageChops.invert`. Every G4 page then decoded as solid black in every reader. **[VERIFIED]** `PY tmp/fx/g4pol2.py` (Pillow 13.0.0): a 64 x 48 mode "1" image with a black rectangle, counted as (black, white) pixels before and after `ImageChops.invert`:
+G4 wants black-is-1 data, so the first version inverted the 1-bit page with `ImageChops.invert`. Every G4 page then came out solid black in every reader I tried (seen at the time; the cause is reproduced below). **[VERIFIED]** `PY tmp/fx/g4pol2.py` (Pillow 13.0.0): a 64 x 48 mode "1" image with a black rectangle, counted as (black, white) pixels before and after `ImageChops.invert`:
 
 ```text
 bi (black, white): (189, 2883)
@@ -1183,4 +1203,4 @@ $PY tools/fixtures/verify.py --require-all --splash -v   # section 9.2
 $PY tools/fixtures/check_pdfjs.py --pdfjs DIR      # section 7.5; DIR = an installed pdfjs-dist
 ```
 
-Saved outputs quoted in this report, all under the git-ignored `tmp/fx/`: `final-generate.txt`, `final-selftest.txt`, `final-mutation.txt`, `verify-final-1..3.txt` and `.json`, `verify-final-verbose.txt`, `verify-run2.txt`, `check-pdfjs-final.txt`, `check-pdfjs-nowasm.txt`, `check-pdfjs-e400-native.txt`, `check-pdfjs-mutation.txt`, `timings.md`, `det/run1..9.sha256`, `det/run1..8.log.json`, and the `ev-*.txt` files (`aggregate`, `allplans`, `bicubic`, `determinism`, `edge`, `encdet`, `encodings`, `invert`, `modes`, `peak`, `pymupdf2`, `render-times`, `splash-all`, `splash-summary`, `textcompare`, `tiffstrips`, `wrapper`), with the scripts that produced them.
+Saved outputs quoted in this report, all under the git-ignored `tmp/fx/`: `final-generate.txt`, `final-selftest.txt`, `final-mutation.txt`, `verify-final-1..3.txt` and `.json`, `verify-final-verbose.txt`, `verify-run2.txt`, `check-pdfjs-final.txt`, `check-pdfjs-nowasm.txt`, `check-pdfjs-e400-native.txt`, `check-pdfjs-mutation.txt`, `timings.md`, `det/run1..9.sha256`, `det/run1..8.log.json`, `versions.txt`, and the `ev-*.txt` files (`aggregate`, `allplans`, `apt`, `bicubic`, `canvas-limit`, `determinism`, `edge`, `encdet`, `encodings`, `invert`, `labelpos`, `modes`, `peak`, `pymupdf2`, `render-times`, `splash-all`, `splash-summary`, `textcompare`, `tiffstrips`, `wrapper`), with the scripts that produced them.

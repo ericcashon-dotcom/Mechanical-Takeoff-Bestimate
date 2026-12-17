@@ -1,6 +1,6 @@
 # Pipe Takeoff — architecture
 
-Status: **DRAFT — sections 8, 9 and 15 wait on spike results** (`docs/spikes/`).
+Status: **DRAFT — sections 8 and 9 wait on spike results** (`docs/spikes/`).
 The product spec is `docs/SPEC.md` and wins over this file. This file says how
 the spec is built; it is written for whoever maintains the program next, which
 will usually be a Claude Code session with no memory of this one.
@@ -516,11 +516,92 @@ mouse and keyboard events.
 
 ---
 
-## 15. Build and packaging  *(waits on spikes: electron-toolchain)*
+## 15. Build and packaging
 
-To be finalised from `docs/spikes/electron-toolchain.md`: exact version pins,
-build layout, electron-builder configuration for a per-user Windows installer
-plus a zip, what is and is not verified about the Windows build.
+Everything here was measured in `docs/spikes/electron-toolchain.md` on the
+Linux build machine. **Nothing has been run on Windows yet** (see the end of
+this section).
+
+**Pins** (exact versions, installed with `npm ci`; the lockfile is kept):
+
+| Package | Version | Note |
+|---|---|---|
+| electron | 45.8.1 | Chromium 156, Node 24 |
+| electron-builder | 26.18.0 | |
+| vite / @vitejs/plugin-react | 8.4.4 / 6.3.1 | builds the page |
+| esbuild | 0.28.2 | bundles main and preload as CommonJS (`.cjs`) |
+| react, react-dom | 19.3.1 | |
+| typescript | 6.0.3 | **not 7**: typescript-eslint 8.76.0 refuses TypeScript 7 |
+| eslint / typescript-eslint | 10.17.0 / 8.76.0 | type-aware rules on |
+| vitest | 5.1.2 | |
+| @playwright/test | 1.63.0 | the version preinstalled on the build machine |
+| immer | 11.2.14 | the core's only runtime library |
+
+- Plain Vite for the page plus esbuild for main and preload; not
+  electron-vite (48 more packages and two defaults that break a sandboxed
+  window, for no measured gain).
+- Every npm package is a `devDependency`: the bundlers put what the app needs
+  into `dist/`, and electron-builder would otherwise copy `dependencies` into
+  the app a second time (260 KB against 8.6 MB of `app.asar`).
+- Electron 45 has no install script: `npx install-electron` is its own step
+  after `npm ci`.
+
+**How the app is assembled**
+
+- The page is served from `app://renderer` by `protocol.handle`, with the
+  Content-Security-Policy as a real response header (and as a `<meta>` tag).
+  Never `file://`: a `<meta>` policy does not govern workers there, and
+  `file://` stops working once the packaged app is hardened.
+- The policy is defined once (`src/shared/csp.ts`): `default-src 'none'`,
+  scripts and workers from the app only, `'wasm-unsafe-eval'` for the PDF
+  decoders' WebAssembly, no `http:`, `https:`, `ws:` or inline code anywhere.
+- Local files (drawing sources, tiles, thumbnails) reach the page through one
+  privileged scheme, `ptk://`, served by a streaming `protocol.handle` handler
+  behind the path guard: GET and HEAD only, byte ranges supported, every path
+  checked against the real path of its root. Small structured data goes over
+  IPC. The preload exposes one object, `window.ptkNative`.
+- Rule 4 (no network) is enforced three ways: no remote origin in the policy;
+  every request whose scheme is not on a short allow-list is cancelled in the
+  main process; `session.setSpellCheckerLanguages([])` at start-up (without it
+  Chromium's spellchecker contacts a Google server). A test that points the
+  app at a recording proxy and expects silence is a permanent gate.
+
+**The Windows package** (`electron-builder.yml`)
+
+- Targets: a one-click, per-user NSIS installer (no administrator prompt,
+  installs under `%LOCALAPPDATA%\Programs\pipe-takeoff`, desktop and Start
+  menu shortcuts) and a zip of the same folder for PCs where the installer is
+  blocked. About 102 MB and 142 MB; 325 MB unpacked.
+- `publish: null` and no updater: nothing in the package can phone home.
+  `build/installer.nsh` removes the 100 MB copy of itself that the stock
+  installer template leaves behind for an auto-updater.
+- English locale only. User settings survive an uninstall.
+- Fuses burned into the executable: `runAsNode` off,
+  `enableNodeOptionsEnvironmentVariable` off, `onlyLoadAppFromAsar` on,
+  `grantFileProtocolExtraPrivileges` off. `enableNodeCliInspectArguments`
+  stays on because the automated tests attach through it.
+- Identity, fixed for good (changing `appId` later would make a new installer
+  not recognise an old installation): package name `pipe-takeoff`, product
+  name `Pipe Takeoff`, `appId` `app.pipetakeoff.desktop`.
+- Not code-signed. Windows will show its "unknown publisher" warning; some
+  company PCs block unsigned programs outright.
+- Building the installer on Linux needs Wine with its 32-bit half for one
+  step; a Windows build machine needs none.
+
+**What is and is not verified**
+
+- Verified on Linux: clean install, type-check, lint, unit tests, build,
+  automated UI tests against the built app, packaging; the crash-safe save
+  under forced kills; path-traversal refusals; no network attempts; a packaged
+  Linux build with the same fuses passing the UI tests; the Windows installer
+  installing and uninstalling cleanly under Wine.
+- **Not verified: the app running on Windows at all.** Electron 45 does not
+  start under Wine, so the first real start is on a Windows PC. Until then
+  every statement about Windows behaviour (start-up, fuses, file locking by
+  antivirus or OneDrive, the installer's own checks, display scaling, GPU
+  rendering) is a belief. A Windows build-and-test job (drafted in
+  `spikes/electron-toolchain/ci/windows-build.yml`, never run) is the way to
+  close that gap.
 
 ---
 

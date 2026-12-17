@@ -1,0 +1,9 @@
+dir-a exit=0 wall=5.339s 
+dir-b exit=0 wall=5.185s 
+zip-a exit=0 wall=53.504s tmp/release-variant/Pipe-Takeoff-0.0.1-win-x64.zip=141766100 
+zip-b exit=0 wall=54.963s tmp/release-variant/Pipe-Takeoff-0.0.1-win-x64.zip=141766100 
+nsis-store-a exit=0 wall=12.088s tmp/release-variant/Pipe-Takeoff-Setup-0.0.1-x64.exe=325646116 
+nsis-store-b exit=0 wall=11.642s tmp/release-variant/Pipe-Takeoff-Setup-0.0.1-x64.exe=325646116 
+portable-a exit=0 wall=140.216s tmp/release-variant/Pipe-Takeoff-Portable-0.0.1-x64.exe=102360625 
+portable-b exit=0 wall=128.408s tmp/release-variant/Pipe-Takeoff-Portable-0.0.1-x64.exe=102360624 
+done
