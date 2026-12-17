@@ -1,0 +1,7 @@
+=== step line-endings started 2026-12-17T22:53:53Z: bash -c cd ../.. && git ls-files --eol | cut -f1 | tr -s " " | sort | uniq -c
+      6 i/-text w/-text attr/ 
+    216 i/lf w/crlf attr/ 
+     10 i/lf w/lf attr/text=auto eol=lf 
+      1 i/mixed w/mixed attr/ 
+      1 i/none w/none attr/ 
+=== step line-endings finished: exit code 0 after 0.2 s

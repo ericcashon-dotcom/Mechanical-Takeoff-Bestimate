@@ -1,0 +1,6 @@
+=== step typecheck started 2026-12-17T22:54:12Z: npm run typecheck
+
+> pipe-takeoff-toolchain-spike@0.0.1 typecheck
+> tsc -b
+
+=== step typecheck finished: exit code 0 after 3.9 s

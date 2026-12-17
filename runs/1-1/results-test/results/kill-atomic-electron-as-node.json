@@ -1,0 +1,17 @@
+{
+  "host": "10.0.26100",
+  "trials": 40,
+  "previousFileIntact": 30,
+  "newFileComplete": 10,
+  "corrupt": 0,
+  "killedWhileTempFilePartlyWritten": 2,
+  "killedWithTempFileLeft": 30,
+  "stageWhenKilled": {
+    "fsync-temp": 12,
+    "write-temp": 2,
+    "backup": 16,
+    "rename": 5,
+    "between-saves": 5
+  },
+  "exampleCorruption": null
+}

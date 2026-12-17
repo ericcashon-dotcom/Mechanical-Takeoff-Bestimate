@@ -1,0 +1,8 @@
+=== step fixtures started 2026-12-17T22:55:31Z: npm run fixtures
+
+> pipe-takeoff-toolchain-spike@0.0.1 fixtures
+> node scripts/make-fixtures.mjs
+
+300 tiles, mean 58.9 KB, total 17.3 MB
+big file written: 314572800 bytes
+=== step fixtures finished: exit code 0 after 2.5 s

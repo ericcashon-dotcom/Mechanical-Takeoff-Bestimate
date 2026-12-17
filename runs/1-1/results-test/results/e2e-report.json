@@ -1,0 +1,1363 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\22.24.0\\x64\\node.exe",
+      "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\playwright.config.ts",
+    "rootDir": "D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/commit/be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+        "commitHash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+        "buildHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/actions/runs/50177463839"
+      },
+      "gitCommit": {
+        "shortHash": "be46ddd",
+        "hash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+        "subject": "Add the Windows spike workflow: first run, spike tests unmodified",
+        "body": "Add the Windows spike workflow: first run, spike tests unmodified\n\nRuns spikes/electron-toolchain on windows-latest exactly as it was written on\nLinux, so that the first run records what really fails on Windows. Every step\nkeeps its output in a results folder (ci-step.sh) and the last job pushes that\nfolder to the branch ci-results, because job logs may not be downloadable\nfrom the build machine. A small Linux job probes the log endpoint.\n\nAlso brings the spike folder up to date with the main tree's final copy.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01FdY8HHPXi24ogbHiEcUXnR\n",
+        "author": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1797547983000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1797547983000
+        },
+        "branch": "ci-windows"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tmp/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/commit/be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+            "commitHash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+            "buildHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/actions/runs/50177463839"
+          },
+          "gitCommit": {
+            "shortHash": "be46ddd",
+            "hash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+            "subject": "Add the Windows spike workflow: first run, spike tests unmodified",
+            "body": "Add the Windows spike workflow: first run, spike tests unmodified\n\nRuns spikes/electron-toolchain on windows-latest exactly as it was written on\nLinux, so that the first run records what really fails on Windows. Every step\nkeeps its output in a results folder (ci-step.sh) and the last job pushes that\nfolder to the branch ci-results, because job logs may not be downloadable\nfrom the build machine. A small Linux job probes the log endpoint.\n\nAlso brings the spike folder up to date with the main tree's final copy.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01FdY8HHPXi24ogbHiEcUXnR\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1797547983000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1797547983000
+            },
+            "branch": "ci-windows"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "tmp/results/e2e-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "app.spec.ts",
+      "file": "app.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "control: without 'wasm-unsafe-eval' in the CSP header, WebAssembly is blocked (and only WebAssembly)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 604,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:55:47.216Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-c2d792076a6aea302bc8",
+          "file": "app.spec.ts",
+          "line": 187,
+          "column": 1
+        },
+        {
+          "title": "the app root used by these tests is the built output, not a dev server",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:55:47.828Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c31ff144dc4fee3acd0a-9812504d5b8a5746bcf3",
+          "file": "app.spec.ts",
+          "line": 200,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "renderer loaded via \"app\"",
+          "file": "app.spec.ts",
+          "line": 13,
+          "column": 8,
+          "specs": [
+            {
+              "title": "starts into a window; worker, wasm, CSP and canvas self-checks pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 743,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:36.700Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-037ef6d422d0e27d1ceb",
+              "file": "app.spec.ts",
+              "line": 14,
+              "column": 5
+            },
+            {
+              "title": "click a button, read the text back, take a screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 745,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:37.487Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-7083a4fdfc84ca75cf5c",
+              "file": "app.spec.ts",
+              "line": 53,
+              "column": 5
+            },
+            {
+              "title": "the native file-open dialog is replaced by a stub",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 692,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:38.242Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-da113ec9b8446cf37ae6",
+              "file": "app.spec.ts",
+              "line": 73,
+              "column": 5
+            },
+            {
+              "title": "canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 668,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:38.945Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-e19b9d4e72e0159e0107",
+              "file": "app.spec.ts",
+              "line": 106,
+              "column": 5
+            },
+            {
+              "title": "new windows, navigation away and out-of-root IPC paths are refused",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 893,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:39.621Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-27361b9e5aaa32e9b83a",
+              "file": "app.spec.ts",
+              "line": 152,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "renderer loaded via \"file\"",
+          "file": "app.spec.ts",
+          "line": 13,
+          "column": 8,
+          "specs": [
+            {
+              "title": "starts into a window; worker, wasm, CSP and canvas self-checks pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 573,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:40.522Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-9045433ded0edea884a4",
+              "file": "app.spec.ts",
+              "line": 14,
+              "column": 5
+            },
+            {
+              "title": "click a button, read the text back, take a screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 653,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:41.104Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-e4d8a57c44d1762f30b8",
+              "file": "app.spec.ts",
+              "line": 53,
+              "column": 5
+            },
+            {
+              "title": "the native file-open dialog is replaced by a stub",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 622,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:41.766Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-fd19e53ec6f5b1bcc2b4",
+              "file": "app.spec.ts",
+              "line": 73,
+              "column": 5
+            },
+            {
+              "title": "canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 599,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:42.397Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-499215d2164ab94fa751",
+              "file": "app.spec.ts",
+              "line": 106,
+              "column": 5
+            },
+            {
+              "title": "new windows, navigation away and out-of-root IPC paths are refused",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 841,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:43.005Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-243a0c056b1530b17dd6",
+              "file": "app.spec.ts",
+              "line": 152,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "renderer loaded via \"source\"",
+          "file": "app.spec.ts",
+          "line": 13,
+          "column": 8,
+          "specs": [
+            {
+              "title": "starts into a window; worker, wasm, CSP and canvas self-checks pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 556,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:43.857Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-578cb2e4687c05a35e1e",
+              "file": "app.spec.ts",
+              "line": 14,
+              "column": 5
+            },
+            {
+              "title": "click a button, read the text back, take a screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 653,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:44.422Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-006382f608b0b193b79a",
+              "file": "app.spec.ts",
+              "line": 53,
+              "column": 5
+            },
+            {
+              "title": "the native file-open dialog is replaced by a stub",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 634,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:45.083Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-676bc47f16db7f45b241",
+              "file": "app.spec.ts",
+              "line": 73,
+              "column": 5
+            },
+            {
+              "title": "canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 628,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:45.726Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-f67327c794b141d6c5bc",
+              "file": "app.spec.ts",
+              "line": 106,
+              "column": 5
+            },
+            {
+              "title": "new windows, navigation away and out-of-root IPC paths are refused",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 846,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:55:46.363Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-f3a61e1769864f4d9c44",
+              "file": "app.spec.ts",
+              "line": 152,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "flags.spec.ts",
+      "file": "flags.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "which command-line flags are needed here; canvas works in every variant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17400,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[\n {\n  \"variant\": \"default (no GPU flags)\",\n  \"launches\": 3,\n  \"failed\": 0,\n  \"failedChecks\": [],\n  \"uiReadyMs\": {\n   \"min\": 437,\n   \"median\": 443\n  },\n  \"hardwareAccelerationEnabled\": false,\n  \"gpuFeatureStatus\": {\n   \"2d_canvas\": \"unavailable_software\",\n   \"direct_rendering_display_compositor\": \"disabled_off_ok\",\n   \"gpu_compositing\": \"disabled_software\",\n   \"multiple_raster_threads\": \"enabled_on\",\n   \"opengl\": \"disabled_off\",\n   \"rasterization\": \"disabled_software\",\n   \"raw_draw\": \"disabled_off_ok\",\n   \"skia_graphite\": \"disabled_off\",\n   \"trees_in_viz\": \"disabled_off\",\n   \"video_decode\": \"disabled_software\",\n   \"video_encode\": \"disabled_software\",\n   \"webgl\": \"unavailable_software\",\n   \"webgpu\": \"unavailable_software\",\n   \"webnn\": \"unavailable_software\"\n  },\n  \"stderrErrorLinesLastRun\": {}\n },\n {\n  \"variant\": \"--disable-gpu\",\n  \"launches\": 3,\n  \"failed\": 0,\n  \"failedChecks\": [],\n  \"uiReadyMs\": {\n   \"min\": 436,\n   \"median\": 440\n  },\n  \"hardwareAccelerationEnabled\": false,\n  \"gpuFeatureStatus\": {\n   \"2d_canvas\": \"unavailable_software\",\n   \"direct_rendering_display_compositor\": \"disabled_off_ok\",\n   \"gpu_compositing\": \"disabled_software\",\n   \"multiple_raster_threads\": \"enabled_on\",\n   \"opengl\": \"disabled_off\",\n   \"rasterization\": \"disabled_software\",\n   \"raw_draw\": \"disabled_off_ok\",\n   \"skia_graphite\": \"disabled_off\",\n   \"trees_in_viz\": \"disabled_off\",\n   \"video_decode\": \"disabled_software\",\n   \"video_encode\": \"disabled_software\",\n   \"webgl\": \"unavailable_software\",\n   \"webgpu\": \"unavailable_software\",\n   \"webnn\": \"unavailable_software\"\n  },\n  \"stderrErrorLinesLastRun\": {}\n },\n {\n  \"variant\": \"--disable-gpu --disable-software-rasterizer\",\n  \"launches\": 3,\n  \"failed\": 0,\n  \"failedChecks\": [],\n  \"uiReadyMs\": {\n   \"min\": 426,\n   \"median\": 535\n  },\n  \"hardwareAccelerationEnabled\": false,\n  \"gpuFeatureStatus\": {\n   \"2d_canvas\": \"disabled_software\",\n   \"direct_rendering_display_compositor\": \"disabled_off_ok\",\n   \"gpu_compositing\": \"disabled_software\",\n   \"multiple_raster_threads\": \"disabled_off\",\n   \"opengl\": \"disabled_off\",\n   \"rasterization\": \"disabled_software\",\n   \"raw_draw\": \"disabled_off_ok\",\n   \"skia_graphite\": \"disabled_off\",\n   \"trees_in_viz\": \"disabled_off\",\n   \"video_decode\": \"disabled_software\",\n   \"video_encode\": \"disabled_software\",\n   \"webgl\": \"disabled_off\",\n   \"webgpu\": \"disabled_off\",\n   \"webnn\": \"disabled_off\"\n  },\n  \"stderrErrorLinesLastRun\": {}\n },\n {\n  \"variant\": \"--use-gl=angle --use-angle=swiftshader\",\n  \"launches\": 3,\n  \"failed\": 0,\n  \"failedChecks\": [],\n  \"uiReadyMs\": {\n   \"min\": 652,\n   \"median\": 657\n  },\n  \"hardwareAccelerationEnabled\": true,\n  \"gpuFeatureStatus\": {\n   \"2d_canvas\": \"enabled\",\n   \"direct_rendering_display_compositor\": \"disabled_off_ok\",\n   \"gpu_compositing\": \"enabled\",\n   \"multiple_raster_threads\": \"enabled_on\",\n   \"opengl\": \"enabled_on\",\n   \"rasterization\": \"enabled\",\n   \"raw_draw\": \"disabled_off_ok\",\n   \"skia_graphite\": \"disabled_off\",\n   \"trees_in_viz\": \"disabled_off\",\n   \"video_decode\": \"enabled\",\n   \"video_encode\": \"enabled\",\n   \"webgl\": \"enabled\",\n   \"webgpu\": \"unavailable_software\",\n   \"webnn\": \"disabled_off\"\n  },\n  \"stderrErrorLinesLastRun\": {}\n },\n {\n  \"variant\": \"--disable-gpu-compositing\",\n  \"launches\": 3,\n  \"failed\": 0,\n  \"failedChecks\": [],\n  \"uiReadyMs\": {\n   \"min\": 439,\n   \"median\": 451\n  },\n  \"hardwareAccelerationEnabled\": false,\n  \"gpuFeatureStatus\": {\n   \"2d_canvas\": \"unavailable_software\",\n   \"direct_rendering_display_compositor\": \"disabled_off_ok\",\n   \"gpu_compositing\": \"disabled_software\",\n   \"multiple_raster_threads\": \"enabled_on\",\n   \"opengl\": \"disabled_off\",\n   \"rasterization\": \"disabled_software\",\n   \"raw_draw\": \"disabled_off_ok\",\n   \"skia_graphite\": \"disabled_off\",\n   \"trees_in_viz\": \"disabled_off\",\n   \"video_decode\": \"disabled_software\",\n   \"video_encode\": \"disabled_software\",\n   \"webgl\": \"unavailable_software\",\n   \"webgpu\": \"unavailable_software\",\n   \"webnn\": \"unavailable_software\"\n  },\n  \"stderrErrorLinesLastRun\": {}\n },\n {\n  \"variant\": \"app.disableHardwareAcceleration()\",\n  \"launches\": 3,\n  \"failed\": 0,\n  \"failedChecks\": [],\n  \"uiReadyMs\": {\n   \"min\": 442,\n   \"median\": 448\n  },\n  \"hardwareAccelerationEnabled\": false,\n  \"gpuFeatureStatus\": {\n   \"2d_canvas\": \"unavailable_software\",\n   \"direct_rendering_display_compositor\": \"disabled_off_ok\",\n   \"gpu_compositing\": \"disabled_software\",\n   \"multiple_raster_threads\": \"enabled_on\",\n   \"opengl\": \"disabled_off\",\n   \"rasterization\": \"disabled_software\",\n   \"raw_draw\": \"disabled_off_ok\",\n   \"skia_graphite\": \"disabled_off\",\n   \"trees_in_viz\": \"disabled_off\",\n   \"video_decode\": \"disabled_software\",\n   \"video_encode\": \"disabled_software\",\n   \"webgl\": \"unavailable_software\",\n   \"webgpu\": \"unavailable_software\",\n   \"webnn\": \"unavailable_software\"\n  },\n  \"stderrErrorLinesLastRun\": {}\n }\n]\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:55:47.843Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "87aaa53a5f88eea8442f-7c46eae43ca2fbd7c2eb",
+          "file": "flags.spec.ts",
+          "line": 36,
+          "column": 1
+        },
+        {
+          "title": "app.enableSandbox() cannot be combined with --no-sandbox (so not usable when tests run as root)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "only meaningful as root on Linux",
+                  "location": {
+                    "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\flags.spec.ts",
+                    "line": 80,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 1,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:05.251Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "only meaningful as root on Linux",
+                      "location": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\flags.spec.ts",
+                        "line": 80,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "87aaa53a5f88eea8442f-37aa4a8337f459870004",
+          "file": "flags.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "what happens WITHOUT --no-sandbox as root, and WITHOUT a display",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40089,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\n \"isRoot\": false,\n \"withoutNoSandbox\": {\n  \"status\": null,\n  \"signal\": \"SIGTERM\",\n  \"lastLines\": \"(node:6884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set. | (Use `electron --trace-warnings ...` to show where the warning was created)\"\n },\n \"withoutDisplay\": {\n  \"status\": null,\n  \"signal\": \"SIGTERM\",\n  \"lastLines\": \"(node:8900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set. | (Use `electron --trace-warnings ...` to show where the warning was created)\"\n }\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:05.262Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "87aaa53a5f88eea8442f-0b1118922b2504f3f23e",
+          "file": "flags.spec.ts",
+          "line": 94,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "ipcwrite.spec.ts",
+      "file": "ipcwrite.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "500 ArrayBuffers of 60 KB each: renderer -> IPC -> main -> disk",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7330,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\n \"files\": 500,\n \"bytesEach\": 61440,\n \"reps\": 5,\n \"typeSeenInMain\": \"[object ArrayBuffer]\",\n \"writesCounted\": 7500,\n \"rows\": [\n  {\n   \"concurrency\": 1,\n   \"totalMs\": {\n    \"min\": 409.1,\n    \"median\": 418.2,\n    \"max\": 676.7\n   },\n   \"perFileMs\": {\n    \"min\": 0.818,\n    \"median\": 0.836\n   },\n   \"filesPerSec\": {\n    \"best\": 1222,\n    \"median\": 1196\n   },\n   \"mbPerSec\": {\n    \"best\": 72,\n    \"median\": 70\n   }\n  },\n  {\n   \"concurrency\": 8,\n   \"totalMs\": {\n    \"min\": 135.1,\n    \"median\": 140.9,\n    \"max\": 529.5\n   },\n   \"perFileMs\": {\n    \"min\": 0.27,\n    \"median\": 0.282\n   },\n   \"filesPerSec\": {\n    \"best\": 3701,\n    \"median\": 3549\n   },\n   \"mbPerSec\": {\n    \"best\": 217,\n    \"median\": 208\n   }\n  },\n  {\n   \"concurrency\": 32,\n   \"totalMs\": {\n    \"min\": 125.7,\n    \"median\": 126.9,\n    \"max\": 673\n   },\n   \"perFileMs\": {\n    \"min\": 0.251,\n    \"median\": 0.254\n   },\n   \"filesPerSec\": {\n    \"best\": 3978,\n    \"median\": 3940\n   },\n   \"mbPerSec\": {\n    \"best\": 233,\n    \"median\": 231\n   }\n  }\n ]\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:45.411Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "014903d427e5ba86c2af-7a23a42d0e4a007a7fca",
+          "file": "ipcwrite.spec.ts",
+          "line": 22,
+          "column": 1
+        },
+        {
+          "title": "atomic project save through IPC: file, backup and no temp files",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 770,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:52.754Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "014903d427e5ba86c2af-e5334bdaf1c972fb525d",
+          "file": "ipcwrite.spec.ts",
+          "line": 69,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "localfiles.spec.ts",
+      "file": "localfiles.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "path traversal is refused on every transport",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 80,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "handle+stream     ../outside-secret.txt                          HTTP 404\nhandle+stream     ..%2foutside-secret.txt                        HTTP 403\nhandle+stream     tiles/..%2f..%2foutside-secret.txt             HTTP 403\nhandle+stream     %2e%2e/outside-secret.txt                      HTTP 404\nhandle+stream     %2e%2e%2foutside-secret.txt                    HTTP 403\nhandle+stream     ..%5coutside-secret.txt                        HTTP 403\nhandle+stream     tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     HTTP 403\nhandle+stream     %2fetc%2fpasswd                                HTTP 403\nhandle+stream     /etc/passwd                                    HTTP 403\nhandle+stream     link-to-secret.txt                             HTTP 403\nhandle+buffer     ../outside-secret.txt                          HTTP 404\nhandle+buffer     ..%2foutside-secret.txt                        HTTP 403\nhandle+buffer     tiles/..%2f..%2foutside-secret.txt             HTTP 403\nhandle+buffer     %2e%2e/outside-secret.txt                      HTTP 404\nhandle+buffer     %2e%2e%2foutside-secret.txt                    HTTP 403\nhandle+buffer     ..%5coutside-secret.txt                        HTTP 403\nhandle+buffer     tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     HTTP 403\nhandle+buffer     %2fetc%2fpasswd                                HTTP 403\nhandle+buffer     /etc/passwd                                    HTTP 403\nhandle+buffer     link-to-secret.txt                             HTTP 403\nhandle+net.fetch  ../outside-secret.txt                          HTTP 404\nhandle+net.fetch  ..%2foutside-secret.txt                        HTTP 403\nhandle+net.fetch  tiles/..%2f..%2foutside-secret.txt             HTTP 403\nhandle+net.fetch  %2e%2e/outside-secret.txt                      HTTP 404\nhandle+net.fetch  %2e%2e%2foutside-secret.txt                    HTTP 403\nhandle+net.fetch  ..%5coutside-secret.txt                        HTTP 403\nhandle+net.fetch  tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     HTTP 403\nhandle+net.fetch  %2fetc%2fpasswd                                HTTP 403\nhandle+net.fetch  /etc/passwd                                    HTTP 403\nhandle+net.fetch  link-to-secret.txt                             HTTP 403\nregisterSource    ../outside-secret.txt                          fetch failed: Failed to fetch\nregisterSource    ..%2foutside-secret.txt                        fetch failed: Failed to fetch\nregisterSource    tiles/..%2f..%2foutside-secret.txt             fetch failed: Failed to fetch\nregisterSource    %2e%2e/outside-secret.txt                      fetch failed: Failed to fetch\nregisterSource    %2e%2e%2foutside-secret.txt                    fetch failed: Failed to fetch\nregisterSource    ..%5coutside-secret.txt                        fetch failed: Failed to fetch\nregisterSource    tiles/%2e%2e%5c%2e%2e%5coutside-secret.txt     fetch failed: Failed to fetch\nregisterSource    %2fetc%2fpasswd                                fetch failed: Failed to fetch\nregisterSource    /etc/passwd                                    fetch failed: Failed to fetch\nregisterSource    link-to-secret.txt                             fetch failed: Failed to fetch\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:53.544Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ecc595a0326445d5f47a-45c5db15f0ddd907f835",
+          "file": "localfiles.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "Range requests on a 300 MB file: 206, Content-Range, exact bytes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 166,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "ok   handle+stream     bytes=0-99                   -> 206 \"bytes 0-99/314572800\" 100 B\nok   handle+stream     bytes=1048577-2097152        -> 206 \"bytes 1048577-2097152/314572800\" 1048576 B\nok   handle+stream     bytes=314572700-314572799    -> 206 \"bytes 314572700-314572799/314572800\" 100 B\nok   handle+stream     bytes=314507264-             -> 206 \"bytes 314507264-314572799/314572800\" 65536 B\nok   handle+stream     bytes=-100                   -> 206 \"bytes 314572700-314572799/314572800\" 100 B\nok   handle+stream     bytes=314572790-314577800    -> 206 \"bytes 314572790-314572799/314572800\" 10 B\nok   handle+stream     bytes=314572800-             -> 416 \"bytes */314572800\" 0 B\nok   handle+buffer     bytes=0-99                   -> 206 \"bytes 0-99/314572800\" 100 B\nok   handle+buffer     bytes=1048577-2097152        -> 206 \"bytes 1048577-2097152/314572800\" 1048576 B\nok   handle+buffer     bytes=314572700-314572799    -> 206 \"bytes 314572700-314572799/314572800\" 100 B\nok   handle+buffer     bytes=314507264-             -> 206 \"bytes 314507264-314572799/314572800\" 65536 B\nok   handle+buffer     bytes=-100                   -> 206 \"bytes 314572700-314572799/314572800\" 100 B\nok   handle+buffer     bytes=314572790-314577800    -> 206 \"bytes 314572790-314572799/314572800\" 10 B\nok   handle+buffer     bytes=314572800-             -> 416 \"bytes */314572800\" 0 B\nDIFF handle+net.fetch  bytes=0-99                   -> 200 \"null\" 100 B   (expected 206 \"bytes 0-99/314572800\" 100 B)\nDIFF handle+net.fetch  bytes=1048577-2097152        -> 200 \"null\" 1048576 B   (expected 206 \"bytes 1048577-2097152/314572800\" 1048576 B)\nDIFF handle+net.fetch  bytes=314572700-314572799    -> 200 \"null\" 100 B   (expected 206 \"bytes 314572700-314572799/314572800\" 100 B)\nDIFF handle+net.fetch  bytes=314507264-             -> 200 \"null\" 65536 B   (expected 206 \"bytes 314507264-314572799/314572800\" 65536 B)\nDIFF handle+net.fetch  bytes=-100                   -> 200 \"null\" 100 B   (expected 206 \"bytes 314572700-314572799/314572800\" 100 B)\nDIFF handle+net.fetch  bytes=314572790-314577800    -> 200 \"null\" 10 B   (expected 206 \"bytes 314572790-314572799/314572800\" 10 B)\nDIFF handle+net.fetch  bytes=314572800-             -> -1 \"null\" 0 B CONTENT: fetch failed: Failed to fetch   (expected 416 \"bytes */314572800\" 0 B)\nok   registerSource    bytes=0-99                   -> 206 \"bytes 0-99/314572800\" 100 B\nok   registerSource    bytes=1048577-2097152        -> 206 \"bytes 1048577-2097152/314572800\" 1048576 B\nok   registerSource    bytes=314572700-314572799    -> 206 \"bytes 314572700-314572799/314572800\" 100 B\nok   registerSource    bytes=314507264-             -> 206 \"bytes 314507264-314572799/314572800\" 65536 B\nok   registerSource    bytes=-100                   -> 206 \"bytes 314572700-314572799/314572800\" 100 B\nok   registerSource    bytes=314572790-314577800    -> 206 \"bytes 314572790-314572799/314572800\" 10 B\nok   registerSource    bytes=314572800-             -> 416 \"bytes */314572800\" 0 B\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:54.302Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ecc595a0326445d5f47a-484a1b1a3d071e453ba9",
+          "file": "localfiles.spec.ts",
+          "line": 81,
+          "column": 1
+        },
+        {
+          "title": "random ranges out of the 300 MB file: time and memory, URL transports vs IPC",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19734,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\n \"reps\": 3,\n \"rows\": [\n  {\n   \"workload\": \"200 x 64 KB, one at a time\",\n   \"transport\": \"handle+stream\",\n   \"totalMs\": {\n    \"min\": 485.8,\n    \"median\": 495.8\n   },\n   \"perRangeMs\": {\n    \"min\": 2.43,\n    \"median\": 2.48\n   },\n   \"mbPerSec\": 25\n  },\n  {\n   \"workload\": \"200 x 64 KB, one at a time\",\n   \"transport\": \"handle+buffer\",\n   \"totalMs\": {\n    \"min\": 484,\n    \"median\": 484.4\n   },\n   \"perRangeMs\": {\n    \"min\": 2.42,\n    \"median\": 2.42\n   },\n   \"mbPerSec\": 26\n  },\n  {\n   \"workload\": \"200 x 64 KB, one at a time\",\n   \"transport\": \"handle+net.fetch\",\n   \"totalMs\": {\n    \"min\": 672.5,\n    \"median\": 675.5\n   },\n   \"perRangeMs\": {\n    \"min\": 3.36,\n    \"median\": 3.38\n   },\n   \"mbPerSec\": 19\n  },\n  {\n   \"workload\": \"200 x 64 KB, one at a time\",\n   \"transport\": \"registerSource\",\n   \"totalMs\": {\n    \"min\": 329.7,\n    \"median\": 350.2\n   },\n   \"perRangeMs\": {\n    \"min\": 1.65,\n    \"median\": 1.75\n   },\n   \"mbPerSec\": 36\n  },\n  {\n   \"workload\": \"200 x 64 KB, one at a time\",\n   \"transport\": \"ipc invoke\",\n   \"totalMs\": {\n    \"min\": 174.9,\n    \"median\": 175.7\n   },\n   \"perRangeMs\": {\n    \"min\": 0.87,\n    \"median\": 0.88\n   },\n   \"mbPerSec\": 71\n  },\n  {\n   \"workload\": \"200 x 64 KB, 4 in flight\",\n   \"transport\": \"handle+stream\",\n   \"totalMs\": {\n    \"min\": 295.1,\n    \"median\": 308.4\n   },\n   \"perRangeMs\": {\n    \"min\": 1.48,\n    \"median\": 1.54\n   },\n   \"mbPerSec\": 41\n  },\n  {\n   \"workload\": \"200 x 64 KB, 4 in flight\",\n   \"transport\": \"handle+buffer\",\n   \"totalMs\": {\n    \"min\": 320.5,\n    \"median\": 326.3\n   },\n   \"perRangeMs\": {\n    \"min\": 1.6,\n    \"median\": 1.63\n   },\n   \"mbPerSec\": 38\n  },\n  {\n   \"workload\": \"200 x 64 KB, 4 in flight\",\n   \"transport\": \"handle+net.fetch\",\n   \"totalMs\": {\n    \"min\": 412.7,\n    \"median\": 419.4\n   },\n   \"perRangeMs\": {\n    \"min\": 2.06,\n    \"median\": 2.1\n   },\n   \"mbPerSec\": 30\n  },\n  {\n   \"workload\": \"200 x 64 KB, 4 in flight\",\n   \"transport\": \"registerSource\",\n   \"totalMs\": {\n    \"min\": 192.8,\n    \"median\": 193.7\n   },\n   \"perRangeMs\": {\n    \"min\": 0.96,\n    \"median\": 0.97\n   },\n   \"mbPerSec\": 65\n  },\n  {\n   \"workload\": \"200 x 64 KB, 4 in flight\",\n   \"transport\": \"ipc invoke\",\n   \"totalMs\": {\n    \"min\": 75.9,\n    \"median\": 81.6\n   },\n   \"perRangeMs\": {\n    \"min\": 0.38,\n    \"median\": 0.41\n   },\n   \"mbPerSec\": 153\n  },\n  {\n   \"workload\": \"50 x 1 MB, one at a time\",\n   \"transport\": \"handle+stream\",\n   \"totalMs\": {\n    \"min\": 394.5,\n    \"median\": 413.2\n   },\n   \"perRangeMs\": {\n    \"min\": 7.89,\n    \"median\": 8.26\n   },\n   \"mbPerSec\": 121\n  },\n  {\n   \"workload\": \"50 x 1 MB, one at a time\",\n   \"transport\": \"handle+buffer\",\n   \"totalMs\": {\n    \"min\": 400.9,\n    \"median\": 413.8\n   },\n   \"perRangeMs\": {\n    \"min\": 8.02,\n    \"median\": 8.28\n   },\n   \"mbPerSec\": 121\n  },\n  {\n   \"workload\": \"50 x 1 MB, one at a time\",\n   \"transport\": \"handle+net.fetch\",\n   \"totalMs\": {\n    \"min\": 522,\n    \"median\": 529.3\n   },\n   \"perRangeMs\": {\n    \"min\": 10.44,\n    \"median\": 10.59\n   },\n   \"mbPerSec\": 94\n  },\n  {\n   \"workload\": \"50 x 1 MB, one at a time\",\n   \"transport\": \"registerSource\",\n   \"totalMs\": {\n    \"min\": 364,\n    \"median\": 367.7\n   },\n   \"perRangeMs\": {\n    \"min\": 7.28,\n    \"median\": 7.35\n   },\n   \"mbPerSec\": 136\n  },\n  {\n   \"workload\": \"50 x 1 MB, one at a time\",\n   \"transport\": \"ipc invoke\",\n   \"totalMs\": {\n    \"min\": 294.8,\n    \"median\": 304.3\n   },\n   \"perRangeMs\": {\n    \"min\": 5.9,\n    \"median\": 6.09\n   },\n   \"mbPerSec\": 164\n  }\n ],\n \"wholeFile\": [\n  {\n   \"transport\": \"handle+stream\",\n   \"status\": 200,\n   \"bytes\": 314572800,\n   \"ms\": 697,\n   \"mbPerSec\": 431,\n   \"mainRssMb\": {\n    \"before\": 153,\n    \"peak\": 202\n   },\n   \"allProcessesMb\": {\n    \"before\": 691,\n    \"peak\": 759\n   }\n  },\n  {\n   \"transport\": \"handle+buffer\",\n   \"status\": 200,\n   \"bytes\": 314572800,\n   \"ms\": 681,\n   \"mbPerSec\": 441,\n   \"mainRssMb\": {\n    \"before\": 169,\n    \"peak\": 209\n   },\n   \"allProcessesMb\": {\n    \"before\": 672,\n    \"peak\": 819\n   }\n  },\n  {\n   \"transport\": \"handle+net.fetch\",\n   \"status\": 200,\n   \"bytes\": 314572800,\n   \"ms\": 1096,\n   \"mbPerSec\": 274,\n   \"mainRssMb\": {\n    \"before\": 183,\n    \"peak\": 217\n   },\n   \"allProcessesMb\": {\n    \"before\": 821,\n    \"peak\": 821\n   }\n  },\n  {\n   \"transport\": \"registerSource\",\n   \"status\": 200,\n   \"bytes\": 314572800,\n   \"ms\": 233,\n   \"mbPerSec\": 1290,\n   \"mainRssMb\": {\n    \"before\": 211,\n    \"peak\": 213\n   },\n   \"allProcessesMb\": {\n    \"before\": 705,\n    \"peak\": 1138\n   }\n  }\n ],\n \"memoryMb\": {\n  \"before\": {\n   \"mainRssMb\": 114,\n   \"totalMb\": 332\n  },\n  \"afterRanges\": {\n   \"mainRssMb\": 153,\n   \"totalMb\": 691\n  },\n  \"afterWholeFile\": {\n   \"mainRssMb\": 211,\n   \"totalMb\": 778\n  }\n },\n \"corsPreflightsSeen\": 0,\n \"handlerRequests\": 4104\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:56:54.478Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ecc595a0326445d5f47a-0216f66ddce5204095af",
+          "file": "localfiles.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "300 PNG tiles (about 60 KB each): fetch + createImageBitmap, URL transports vs IPC",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 36152,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[\n {\n  \"concurrency\": 1,\n  \"transport\": \"handle+stream\",\n  \"totalMs\": {\n   \"min\": 978,\n   \"median\": 991.1,\n   \"max\": 1027.6\n  },\n  \"perFileMs\": {\n   \"min\": 3.26,\n   \"median\": 3.3\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 1,\n  \"transport\": \"handle+buffer\",\n  \"totalMs\": {\n   \"min\": 1012.4,\n   \"median\": 1025.1,\n   \"max\": 1028.8\n  },\n  \"perFileMs\": {\n   \"min\": 3.37,\n   \"median\": 3.42\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 1,\n  \"transport\": \"handle+net.fetch\",\n  \"totalMs\": {\n   \"min\": 1260.4,\n   \"median\": 1294.1,\n   \"max\": 1319\n  },\n  \"perFileMs\": {\n   \"min\": 4.2,\n   \"median\": 4.31\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 1,\n  \"transport\": \"registerSource\",\n  \"totalMs\": {\n   \"min\": 750.7,\n   \"median\": 769.3,\n   \"max\": 778.1\n  },\n  \"perFileMs\": {\n   \"min\": 2.5,\n   \"median\": 2.56\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 1,\n  \"transport\": \"ipc invoke\",\n  \"totalMs\": {\n   \"min\": 687.6,\n   \"median\": 696.6,\n   \"max\": 710.4\n  },\n  \"perFileMs\": {\n   \"min\": 2.29,\n   \"median\": 2.32\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 6,\n  \"transport\": \"handle+stream\",\n  \"totalMs\": {\n   \"min\": 463,\n   \"median\": 492.2,\n   \"max\": 523.3\n  },\n  \"perFileMs\": {\n   \"min\": 1.54,\n   \"median\": 1.64\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 6,\n  \"transport\": \"handle+buffer\",\n  \"totalMs\": {\n   \"min\": 519.3,\n   \"median\": 523,\n   \"max\": 533.8\n  },\n  \"perFileMs\": {\n   \"min\": 1.73,\n   \"median\": 1.74\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 6,\n  \"transport\": \"handle+net.fetch\",\n  \"totalMs\": {\n   \"min\": 654.2,\n   \"median\": 658.4,\n   \"max\": 671\n  },\n  \"perFileMs\": {\n   \"min\": 2.18,\n   \"median\": 2.19\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 6,\n  \"transport\": \"registerSource\",\n  \"totalMs\": {\n   \"min\": 335.2,\n   \"median\": 353.2,\n   \"max\": 376.4\n  },\n  \"perFileMs\": {\n   \"min\": 1.12,\n   \"median\": 1.18\n  },\n  \"bytes\": 18091031\n },\n {\n  \"concurrency\": 6,\n  \"transport\": \"ipc invoke\",\n  \"totalMs\": {\n   \"min\": 287.3,\n   \"median\": 306.9,\n   \"max\": 317.3\n  },\n  \"perFileMs\": {\n   \"min\": 0.96,\n   \"median\": 1.02\n  },\n  \"bytes\": 18091031\n }\n]\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:57:14.220Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\localfiles.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ecc595a0326445d5f47a-ae76657b60a198ac2d8c",
+          "file": "localfiles.spec.ts",
+          "line": 204,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "network-silence.spec.ts",
+      "file": "network-silence.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the app makes no network request at all (15 s after start, idle)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15083,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:57:50.554Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "741452d030f36bcad25f-d217ad339016651b499d",
+          "file": "network-silence.spec.ts",
+          "line": 37,
+          "column": 1
+        },
+        {
+          "title": "the app makes no network request while being used (proxy sink + Playwright)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5989,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:58:05.648Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "741452d030f36bcad25f-b437ff454c7be0d910d0",
+          "file": "network-silence.spec.ts",
+          "line": 43,
+          "column": 1
+        },
+        {
+          "title": "control: with the spellchecker left alone the sink DOES see a request (so the sink works)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "the dictionary download is a Linux/Windows-hunspell behaviour",
+                  "location": {
+                    "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\network-silence.spec.ts",
+                    "line": 73,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 10078,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "control saw: []\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:58:11.656Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "the dictionary download is a Linux/Windows-hunspell behaviour",
+                      "location": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\network-silence.spec.ts",
+                        "line": 73,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "741452d030f36bcad25f-6d769d0d91cfd78ce1dc",
+          "file": "network-silence.spec.ts",
+          "line": 67,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "startup.spec.ts",
+      "file": "startup.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "start-up time and flakiness over 10 launches",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7935,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "{\n \"launches\": 10,\n \"failures\": 0,\n \"testSide\": {\n  \"launchResolvedMs\": {\n   \"min\": 132,\n   \"median\": 164,\n   \"max\": 181\n  },\n  \"firstWindowMs\": {\n   \"min\": 314,\n   \"median\": 329,\n   \"max\": 355\n  },\n  \"uiReadyAllSelfChecksDoneMs\": {\n   \"min\": 522,\n   \"median\": 619,\n   \"max\": 677\n  },\n  \"closeMs\": {\n   \"min\": 102,\n   \"median\": 118,\n   \"max\": 126\n  }\n },\n \"appSide\": {\n  \"mainScriptStartMs\": {\n   \"min\": 88,\n   \"median\": 92,\n   \"max\": 99\n  },\n  \"appReadyMs\": {\n   \"min\": 130,\n   \"median\": 163,\n   \"max\": 178\n  },\n  \"readyToShowMs\": {\n   \"min\": 360,\n   \"median\": 390,\n   \"max\": 429\n  },\n  \"pageLoadFinishedMs\": {\n   \"min\": 358,\n   \"median\": 367,\n   \"max\": 399\n  }\n }\n}\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-17T22:58:21.762Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d5cd95b3f2ad7194fa4-94e5feca0fbe8319bc40",
+          "file": "startup.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-17T22:55:35.798Z",
+    "duration": 173944.803,
+    "expected": 28,
+    "skipped": 2,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,478 @@
+[
+  {
+    "transport": "handle+stream",
+    "range": "bytes=0-99",
+    "expected": "206 \"bytes 0-99/314572800\" 100 B",
+    "got": "206 \"bytes 0-99/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=0-99",
+      "status": 206,
+      "contentRange": "bytes 0-99/314572800",
+      "contentLength": "100",
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 6.300000000046566
+    }
+  },
+  {
+    "transport": "handle+stream",
+    "range": "bytes=1048577-2097152",
+    "expected": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "got": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=1048577-2097152",
+      "status": 206,
+      "contentRange": "bytes 1048577-2097152/314572800",
+      "contentLength": "1048576",
+      "acceptRanges": "bytes",
+      "received": 1048576,
+      "contentError": null,
+      "ms": 10.400000000023283
+    }
+  },
+  {
+    "transport": "handle+stream",
+    "range": "bytes=314572700-314572799",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572700-314572799",
+      "status": 206,
+      "contentRange": "bytes 314572700-314572799/314572800",
+      "contentLength": "100",
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 2.599999999976717
+    }
+  },
+  {
+    "transport": "handle+stream",
+    "range": "bytes=314507264-",
+    "expected": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "got": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314507264-",
+      "status": 206,
+      "contentRange": "bytes 314507264-314572799/314572800",
+      "contentLength": "65536",
+      "acceptRanges": "bytes",
+      "received": 65536,
+      "contentError": null,
+      "ms": 3.799999999930151
+    }
+  },
+  {
+    "transport": "handle+stream",
+    "range": "bytes=-100",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=-100",
+      "status": 206,
+      "contentRange": "bytes 314572700-314572799/314572800",
+      "contentLength": "100",
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 2.699999999953434
+    }
+  },
+  {
+    "transport": "handle+stream",
+    "range": "bytes=314572790-314577800",
+    "expected": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "got": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572790-314577800",
+      "status": 206,
+      "contentRange": "bytes 314572790-314572799/314572800",
+      "contentLength": "10",
+      "acceptRanges": "bytes",
+      "received": 10,
+      "contentError": null,
+      "ms": 2.200000000069849
+    }
+  },
+  {
+    "transport": "handle+stream",
+    "range": "bytes=314572800-",
+    "expected": "416 \"bytes */314572800\" 0 B",
+    "got": "416 \"bytes */314572800\" 0 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572800-",
+      "status": 416,
+      "contentRange": "bytes */314572800",
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 0,
+      "contentError": null,
+      "ms": 1.400000000023283
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=0-99",
+    "expected": "206 \"bytes 0-99/314572800\" 100 B",
+    "got": "206 \"bytes 0-99/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=0-99",
+      "status": 206,
+      "contentRange": "bytes 0-99/314572800",
+      "contentLength": "100",
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 2.400000000023283
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=1048577-2097152",
+    "expected": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "got": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=1048577-2097152",
+      "status": 206,
+      "contentRange": "bytes 1048577-2097152/314572800",
+      "contentLength": "1048576",
+      "acceptRanges": "bytes",
+      "received": 1048576,
+      "contentError": null,
+      "ms": 8.800000000046566
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=314572700-314572799",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572700-314572799",
+      "status": 206,
+      "contentRange": "bytes 314572700-314572799/314572800",
+      "contentLength": "100",
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 2
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=314507264-",
+    "expected": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "got": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314507264-",
+      "status": 206,
+      "contentRange": "bytes 314507264-314572799/314572800",
+      "contentLength": "65536",
+      "acceptRanges": "bytes",
+      "received": 65536,
+      "contentError": null,
+      "ms": 2.900000000023283
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=-100",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=-100",
+      "status": 206,
+      "contentRange": "bytes 314572700-314572799/314572800",
+      "contentLength": "100",
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 2.099999999976717
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=314572790-314577800",
+    "expected": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "got": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572790-314577800",
+      "status": 206,
+      "contentRange": "bytes 314572790-314572799/314572800",
+      "contentLength": "10",
+      "acceptRanges": "bytes",
+      "received": 10,
+      "contentError": null,
+      "ms": 2.199999999953434
+    }
+  },
+  {
+    "transport": "handle+buffer",
+    "range": "bytes=314572800-",
+    "expected": "416 \"bytes */314572800\" 0 B",
+    "got": "416 \"bytes */314572800\" 0 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572800-",
+      "status": 416,
+      "contentRange": "bytes */314572800",
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 0,
+      "contentError": null,
+      "ms": 1.3999999999068677
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=0-99",
+    "expected": "206 \"bytes 0-99/314572800\" 100 B",
+    "got": "200 \"null\" 100 B",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=0-99",
+      "status": 200,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 5.5
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=1048577-2097152",
+    "expected": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "got": "200 \"null\" 1048576 B",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=1048577-2097152",
+      "status": 200,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 1048576,
+      "contentError": null,
+      "ms": 11.900000000023283
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=314572700-314572799",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "200 \"null\" 100 B",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=314572700-314572799",
+      "status": 200,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 3.400000000023283
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=314507264-",
+    "expected": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "got": "200 \"null\" 65536 B",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=314507264-",
+      "status": 200,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 65536,
+      "contentError": null,
+      "ms": 3.5
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=-100",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "200 \"null\" 100 B",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=-100",
+      "status": 200,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 100,
+      "contentError": null,
+      "ms": 3.299999999930151
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=314572790-314577800",
+    "expected": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "got": "200 \"null\" 10 B",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=314572790-314577800",
+      "status": 200,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": "bytes",
+      "received": 10,
+      "contentError": null,
+      "ms": 3.199999999953434
+    }
+  },
+  {
+    "transport": "handle+net.fetch",
+    "range": "bytes=314572800-",
+    "expected": "416 \"bytes */314572800\" 0 B",
+    "got": "-1 \"null\" 0 B CONTENT: fetch failed: Failed to fetch",
+    "ok": false,
+    "probe": {
+      "requested": "bytes=314572800-",
+      "status": -1,
+      "contentRange": null,
+      "contentLength": null,
+      "acceptRanges": null,
+      "received": 0,
+      "contentError": "fetch failed: Failed to fetch",
+      "ms": 0
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=0-99",
+    "expected": "206 \"bytes 0-99/314572800\" 100 B",
+    "got": "206 \"bytes 0-99/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=0-99",
+      "status": 206,
+      "contentRange": "bytes 0-99/314572800",
+      "contentLength": "100",
+      "acceptRanges": null,
+      "received": 100,
+      "contentError": null,
+      "ms": 1.400000000023283
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=1048577-2097152",
+    "expected": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "got": "206 \"bytes 1048577-2097152/314572800\" 1048576 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=1048577-2097152",
+      "status": 206,
+      "contentRange": "bytes 1048577-2097152/314572800",
+      "contentLength": "1048576",
+      "acceptRanges": null,
+      "received": 1048576,
+      "contentError": null,
+      "ms": 7
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=314572700-314572799",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572700-314572799",
+      "status": 206,
+      "contentRange": "bytes 314572700-314572799/314572800",
+      "contentLength": "100",
+      "acceptRanges": null,
+      "received": 100,
+      "contentError": null,
+      "ms": 1.2999999999301508
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=314507264-",
+    "expected": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "got": "206 \"bytes 314507264-314572799/314572800\" 65536 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314507264-",
+      "status": 206,
+      "contentRange": "bytes 314507264-314572799/314572800",
+      "contentLength": "65536",
+      "acceptRanges": null,
+      "received": 65536,
+      "contentError": null,
+      "ms": 1.6999999999534339
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=-100",
+    "expected": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "got": "206 \"bytes 314572700-314572799/314572800\" 100 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=-100",
+      "status": 206,
+      "contentRange": "bytes 314572700-314572799/314572800",
+      "contentLength": "100",
+      "acceptRanges": null,
+      "received": 100,
+      "contentError": null,
+      "ms": 1.1999999999534339
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=314572790-314577800",
+    "expected": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "got": "206 \"bytes 314572790-314572799/314572800\" 10 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572790-314577800",
+      "status": 206,
+      "contentRange": "bytes 314572790-314572799/314572800",
+      "contentLength": "10",
+      "acceptRanges": null,
+      "received": 10,
+      "contentError": null,
+      "ms": 1.900000000023283
+    }
+  },
+  {
+    "transport": "registerSource",
+    "range": "bytes=314572800-",
+    "expected": "416 \"bytes */314572800\" 0 B",
+    "got": "416 \"bytes */314572800\" 0 B",
+    "ok": true,
+    "probe": {
+      "requested": "bytes=314572800-",
+      "status": 416,
+      "contentRange": "bytes */314572800",
+      "contentLength": null,
+      "acceptRanges": null,
+      "received": 0,
+      "contentError": null,
+      "ms": 1.2000000000698492
+    }
+  }
+]

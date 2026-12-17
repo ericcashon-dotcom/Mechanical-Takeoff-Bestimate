@@ -1,0 +1,7 @@
+=== step draft-install-check started 2026-12-17T22:58:05Z: pwsh -NoProfile -File ci/draft-install-check.ps1
+installer: D:\a\Mechanical-Takeoff-Bestimate\Mechanical-Takeoff-Bestimate\spikes\electron-toolchain\release\Pipe-Takeoff-Setup-0.0.1-x64.exe
+expected install folder: C:\Users\runneradmin\AppData\Local\Programs\pipe-takeoff-toolchain-spike
+installed: C:\Users\runneradmin\AppData\Local\Programs\pipe-takeoff-toolchain-spike\Pipe Takeoff.exe
+shortcuts present, no stored installer copy
+uninstalled
+=== step draft-install-check finished: exit code 0 after 26.6 s

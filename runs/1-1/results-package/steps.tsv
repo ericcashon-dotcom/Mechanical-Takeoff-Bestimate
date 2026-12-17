@@ -1,0 +1,9 @@
+runner-info	0	22.5	2026-12-17T22:53:36Z	node ../../.github/scripts/runner-info.mjs D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/_results/package/runner-info.json
+npm-ci	0	15.2	2026-12-17T22:53:59Z	npm ci
+install-electron	0	5.0	2026-12-17T22:54:14Z	npx install-electron
+build	0	2.4	2026-12-17T22:54:19Z	npm run build
+icon	0	0.7	2026-12-17T22:54:22Z	npm run icon
+package	0	207.7	2026-12-17T22:54:23Z	npm run package:win
+inspect-package	0	4.7	2026-12-17T22:57:51Z	bash ci/inspect-package.sh
+draft-smoke	1	8.7	2026-12-17T22:57:56Z	npx playwright test tests/e2e/app.spec.ts -g loaded via "app"
+draft-install-check	0	26.6	2026-12-17T22:58:05Z	pwsh -NoProfile -File ci/draft-install-check.ps1

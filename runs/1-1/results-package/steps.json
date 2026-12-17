@@ -1,0 +1,76 @@
+{
+  "job": "package",
+  "runId": "50177463839",
+  "sha": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+  "verdict": "1 step(s) failed (draft-smoke); 0 expected step(s) did not run.",
+  "totalSeconds": 293.5,
+  "failed": [
+    "draft-smoke"
+  ],
+  "didNotRun": [],
+  "steps": [
+    {
+      "id": "runner-info",
+      "exitCode": 0,
+      "seconds": 22.5,
+      "startedAt": "2026-12-17T22:53:36Z",
+      "command": "node ../../.github/scripts/runner-info.mjs D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/_results/package/runner-info.json"
+    },
+    {
+      "id": "npm-ci",
+      "exitCode": 0,
+      "seconds": 15.2,
+      "startedAt": "2026-12-17T22:53:59Z",
+      "command": "npm ci"
+    },
+    {
+      "id": "install-electron",
+      "exitCode": 0,
+      "seconds": 5,
+      "startedAt": "2026-12-17T22:54:14Z",
+      "command": "npx install-electron"
+    },
+    {
+      "id": "build",
+      "exitCode": 0,
+      "seconds": 2.4,
+      "startedAt": "2026-12-17T22:54:19Z",
+      "command": "npm run build"
+    },
+    {
+      "id": "icon",
+      "exitCode": 0,
+      "seconds": 0.7,
+      "startedAt": "2026-12-17T22:54:22Z",
+      "command": "npm run icon"
+    },
+    {
+      "id": "package",
+      "exitCode": 0,
+      "seconds": 207.7,
+      "startedAt": "2026-12-17T22:54:23Z",
+      "command": "npm run package:win"
+    },
+    {
+      "id": "inspect-package",
+      "exitCode": 0,
+      "seconds": 4.7,
+      "startedAt": "2026-12-17T22:57:51Z",
+      "command": "bash ci/inspect-package.sh"
+    },
+    {
+      "id": "draft-smoke",
+      "exitCode": 1,
+      "seconds": 8.7,
+      "startedAt": "2026-12-17T22:57:56Z",
+      "command": "npx playwright test tests/e2e/app.spec.ts -g loaded via \"app\""
+    },
+    {
+      "id": "draft-install-check",
+      "exitCode": 0,
+      "seconds": 26.6,
+      "startedAt": "2026-12-17T22:58:05Z",
+      "command": "pwsh -NoProfile -File ci/draft-install-check.ps1"
+    }
+  ]
+}

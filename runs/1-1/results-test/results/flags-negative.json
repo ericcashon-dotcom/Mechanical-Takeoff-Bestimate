@@ -1,0 +1,13 @@
+{
+  "isRoot": false,
+  "withoutNoSandbox": {
+    "status": null,
+    "signal": "SIGTERM",
+    "lastLines": "(node:6884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set. | (Use `electron --trace-warnings ...` to show where the warning was created)"
+  },
+  "withoutDisplay": {
+    "status": null,
+    "signal": "SIGTERM",
+    "lastLines": "(node:8900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set. | (Use `electron --trace-warnings ...` to show where the warning was created)"
+  }
+}

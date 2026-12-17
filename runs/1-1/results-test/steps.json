@@ -1,0 +1,83 @@
+{
+  "job": "test",
+  "runId": "50177463839",
+  "sha": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+  "verdict": "1 step(s) failed (unit); 0 expected step(s) did not run.",
+  "totalSeconds": 287.7,
+  "failed": [
+    "unit"
+  ],
+  "didNotRun": [],
+  "steps": [
+    {
+      "id": "runner-info",
+      "exitCode": 0,
+      "seconds": 13.1,
+      "startedAt": "2026-12-17T22:53:40Z",
+      "command": "node ../../.github/scripts/runner-info.mjs D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/_results/test/runner-info.json"
+    },
+    {
+      "id": "line-endings",
+      "exitCode": 0,
+      "seconds": 0.2,
+      "startedAt": "2026-12-17T22:53:53Z",
+      "command": "bash -c cd ../.. && git ls-files --eol | cut -f1 | tr -s \" \" | sort | uniq -c"
+    },
+    {
+      "id": "npm-ci",
+      "exitCode": 0,
+      "seconds": 12.8,
+      "startedAt": "2026-12-17T22:53:53Z",
+      "command": "npm ci"
+    },
+    {
+      "id": "install-electron",
+      "exitCode": 0,
+      "seconds": 5.1,
+      "startedAt": "2026-12-17T22:54:06Z",
+      "command": "npx install-electron"
+    },
+    {
+      "id": "typecheck",
+      "exitCode": 0,
+      "seconds": 3.9,
+      "startedAt": "2026-12-17T22:54:12Z",
+      "command": "npm run typecheck"
+    },
+    {
+      "id": "lint",
+      "exitCode": 0,
+      "seconds": 13.2,
+      "startedAt": "2026-12-17T22:54:16Z",
+      "command": "npm run lint"
+    },
+    {
+      "id": "unit",
+      "exitCode": 1,
+      "seconds": 59.9,
+      "startedAt": "2026-12-17T22:54:29Z",
+      "command": "npm test"
+    },
+    {
+      "id": "build",
+      "exitCode": 0,
+      "seconds": 1.8,
+      "startedAt": "2026-12-17T22:55:29Z",
+      "command": "npm run build"
+    },
+    {
+      "id": "fixtures",
+      "exitCode": 0,
+      "seconds": 2.5,
+      "startedAt": "2026-12-17T22:55:31Z",
+      "command": "npm run fixtures"
+    },
+    {
+      "id": "e2e",
+      "exitCode": 0,
+      "seconds": 175.2,
+      "startedAt": "2026-12-17T22:55:34Z",
+      "command": "npm run test:e2e"
+    }
+  ]
+}

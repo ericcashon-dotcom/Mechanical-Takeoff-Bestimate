@@ -1,0 +1,82 @@
+=== step inspect-package started 2026-12-17T22:57:51Z: bash ci/inspect-package.sh
+--- release/
+total 238844
+drwxr-xr-x 1 runneradmin 197121         0 Dec 17 22:57 .
+drwxr-xr-x 1 runneradmin 197121         0 Dec 17 22:54 ..
+-rw-r--r-- 1 runneradmin 197121 141766111 Dec 17 22:55 Pipe-Takeoff-0.0.1-win-x64.zip
+-rwxr-xr-x 1 runneradmin 197121 102785863 Dec 17 22:57 Pipe-Takeoff-Setup-0.0.1-x64.exe
+-rw-r--r-- 1 runneradmin 197121      7757 Dec 17 22:57 builder-debug.yml
+drwxr-xr-x 1 runneradmin 197121         0 Dec 17 22:54 win-unpacked
+--- sizes in bytes and SHA-256
+   102785863  43915ba580a2aabf8b987272d49899595093010aff5d15c7de0ac411bd702585  release/Pipe-Takeoff-Setup-0.0.1-x64.exe
+   141766111  a9aae1070bb92c6c0493cfe2a6fab894ff40e87356dafeab429560c93fda7bfb  release/Pipe-Takeoff-0.0.1-win-x64.zip
+  PASS  installer exists and is larger than 50 MB (a failed NSIS build leaves a 145 KB file)
+  PASS  zip exists and is larger than 50 MB
+--- win-unpacked: 18 files, 324622153 bytes
+        1096  LICENSE.electron.txt
+     5716797  LICENSES.chromium.html
+   250901504  Pipe Takeoff.exe
+      568479  chrome_100_percent.pak
+      927818  chrome_200_percent.pak
+     4753864  d3dcompiler_47.dll
+    25784320  dxcompiler.dll
+      425472  electron_wer.dll
+     3098112  ffmpeg.dll
+    10824576  icudtl.dat
+      592299  locales/en-US.pak
+    13225326  resources.pak
+      259880  resources/app.asar
+      374568  snapshot_blob.bin
+      753600  v8_context_snapshot.bin
+     5456896  vk_swiftshader.dll
+         106  vk_swiftshader_icd.json
+      957440  vulkan-1.dll
+--- fuses read back from the packaged exe
+Analyzing app: Pipe Takeoff.exe
+Fuse Version: v1
+  RunAsNode is Disabled
+  EnableCookieEncryption is Disabled
+  EnableNodeOptionsEnvironmentVariable is Disabled
+  EnableNodeCliInspectArguments is Enabled
+  EnableEmbeddedAsarIntegrityValidation is Disabled
+  OnlyLoadAppFromAsar is Enabled
+  LoadBrowserProcessSpecificV8Snapshot is Disabled
+  GrantFileProtocolExtraPrivileges is Disabled
+  undefined is Enabled
+  PASS  fuse: RunAsNode is Disabled
+  PASS  fuse: EnableNodeOptionsEnvironmentVariable is Disabled
+  PASS  fuse: EnableNodeCliInspectArguments is Enabled
+  PASS  fuse: OnlyLoadAppFromAsar is Enabled
+  PASS  fuse: GrantFileProtocolExtraPrivileges is Disabled
+--- app.asar contents
+/dist
+/dist/main
+/dist/main/main.cjs
+/dist/preload
+/dist/preload/preload.cjs
+/dist/renderer
+/dist/renderer/assets
+/dist/renderer/assets/add-DkMAU0Nf.wasm
+/dist/renderer/assets/echo.worker-CxnEn2Lo.js
+/dist/renderer/assets/index-9XHELENc.css
+/dist/renderer/assets/index-CJ5FotO3.js
+/dist/renderer/index.html
+/package.json
+  PASS  app.asar holds the main bundle
+  PASS  app.asar holds the preload bundle
+  PASS  app.asar holds the page
+  PASS  app.asar holds no node_modules
+  PASS  app.asar holds no source maps
+--- auto-update leftovers (expected: none)
+  none
+  PASS  no app-update.yml, latest*.yml, *.blockmap or elevate.exe
+--- download caches (the paths the workflow caches)
+  C:\Users\runneradmin\AppData\Local/electron/Cache: 152M
+      b956f8dce87f42b808c17e5660cdc2a55e2b7e724f70051e543ffb0564944fa4
+  C:\Users\runneradmin\AppData\Local/electron-builder/Cache: 17M
+      7zip@1.0.0
+      downloads
+      nsis-3.0.4.1
+      nsis-resources-3.4.1
+RESULT: all package checks passed
+=== step inspect-package finished: exit code 0 after 4.7 s

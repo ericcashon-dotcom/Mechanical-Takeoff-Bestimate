@@ -1,0 +1,206 @@
+=== step runner-info started 2026-12-17T22:53:36Z: node ../../.github/scripts/runner-info.mjs D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/_results/package/runner-info.json
+Windows:        Microsoft Windows Server 2025 Datacenter, version 24H2, build 10.0.26100.34034 (Server; SERVER edition, not Windows 10/11)
+Runner image:   win25-vs2026 20261213.340.1 (github-hosted, X64)
+Node / npm:     v22.24.0 / 10.9.9
+CPUs:           4 logical processors (AMD EPYC 7763 64-Core Processor                )
+Memory:         16 GB total, 13.4 GB free
+Graphics:       Microsoft Hyper-V Video (driver 10.0.26100.1150, 1024x768, 32 bit, status OK)
+Display:        1024x768; 96 dpi = 100 % scaling; interactive session: true (session 2)
+Antivirus:      Microsoft Defender real-time protection OFF (service enabled: true, mode: Normal)
+                excluded paths: C:\, D:\
+Account:        administrator: true; may create symbolic links: false; developer mode: 1
+Git checkout:   core.autocrlf = file:C:/Program Files/Git/etc/gitconfig true
+Temp folder:    C:\Users\RUNNER~1\AppData\Local\Temp   <-- contains an 8.3 short name
+
+--- full details (JSON) ---
+{
+  "collectedAt": "2026-12-17T22:53:36.492Z",
+  "github": {
+    "GITHUB_WORKFLOW": "windows-spike",
+    "GITHUB_JOB": "package",
+    "GITHUB_RUN_ID": "50177463839",
+    "GITHUB_RUN_NUMBER": "1",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_SHA": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+    "GITHUB_REF_NAME": "ci-windows",
+    "RUNNER_OS": "Windows",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_ENVIRONMENT": "github-hosted",
+    "ImageOS": "win25-vs2026",
+    "ImageVersion": "20261213.340.1"
+  },
+  "tools": {
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "git": "git version 2.56.1.windows.2",
+    "bash": "GNU bash, version 5.3.20(1)-release (x86_64-pc-cygwin)"
+  },
+  "os": {
+    "platform": "win32",
+    "arch": "x64",
+    "release": "10.0.26100",
+    "version": "Windows Server 2025 Datacenter"
+  },
+  "cpu": {
+    "logicalProcessors": 4,
+    "availableParallelism": 4,
+    "model": "AMD EPYC 7763 64-Core Processor                "
+  },
+  "memory": {
+    "totalGb": 16,
+    "freeGb": 13.4
+  },
+  "paths": {
+    "cwd": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain",
+    "tmpdir": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp",
+    "tmpdirHasShortName": true,
+    "homedir": "C:\\Users\\runneradmin"
+  },
+  "git": {
+    "core.autocrlf": "file:C:/Program Files/Git/etc/gitconfig true",
+    "core.symlinks": "file:C:/Program Files/Git/etc/gitconfig true",
+    "core.longpaths": "(not set)"
+  },
+  "windows": {
+    "Caption": "Microsoft Windows Server 2025 Datacenter",
+    "Version": "10.0.26100",
+    "BuildNumber": "26100",
+    "Architecture": "64-bit",
+    "ProductType": 3,
+    "DisplayVersion": "24H2",
+    "UpdateBuildRevision": 34034,
+    "EditionId": "ServerDatacenter",
+    "InstallationType": "Server"
+  },
+  "processors": {
+    "Name": "AMD EPYC 7763 64-Core Processor                ",
+    "NumberOfCores": 2,
+    "NumberOfLogicalProcessors": 4,
+    "MaxClockSpeed": 2445
+  },
+  "videoControllers": {
+    "Name": "Microsoft Hyper-V Video",
+    "AdapterCompatibility": "Microsoft",
+    "VideoProcessor": null,
+    "DriverVersion": "10.0.26100.1150",
+    "AdapterRAM": null,
+    "CurrentHorizontalResolution": 1024,
+    "CurrentVerticalResolution": 768,
+    "CurrentBitsPerPixel": 32,
+    "CurrentRefreshRate": 1,
+    "Status": "OK",
+    "PNPDeviceID": "VMBUS\\{DA0A7802-E377-4AAC-8E77-0558EB1073F8}\\{5620E0C7-8062-4DCE-AEB7-520C7EF76171}"
+  },
+  "display": {
+    "DpiX": 96,
+    "DpiY": 96,
+    "ScalingPercent": 100,
+    "AppliedDpiInRegistry": 96,
+    "Screens": [
+      {
+        "Primary": true,
+        "Width": 1024,
+        "Height": 768,
+        "BitsPerPixel": 32
+      }
+    ],
+    "UserInteractive": true,
+    "SessionId": 2
+  },
+  "security": {
+    "UserName": "runneradmin",
+    "IsAdministrator": true,
+    "UacEnabled": 1,
+    "DeveloperMode": 1,
+    "CanCreateSymbolicLinks": false,
+    "Privileges": [],
+    "PowerShellVersion": "5.1.26100.34029",
+    "ExecutionPolicies": [
+      "MachinePolicy=Undefined",
+      "UserPolicy=Undefined",
+      "Process=Bypass",
+      "CurrentUser=Undefined",
+      "LocalMachine=Unrestricted"
+    ]
+  },
+  "defenderStatus": {
+    "AMServiceEnabled": true,
+    "AntivirusEnabled": true,
+    "AntispywareEnabled": true,
+    "RealTimeProtectionEnabled": false,
+    "OnAccessProtectionEnabled": false,
+    "IoavProtectionEnabled": false,
+    "BehaviorMonitorEnabled": false,
+    "IsTamperProtected": false,
+    "AMRunningMode": "Normal",
+    "AMProductVersion": "4.18.26100.4",
+    "AntivirusSignatureVersion": "1.465.81.0"
+  },
+  "defenderPreferences": {
+    "DisableRealtimeMonitoring": true,
+    "DisableBehaviorMonitoring": true,
+    "DisableIOAVProtection": true,
+    "DisableScriptScanning": true,
+    "DisableArchiveScanning": true,
+    "ExclusionPath": [
+      "C:\\",
+      "D:\\"
+    ],
+    "ExclusionProcess": null,
+    "ExclusionExtension": null
+  },
+  "services": [
+    {
+      "Name": "WinDefend",
+      "Status": "Running",
+      "StartType": "Automatic"
+    },
+    {
+      "Name": "WSearch",
+      "Status": "Stopped",
+      "StartType": "Disabled"
+    },
+    {
+      "Name": "Sense",
+      "Status": "Stopped",
+      "StartType": "Manual"
+    },
+    {
+      "Name": "OneSyncSvc",
+      "Status": "Stopped",
+      "StartType": "Disabled"
+    }
+  ],
+  "disks": [
+    {
+      "DeviceID": "C:",
+      "DriveType": 3,
+      "FileSystem": "NTFS",
+      "Size": 160939618304,
+      "FreeSpace": 30263971840
+    },
+    {
+      "DeviceID": "D:",
+      "DriveType": 3,
+      "FileSystem": "NTFS",
+      "Size": 161059172352,
+      "FreeSpace": 157828440064
+    }
+  ],
+  "fileSystem": {
+    "LongPathsEnabled": 1,
+    "NtfsDisable8dot3NameCreation": 2,
+    "ShortNamesPerVolume": [
+      "C: The volume state is: 0 (8dot3 name creation is ENABLED) The registry state is: 2 (Per volume setting - the default) Based on the above settings, 8dot3 name creation is ENABLED on \"C:\"",
+      "D: The volume state is: 1 (8dot3 name creation is DISABLED) The registry state is: 2 (Per volume setting - the default) Based on the above settings, 8dot3 name creation is DISABLED on \"D:\""
+    ]
+  },
+  "locale": {
+    "Culture": "en-US",
+    "UiCulture": "en-US",
+    "SystemLocale": "en-US",
+    "UserLanguages": "en-US",
+    "TimeZone": "UTC"
+  }
+}
+=== step runner-info finished: exit code 0 after 22.5 s

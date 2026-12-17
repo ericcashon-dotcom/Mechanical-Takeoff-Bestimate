@@ -1,0 +1,24 @@
+{
+  "workflow": "windows-spike",
+  "runId": "50177463839",
+  "runNumber": "1",
+  "runAttempt": "1",
+  "commit": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+  "branch": "ci-windows",
+  "runUrl": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/actions/runs/50177463839",
+  "publishedAt": "2026-12-17T22:59:16Z",
+  "jobs": {
+  "probe": {
+    "result": "success",
+    "outputs": {}
+  },
+  "test": {
+    "result": "failure",
+    "outputs": {}
+  },
+  "package": {
+    "result": "failure",
+    "outputs": {}
+  }
+}
+}

@@ -1,0 +1,13 @@
+{
+  "trials": 20,
+  "previousFileIntact": 5,
+  "newFileComplete": 6,
+  "corrupt": 9,
+  "killedWhileTempFilePartlyWritten": 0,
+  "killedWithTempFileLeft": 0,
+  "stageWhenKilled": {
+    "writeFile": 14,
+    "between-saves": 6
+  },
+  "exampleCorruption": "does not parse (9437184 chars): Unterminated string in JSON at position 9437184 (line 1 colu"
+}

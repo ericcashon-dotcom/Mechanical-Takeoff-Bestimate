@@ -1,0 +1,7 @@
+=== step icon started 2026-12-17T22:54:22Z: npm run icon
+
+> pipe-takeoff-toolchain-spike@0.0.1 icon
+> node scripts/make-icon.mjs
+
+build/icon.ico: 7 sizes (16, 24, 32, 48, 64, 128, 256), 4132 bytes
+=== step icon finished: exit code 0 after 0.7 s

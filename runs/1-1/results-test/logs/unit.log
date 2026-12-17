@@ -1,0 +1,157 @@
+=== step unit started 2026-12-17T22:54:29Z: npm test
+
+> pipe-takeoff-toolchain-spike@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain
+
+ ❯ tests/unit/pathGuard.test.ts (36 tests | 5 failed) 272ms
+   ❯ resolveInsideRoot (URL pathname -> file below root) (19)
+     × accepts ordinary files, including spaces and non-ASCII names 15ms
+     × plain ../ (already collapsed by the URL parser, stays inside) 2ms
+     × %2e%2e segments (the URL parser collapses these too) 1ms
+     ✓ encoded slash hiding a traversal 0ms
+     ✓ encoded backslash hiding a traversal 0ms
+     × double-encoded traversal stays a literal name 1ms
+     ✓ NUL byte 0ms
+     ✓ drive letter 0ms
+     ✓ encoded drive letter 1ms
+     ✓ alternate data stream 0ms
+     ✓ trailing dot 0ms
+     ✓ trailing space 0ms
+     ✓ device name 2ms
+     ✓ device name with extension 0ms
+     ✓ empty segment 0ms
+     ✓ directory itself 0ms
+     ✓ malformed escape 0ms
+     ✓ never returns a path outside the root, whatever the input (fuzz, POSIX and Windows rules) 237ms
+     ✓ applies the Windows rules with Windows paths 1ms
+   ❯ resolveRelPathInsideRoot (relative path from IPC) (1)
+     × accepts a/b/c and refuses anything else 3ms
+   ✓ parseRange (16)
+     ✓ null 0ms
+     ✓ bytes=0-99 0ms
+     ✓ bytes=900- 0ms
+     ✓ bytes=-100 0ms
+     ✓ bytes=-5000 0ms
+     ✓ bytes=990-2000 0ms
+     ✓ bytes=999-999 0ms
+     ✓ bytes=1000- 0ms
+     ✓ bytes=1000-1001 0ms
+     ✓ bytes=-0 0ms
+     ✓ bytes=5-2 0ms
+     ✓ bytes=0-1,5-6 0ms
+     ✓ items=0-1 0ms
+     ✓ bytes=abc 0ms
+     ✓ bytes=- 0ms
+     ✓ handles offsets beyond 2^32 (files larger than 4 GB) 0ms
+stdout | tests/unit/atomicSave.test.ts > kill -9 in the middle of a save > atomic save: the file on disk is always a complete generation (node-22.24.0, 40 kills)
+atomic / node-22.24.0: {"trials":40,"previousFileIntact":33,"newFileComplete":7,"corrupt":0,"killedWhileTempFilePartlyWritten":3,"killedWithTempFileLeft":33,"stageWhenKilled":{"fsync-temp":11,"backup":19,"write-temp":3,"between-saves":5,"done":1,"rename":1},"exampleCorruption":null}
+
+stdout | tests/unit/atomicSave.test.ts > kill -9 in the middle of a save > control - plain writeFile under the same kills DOES lose the file (node-22.24.0)
+naive / node-22.24.0: {"trials":20,"previousFileIntact":5,"newFileComplete":6,"corrupt":9,"killedWhileTempFilePartlyWritten":0,"killedWithTempFileLeft":0,"stageWhenKilled":{"writeFile":14,"between-saves":6},"exampleCorruption":"does not parse (9437184 chars): Unterminated string in JSON at position 9437184 (line 1 colu"}
+
+stdout | tests/unit/atomicSave.test.ts > kill -9 in the middle of a save > atomic save: the file on disk is always a complete generation (electron-as-node, 40 kills)
+atomic / electron-as-node: {"trials":40,"previousFileIntact":30,"newFileComplete":10,"corrupt":0,"killedWhileTempFilePartlyWritten":2,"killedWithTempFileLeft":30,"stageWhenKilled":{"fsync-temp":12,"write-temp":2,"backup":16,"rename":5,"between-saves":5},"exampleCorruption":null}
+
+stdout | tests/unit/atomicSave.test.ts > kill -9 in the middle of a save > control - plain writeFile under the same kills DOES lose the file (electron-as-node)
+naive / electron-as-node: {"trials":20,"previousFileIntact":3,"newFileComplete":7,"corrupt":10,"killedWhileTempFilePartlyWritten":0,"killedWithTempFileLeft":0,"stageWhenKilled":{"writeFile":13,"between-saves":7},"exampleCorruption":"does not parse (2621440 chars): Unterminated string in JSON at position 2621440 (line 1 colu"}
+
+ ✓ tests/unit/atomicSave.test.ts (12 tests) 58518ms
+   ✓ kill -9 in the middle of a save (4)
+     ✓ atomic save: the file on disk is always a complete generation (node-22.24.0, 40 kills) 25351ms
+     ✓ control - plain writeFile under the same kills DOES lose the file (node-22.24.0) 6352ms
+     ✓ atomic save: the file on disk is always a complete generation (electron-as-node, 40 kills) 22025ms
+     ✓ control - plain writeFile under the same kills DOES lose the file (electron-as-node) 4634ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > accepts ordinary files, including spaces and non-ASCII names
+AssertionError: expected { ok: true, …(2) } to deeply equal { ok: true, …(2) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  {
+    "ok": true,
+-   "path": "/srv/project/tiles/3/0_0.png",
++   "path": "D:\\srv\\project\\tiles\\3\\0_0.png",
+    "segments": [
+      "tiles",
+      "3",
+      "0_0.png",
+    ],
+
+ ❯ tests/unit/pathGuard.test.ts:13:57
+     11| describe('resolveInsideRoot (URL pathname -> file below root)', () => {
+     12|   it('accepts ordinary files, including spaces and non-ASCII names', (…
+     13|     expect(resolveInsideRoot(ROOT, '/tiles/3/0_0.png')).toEqual({ ok: …
+       |                                                         ^
+     14|     expect(resolveInsideRoot(ROOT, pathnameOf('ptfile://stream/sources…
+     15|       ok: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > plain ../ (already collapsed by the URL parser, stays inside)
+ FAIL  tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > %2e%2e segments (the URL parser collapses these too)
+ FAIL  tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > double-encoded traversal stays a literal name
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/pathGuard.test.ts:40:63
+     38|     const result = resolveInsideRoot(ROOT, pathnameOf(url));
+     39|     expect(result.ok).toBe(allowed);
+     40|     if (result.ok) expect(result.path.startsWith(`${ROOT}/`)).toBe(tru…
+       |                                                               ^
+     41|   });
+     42|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/pathGuard.test.ts > resolveRelPathInsideRoot (relative path from IPC) > accepts a/b/c and refuses anything else
+AssertionError: expected { ok: true, …(2) } to match object { ok: true, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "ok": true,
+-   "path": "/srv/project/tiles/0/1.png",
++   "path": "D:\\srv\\project\\tiles\\0\\1.png",
+  }
+
+ ❯ tests/unit/pathGuard.test.ts:81:61
+     79| describe('resolveRelPathInsideRoot (relative path from IPC)', () => {
+     80|   it('accepts a/b/c and refuses anything else', () => {
+     81|     expect(resolveRelPathInsideRoot(ROOT, 'tiles/0/1.png')).toMatchObj…
+       |                                                             ^
+     82|     for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'a\\..\\x',…
+     83|       expect(resolveRelPathInsideRoot(ROOT, bad).ok, JSON.stringify(ba…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  5 failed | 43 passed (48)
+   Start at  22:54:30
+   Duration  58.86s (tests 100%)
+
+
+::error file=D%3A/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/unit/pathGuard.test.ts,title=tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > accepts ordinary files%2C including spaces and non-ASCII names,line=13,column=57::AssertionError: expected { ok: true, …(2) } to deeply equal { ok: true, …(2) }%0A%0A- Expected%0A+ Received%0A%0A@@ -1,8 +1,8 @@%0A  {%0A    "ok": true,%0A-   "path": "/srv/project/tiles/3/0_0.png",%0A+   "path": "D:\\srv\\project\\tiles\\3\\0_0.png",%0A    "segments": [%0A      "tiles",%0A      "3",%0A      "0_0.png",%0A    ],%0A%0A ❯ tests/unit/pathGuard.test.ts:13:57%0A%0A
+
+::error file=D%3A/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/unit/pathGuard.test.ts,title=tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > plain ../ (already collapsed by the URL parser%2C stays inside),line=40,column=63::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ tests/unit/pathGuard.test.ts:40:63%0A%0A
+
+::error file=D%3A/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/unit/pathGuard.test.ts,title=tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > %252e%252e segments (the URL parser collapses these too),line=40,column=63::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ tests/unit/pathGuard.test.ts:40:63%0A%0A
+
+::error file=D%3A/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/unit/pathGuard.test.ts,title=tests/unit/pathGuard.test.ts > resolveInsideRoot (URL pathname -> file below root) > double-encoded traversal stays a literal name,line=40,column=63::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ tests/unit/pathGuard.test.ts:40:63%0A%0A
+
+::error file=D%3A/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/unit/pathGuard.test.ts,title=tests/unit/pathGuard.test.ts > resolveRelPathInsideRoot (relative path from IPC) > accepts a/b/c and refuses anything else,line=81,column=61::AssertionError: expected { ok: true, …(2) } to match object { ok: true, …(1) }%0A(1 matching property omitted from actual)%0A%0A- Expected%0A+ Received%0A%0A  {%0A    "ok": true,%0A-   "path": "/srv/project/tiles/0/1.png",%0A+   "path": "D:\\srv\\project\\tiles\\0\\1.png",%0A  }%0A%0A ❯ tests/unit/pathGuard.test.ts:81:61%0A%0A
+=== step unit finished: exit code 1 after 59.9 s

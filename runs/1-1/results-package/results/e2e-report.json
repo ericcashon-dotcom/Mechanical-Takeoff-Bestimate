@@ -1,0 +1,341 @@
+{
+  "config": {
+    "argv": [
+      "C:\\hostedtoolcache\\windows\\node\\22.24.0\\x64\\node.exe",
+      "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/e2e/app.spec.ts",
+      "-g",
+      "loaded via \"app\""
+    ],
+    "configFile": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\playwright.config.ts",
+    "rootDir": "D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/commit/be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+        "commitHash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+        "buildHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/actions/runs/50177463839"
+      },
+      "gitCommit": {
+        "shortHash": "be46ddd",
+        "hash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+        "subject": "Add the Windows spike workflow: first run, spike tests unmodified",
+        "body": "Add the Windows spike workflow: first run, spike tests unmodified\n\nRuns spikes/electron-toolchain on windows-latest exactly as it was written on\nLinux, so that the first run records what really fails on Windows. Every step\nkeeps its output in a results folder (ci-step.sh) and the last job pushes that\nfolder to the branch ci-results, because job logs may not be downloadable\nfrom the build machine. A small Linux job probes the log endpoint.\n\nAlso brings the spike folder up to date with the main tree's final copy.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01FdY8HHPXi24ogbHiEcUXnR\n",
+        "author": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1797547983000
+        },
+        "committer": {
+          "name": "Claude",
+          "email": "noreply@anthropic.com",
+          "time": 1797547983000
+        },
+        "branch": "ci-windows"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tmp/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/commit/be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+            "commitHash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+            "buildHref": "https://github.com/ericcashon-dotcom/Mechanical-Takeoff-Bestimate/actions/runs/50177463839"
+          },
+          "gitCommit": {
+            "shortHash": "be46ddd",
+            "hash": "be46ddda18f69e43e5eb34d9c45a58896ea4b5b5",
+            "subject": "Add the Windows spike workflow: first run, spike tests unmodified",
+            "body": "Add the Windows spike workflow: first run, spike tests unmodified\n\nRuns spikes/electron-toolchain on windows-latest exactly as it was written on\nLinux, so that the first run records what really fails on Windows. Every step\nkeeps its output in a results folder (ci-step.sh) and the last job pushes that\nfolder to the branch ci-results, because job logs may not be downloadable\nfrom the build machine. A small Linux job probes the log endpoint.\n\nAlso brings the spike folder up to date with the main tree's final copy.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01FdY8HHPXi24ogbHiEcUXnR\n",
+            "author": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1797547983000
+            },
+            "committer": {
+              "name": "Claude",
+              "email": "noreply@anthropic.com",
+              "time": 1797547983000
+            },
+            "branch": "ci-windows"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/a/Mechanical-Takeoff-Bestimate/Mechanical-Takeoff-Bestimate/spikes/electron-toolchain/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "tmp/results/e2e-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "app.spec.ts",
+      "file": "app.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "renderer loaded via \"app\"",
+          "file": "app.spec.ts",
+          "line": 13,
+          "column": 8,
+          "specs": [
+            {
+              "title": "starts into a window; worker, wasm, CSP and canvas self-checks pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1181,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:57:59.053Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-037ef6d422d0e27d1ceb",
+              "file": "app.spec.ts",
+              "line": 14,
+              "column": 5
+            },
+            {
+              "title": "click a button, read the text back, take a screenshot",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1140,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:58:00.283Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-7083a4fdfc84ca75cf5c",
+              "file": "app.spec.ts",
+              "line": 53,
+              "column": 5
+            },
+            {
+              "title": "the native file-open dialog is replaced by a stub",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1105,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:58:01.439Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-da113ec9b8446cf37ae6",
+              "file": "app.spec.ts",
+              "line": 73,
+              "column": 5
+            },
+            {
+              "title": "canvas 2D: draw, read pixels back, and the composited screenshot shows the same pixels",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1100,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:58:02.559Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-e19b9d4e72e0159e0107",
+              "file": "app.spec.ts",
+              "line": 106,
+              "column": 5
+            },
+            {
+              "title": "new windows, navigation away and out-of-root IPC paths are refused",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1320,
+                      "error": {
+                        "message": "Error: page.evaluate: Error: Error invoking remote method 'pt:read-file': Error: ENOENT: no such file or directory, open 'D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tmp\\fixtures\\tiles\\tile-000.png'",
+                        "stack": "Error: page.evaluate: Error: Error invoking remote method 'pt:read-file': Error: ENOENT: no such file or directory, open 'D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tmp\\fixtures\\tiles\\tile-000.png'\n    at D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\app.spec.ts:175:35",
+                        "location": {
+                          "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\app.spec.ts",
+                          "column": 35,
+                          "line": 175
+                        },
+                        "snippet": "  173 |         });\n  174 |         for (const [rel, outcome] of Object.entries(refused)) expect(outcome, rel).toContain('refused');\n> 175 |         const okRead = await page.evaluate(async () => (await window.pt.readFile('tiles/tile-000.png')).byteLength);\n      |                                   ^\n  176 |         expect(okRead).toBe(fs.statSync(path.join(FIXTURES_ROOT, 'tiles', 'tile-000.png')).size);\n  177 |\n  178 |         const mainStats = await app.evaluate(() => (globalThis as unknown as { __ptStats: { deniedNavigations: string[]; blockedRequests: string[] } }).__ptStats);"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\app.spec.ts",
+                            "column": 35,
+                            "line": 175
+                          },
+                          "message": "Error: page.evaluate: Error: Error invoking remote method 'pt:read-file': Error: ENOENT: no such file or directory, open 'D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tmp\\fixtures\\tiles\\tile-000.png'\n\n  173 |         });\n  174 |         for (const [rel, outcome] of Object.entries(refused)) expect(outcome, rel).toContain('refused');\n> 175 |         const okRead = await page.evaluate(async () => (await window.pt.readFile('tiles/tile-000.png')).byteLength);\n      |                                   ^\n  176 |         expect(okRead).toBe(fs.statSync(path.join(FIXTURES_ROOT, 'tiles', 'tile-000.png')).size);\n  177 |\n  178 |         const mainStats = await app.evaluate(() => (globalThis as unknown as { __ptStats: { deniedNavigations: string[]; blockedRequests: string[] } }).__ptStats);\n    at D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\app.spec.ts:175:35"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-17T22:58:03.671Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tmp\\test-results\\app-renderer-loaded-via-ap-7e9b9--root-IPC-paths-are-refused\\error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\a\\Mechanical-Takeoff-Bestimate\\Mechanical-Takeoff-Bestimate\\spikes\\electron-toolchain\\tests\\e2e\\app.spec.ts",
+                        "column": 35,
+                        "line": 175
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c31ff144dc4fee3acd0a-27361b9e5aaa32e9b83a",
+              "file": "app.spec.ts",
+              "line": 152,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-17T22:57:58.192Z",
+    "duration": 6832.482,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
