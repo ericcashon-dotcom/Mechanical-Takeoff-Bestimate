@@ -11,12 +11,14 @@ behaviour. Architecture is in `docs/ARCHITECTURE.md` once it exists
 It is pushed to a **public** GitHub repository. Anyone can read every file and
 every commit message.
 
-- `docs/SPEC.md` and `docs/reviews/` are deliberately **not** in the
-  repository: they name people and describe the owner's company. They exist
-  only as local, untracked files (listed in `.git/info/exclude`). In a fresh
-  clone they are missing: ask the owner for the spec (it is a Claude doc
-  called "Piping takeoff software — build spec") before changing behaviour.
-  Never `git add -f` them without the owner saying so.
+- `docs/SPEC.md` is in the repository with the names it contains: the owner
+  approved publishing it (2026-12-17). The source of truth is still the
+  owner's Claude doc "Piping takeoff software — build spec"; this copy is not
+  edited to change scope.
+- `docs/reviews/` is deliberately **not** in the repository: those working
+  notes quote details of the owner's company documents. They exist only as
+  local, untracked files (listed in `.git/info/exclude`). Never `git add -f`
+  them without the owner saying so.
 - Never commit personal names, e-mail addresses, company or customer details,
   real drawings, or real project files. Test sheets are synthetic
   (`tools/fixtures/`). A real scan the owner provides for testing stays out of
