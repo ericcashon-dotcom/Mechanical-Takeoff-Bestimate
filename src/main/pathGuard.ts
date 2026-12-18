@@ -160,6 +160,73 @@ export function createRealPathGuard(realpath: (path: string) => Promise<string> 
   };
 }
 
+/** The part of node:fs/promises `ensureFolderInside` uses. */
+export interface MkdirFs {
+  mkdir(path: string): Promise<unknown>;
+}
+
+/**
+ * A folder of one project (`sources`, `thumbs`), made when first needed. Besides the path
+ * guard (the folder really lies inside the library), its real path must lie inside the real
+ * path of ITS project folder: a link inside a project folder cannot lead a write into
+ * another project either. The project folder itself is never made.
+ */
+export async function ensureProjectSubfolder(
+  guard: RealPathGuard,
+  libraryDir: string,
+  projectFolderName: string,
+  name: string,
+  options: { fs?: MkdirFs; p?: PathImpl & Pick<typeof nodePath, 'join'> } = {},
+): Promise<FolderCheck & { readonly folder: string }> {
+  const p = options.p ?? nodePath;
+  const made = await ensureFolderInside(guard, libraryDir, [projectFolderName, name], { existing: 1, ...options });
+  if (!made.ok) return made;
+  const project = await guard.checkFolder(libraryDir, p.join(libraryDir, projectFolderName));
+  if (!project.ok) return { ...project, folder: made.folder };
+  if (!isInside(project.realFolder, made.realFolder, p)) return { ok: false, reason: 'resolves outside its project folder', folder: made.folder };
+  return made;
+}
+
+/**
+ * Makes sure the folder `<root>/<segments...>` exists and really lies inside `root`, and
+ * never makes a folder anywhere else on the way: the folders are made one step at a time,
+ * and each step is checked (segment rules, real path inside the real path of the root)
+ * before the next one is made inside it. So a link or junction somewhere along the way is
+ * found before anything is created behind it.
+ *
+ * The first `existing` segments must be there already and are never made: a project's
+ * `sources` folder is made when first needed, a project folder never is.
+ */
+export async function ensureFolderInside(
+  guard: RealPathGuard,
+  root: string,
+  segments: readonly string[],
+  options: { existing?: number; fs?: MkdirFs; p?: Pick<typeof nodePath, 'join'> } = {},
+): Promise<FolderCheck & { readonly folder: string }> {
+  const fs = options.fs ?? nodeFs;
+  const p = options.p ?? nodePath;
+  const existing = options.existing ?? 0;
+  let folder = root;
+  if (segments.length === 0) return { ok: false, reason: 'no folder named', folder };
+  let last: FolderCheck = { ok: false, reason: 'no folder named' };
+  for (const [index, segment] of segments.entries()) {
+    const problem = segmentProblem(segment);
+    if (problem !== null) return { ok: false, reason: problem, folder };
+    folder = p.join(folder, segment);
+    if (index >= existing) {
+      try {
+        // Not recursive: the parent has just been checked, so this makes one folder inside it.
+        await fs.mkdir(folder);
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== 'EEXIST') return { ok: false, reason: `cannot make the folder (${(err as NodeJS.ErrnoException).code ?? 'error'})`, folder };
+      }
+    }
+    last = await guard.checkFolder(root, folder);
+    if (!last.ok) return { ...last, folder };
+  }
+  return { ...last, folder };
+}
+
 export type RangeResult =
   | { readonly kind: 'full' }
   | { readonly kind: 'partial'; readonly start: number; readonly end: number }

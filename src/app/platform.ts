@@ -9,6 +9,7 @@
  *    test switch is `?ptk-test` in the page URL.
  */
 import { createBrowserPlatform } from '../platform/browser';
+import type { BrowserStore } from '../platform/browser';
 import { createElectronPlatform, hasElectronNative } from '../platform/electron';
 import type { Platform } from '../platform/types';
 import { TEST_SWITCH } from '../shared/identity';
@@ -20,14 +21,16 @@ export interface ChosenPlatform {
   readonly testMode: boolean;
   /** Where the log file is; null when the backend keeps none. */
   readonly logLocation: string | null;
+  /** The browser backend's "disk", for the test hook; null on the Electron backend. */
+  readonly browserStore: BrowserStore | null;
 }
 
 export async function choosePlatform(): Promise<ChosenPlatform> {
   if (hasElectronNative()) {
     const { platform, info } = await createElectronPlatform();
-    return { platform, testMode: info.testMode, logLocation: info.logLocation };
+    return { platform, testMode: info.testMode, logLocation: info.logLocation, browserStore: null };
   }
   const testMode = new URLSearchParams(window.location.search).has(TEST_SWITCH);
-  const { platform } = createBrowserPlatform({ appVersion: __APP_VERSION__ });
-  return { platform, testMode, logLocation: null };
+  const { platform, store } = createBrowserPlatform({ appVersion: __APP_VERSION__ });
+  return { platform, testMode, logLocation: null, browserStore: store };
 }

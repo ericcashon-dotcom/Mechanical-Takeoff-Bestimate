@@ -297,3 +297,25 @@ test('errors of the page reach the log file: console errors, uncaught errors, an
   // One entry per line: a line break in a message cannot forge a second entry.
   for (const line of log.split('\n').filter((l) => l !== '')) expect(line).toMatch(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z (DEBUG|INFO |WARN |ERROR) \[[a-z-]+\] /);
 });
+
+test('a window whose page main has replaced closes at once: nobody is left to ask', async ({ app }) => {
+  const electronApp = need(app.electronApp, 'Electron application');
+  await createProject(app, 'Replaced Page');
+  await app.idle();
+  // The page loaded below is one the program does not have; what matters is that it is not the program's page.
+  app.allowConsoleError(/Failed to load resource: the server responded with a status of 404/);
+  // The program's page is waiting to be asked before the window closes. Main then loads
+  // another page into the window (as it does after a crash, and as the Stage 1a gate does
+  // with its own pages): the page that was waiting is gone and can never answer.
+  await electronApp.evaluate(async ({ BrowserWindow }) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win === undefined) throw new Error('no window');
+    await win.loadURL('app://renderer/assets/').catch(() => undefined);
+  });
+  const exited = new Promise<void>((resolve) => electronApp.process().once('exit', () => resolve()));
+  await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close());
+  await exited;
+  const log = app.readLog();
+  expect(log).toContain('quit (exit code 0)');
+  expect(log).not.toContain('did not answer the close request');
+});

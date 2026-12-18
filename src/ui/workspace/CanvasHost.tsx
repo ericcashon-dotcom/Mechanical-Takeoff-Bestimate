@@ -1,14 +1,62 @@
 /**
- * Where the drawing is shown: the canvas engine mounts here in the bare slice
- * (docs/ARCHITECTURE.md section 9). This stage: the dark surround with one line of text, so
- * the region is never an empty box.
+ * Where the drawing is shown (docs/ARCHITECTURE.md section 9). This component draws
+ * nothing itself: while the project has a sheet it holds one empty element, the stage, that
+ * the canvas engine is mounted into, and it hands that element to the workspace session
+ * (`onStage`). React never puts anything inside the stage.
+ *
+ * A project without sheets shows the way to add its drawings instead, so the region is
+ * never an empty box (docs/ui-notes.md, "New project dialog"; bare slice: "Add files…"
+ * only, PDF files only).
  */
+import { useCallback } from 'react';
 import type { ReactNode } from 'react';
+import { Button } from '../common/Button';
+import { PlusIcon } from '../common/icons';
 
-export function CanvasHost(): ReactNode {
+export interface CanvasHostProps {
+  readonly sheetCount: number;
+  /** True while files are being added: the button waits. */
+  readonly adding: boolean;
+  readonly onAddFiles: () => void;
+  /** The stage element appeared, or went (null). Must be the same function on every render. */
+  readonly onStage: (stage: HTMLElement | null) => void;
+  /** A press of the main mouse button on the stage. */
+  readonly onPress: () => void;
+}
+
+export function CanvasHost(props: CanvasHostProps): ReactNode {
+  const { onStage } = props;
+  const stageRef = useCallback(
+    (stage: HTMLDivElement | null) => {
+      if (stage === null) return undefined;
+      onStage(stage);
+      return () => {
+        onStage(null);
+      };
+    },
+    [onStage],
+  );
   return (
     <main className="ptk-canvas-host" aria-label="Drawing" data-testid="canvas-host">
-      <p className="ptk-canvas-host__empty">This project has no drawings yet</p>
+      {props.sheetCount === 0 ? (
+        <div className="ptk-canvas-host__start" data-testid="drop-zone">
+          <p className="ptk-canvas-host__empty">This project has no drawings yet</p>
+          <Button variant="primary" large testId="add-files" disabled={props.adding} onClick={props.onAddFiles}>
+            <PlusIcon />
+            Add files…
+          </Button>
+          <p className="ptk-canvas-host__note">Choose the PDF files of your drawings.</p>
+        </div>
+      ) : (
+        <div
+          ref={stageRef}
+          className="ptk-canvas-host__stage"
+          data-testid="canvas-stage"
+          onPointerDownCapture={(event) => {
+            if (event.button === 0) props.onPress();
+          }}
+        />
+      )}
     </main>
   );
 }

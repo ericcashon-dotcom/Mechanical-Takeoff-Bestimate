@@ -19,6 +19,8 @@ export interface NoticeItem {
   readonly kind: 'info' | 'error';
   readonly text: string;
   readonly sticky: boolean;
+  /** A link in the notice, such as Undo. */
+  readonly action?: { readonly label: string; readonly run: () => void };
 }
 
 export interface NoticeHostProps {
@@ -62,6 +64,11 @@ function NoticeView(props: { notice: NoticeItem; onDismiss: (id: number) => void
         </span>
       ) : null}
       <span className="ptk-notice__text">{notice.text}</span>
+      {notice.action !== undefined ? (
+        <button type="button" className="ptk-notice__action" data-testid="notice-action" onClick={notice.action.run}>
+          {notice.action.label}
+        </button>
+      ) : null}
       <IconButton label="Close" icon={<CloseIcon />} tooltipAlign="end" testId="notice-close" onClick={() => onDismiss(notice.id)} />
     </div>
   );

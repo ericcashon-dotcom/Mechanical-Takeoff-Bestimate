@@ -116,7 +116,9 @@ export interface TileRecipe {
 /**
  * The manifest of a tile set (section 8.8). The fields are the ones 8.8 lists; the type of
  * `notes` is settled when the raster pipeline is built (8.11), and until then it is a list
- * of plain strings.
+ * of plain strings. The run-time check (`checkTileManifest`) already lets a note be a short
+ * text or a small plain object with a `kind` (the `SheetNote` of 8.14), so settling the type
+ * changes no stored manifest.
  */
 export interface TileManifest {
   readonly recipe: Omit<TileRecipe, 'format'>;
@@ -134,6 +136,16 @@ export type TileIndex = TileManifest | null;
 
 /** Set by main when it reloaded the window after a crash (section 13); read once by Home. */
 export type StartupNotice = { readonly kind: 'window-reopened' } | null;
+
+/**
+ * Main asks the page whether the window may close (`shell.onCloseRequested`, section 12).
+ * The page waits for the question with `shellCloseRequested`, flushes its save and answers
+ * with `shellCloseAnswer` and the same `id`. `null` means that another wait took this one's
+ * place and no question is coming on it.
+ */
+export type CloseRequest = { readonly id: number } | null;
+export const CLOSE_ANSWERS = ['close', 'stay'] as const;
+export type CloseAnswer = (typeof CLOSE_ANSWERS)[number];
 
 /** The levels `shell.log` accepts. */
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const;
@@ -193,9 +205,13 @@ export type IpcReply<T> = { readonly kind: 'value'; readonly value: T } | { read
  * One entry per call: its arguments and its result. The names are the Platform members of
  * section 12 written in camelCase (`library.create` → `libraryCreate`), plus `appInfo`.
  *
- * Not here, because they are not request/response calls: `sources.reader` (a ptk:// URL and
- * ranged reads) and `shell.onCloseRequested` (main asks the page). Both arrive with the
- * bare slice.
+ * Not here, because it is not a request and a reply: `sources.reader` (a ptk:// URL and
+ * ranged reads; `sourceUrl` below).
+ *
+ * `shell.onCloseRequested` is main asking the page, and the page never listens on a channel
+ * (the preload has no `ipcRenderer.on`). So it is two calls: `shellCloseRequested` is
+ * answered only when the window is asked to close, and `shellCloseAnswer` carries what the
+ * page's callback decided (src/main/closeGate.ts).
  */
 export interface IpcContract {
   appInfo: { args: []; result: AppInfo };
@@ -226,6 +242,8 @@ export interface IpcContract {
   thumbsWrite: { args: [handle: ProjectHandle, sheetId: Id, bytes: ArrayBuffer]; result: void };
 
   shellStartupNotice: { args: []; result: StartupNotice };
+  shellCloseRequested: { args: []; result: CloseRequest };
+  shellCloseAnswer: { args: [id: number, answer: CloseAnswer]; result: void };
   shellLog: { args: [level: LogLevel, message: string]; result: void };
 }
 
@@ -254,6 +272,8 @@ export const IPC: Readonly<Record<IpcName, string>> = {
   thumbsRead: 'ptk:thumbs.read',
   thumbsWrite: 'ptk:thumbs.write',
   shellStartupNotice: 'ptk:shell.startupNotice',
+  shellCloseRequested: 'ptk:shell.closeRequested',
+  shellCloseAnswer: 'ptk:shell.closeAnswer',
   shellLog: 'ptk:shell.log',
 };
 

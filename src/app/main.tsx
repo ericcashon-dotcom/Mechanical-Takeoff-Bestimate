@@ -23,7 +23,7 @@ import { createSession, describeUnknown } from './session';
 import { installTestHook } from './testHook';
 
 async function start(container: HTMLElement): Promise<void> {
-  const { platform, testMode, logLocation } = await choosePlatform();
+  const { platform, testMode, logLocation, browserStore } = await choosePlatform();
   const session = createSession({ platform });
 
   // Nothing fails silently: an error nobody caught is logged and shown.
@@ -34,8 +34,15 @@ async function start(container: HTMLElement): Promise<void> {
     session.reportError(event.reason, 'an unhandled promise rejection');
   });
 
+  // Before the window closes, what is not saved yet is saved (section 6). The bare slice
+  // never holds the window open: the question about unsaved work is later in Phase 1.
+  platform.shell.onCloseRequested(async () => {
+    await session.prepareToClose();
+    return 'close';
+  });
+
   if (testMode) {
-    installTestHook({ platform, session, registerShortcut: (key, handler) => registerShortcut({ key }, handler) });
+    installTestHook({ platform, session, browserStore, registerShortcut: (key, handler) => registerShortcut({ key }, handler) });
   }
 
   const root = createRoot(container, {

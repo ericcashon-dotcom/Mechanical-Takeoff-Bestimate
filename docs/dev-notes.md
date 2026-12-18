@@ -341,6 +341,65 @@ are written into 8.1 and 8.10: pdf.js takes its four asset folders as text
 an option of pdfjs-dist 6.5.438; and no fixture needs the colour-management
 decoder (`qcms_bg.wasm`), so that path stays a "Chromium 158 only" result.
 
+## Files, saving and the stores (bare slice, data track)
+
+What Stage 1b added on the data side, and how to use it.
+
+```
+src/main/sources.ts     pick (main's Add files dialog, PDF only), add (type from the first
+                        bytes, temp copy, SHA-256 while copying, flush, rename), discard
+src/main/tileStore.ts   the tile cache: index, read, write, clear
+src/main/thumbs.ts      thumbs\<sheetId>.png: read, write (never replaced)
+src/main/closeGate.ts   main asks the page before the window closes
+src/main/tempFiles.ts   the .<id>-<pid>-<random>.tmp names and their clean-up at open
+src/shared/sourceType.ts  the type of a file from its first bytes; what the slice may add
+src/shared/refusals.ts  the words both backends use for the same refusal
+src/platform/rules.ts   the byte-range check and media types both backends share
+src/app/autosave.ts     the save controller: one save in flight, one waiting
+src/app/project.ts      one open project: document store, saved view, save controller
+src/app/importer.ts     the seam "Add files…" calls (the shape of raster's importFiles)
+```
+
+- **The document.** An open project is `session.getState().screen.project`
+  (`OpenProject`): `store` is the core's document store, and a command
+  dispatched there is saved by itself (1 s after the last change, at most 5 s
+  after the first). Components read it with `useProjectDoc(project)` and the
+  save state with `useSaveState(project)` (`src/app/context.tsx`). The view
+  (current sheet, zoom and position per sheet) is set with
+  `project.setView(view)` and is written by the next save and when the
+  project is left or the window closes.
+- **Add files…** `session.addFiles()` opens main's dialog
+  (`platform.sources.pick('files')`) and hands the tokens to the importer set
+  with `session.setImporter(...)`: the raster service's `importFiles`
+  (`docs/ARCHITECTURE.md` 8.14). Each file's result comes back through
+  `onFile`; the session dispatches its `importSheets` command or shows its
+  message in a notice. Without an importer, Add files… says that the part is
+  not built.
+- **Closing.** The page cannot be sent to (the preload has no listener), so
+  `shell.onCloseRequested` is two calls: the page keeps `shellCloseRequested`
+  open, main answers it when the window is asked to close, the page flushes
+  its save and answers with `shellCloseAnswer`. Main closes anyway after
+  15 s without an answer, and at once when no page is waiting. A page that
+  calls `window.close()` itself is closed by Chromium without being asked;
+  the program's page never does.
+- **In tests.** `__ptk.document()` and `__ptk.saveState()` are facts;
+  `__ptk.readSource(file)` reads a stored source through
+  `Platform.sources.reader` in pieces; `__ptk.useCopyOnlyImporter()` makes
+  Add files… do the copy alone (sources without sheets), for tests without
+  the rasterizer; `__ptk.stores` calls `Platform.tiles` and `Platform.thumbs`
+  as they are. `app.idle()` also waits until no save is scheduled, in flight
+  or waiting. To choose files in a test: on Electron replace
+  `dialog.showOpenDialog` in the main process
+  (`app.electronApp.evaluate`), on the browser backend answer the
+  `filechooser` event; `addFiles` in `tests/e2e/persistence.spec.ts` does
+  both. To close the window the way its close button does, call
+  `BrowserWindow.close()` in the main process, not `window.close()` in the
+  page.
+- **Unit tests of main's stores** share `tests/unit/main/rig.ts` (a library
+  on a scratch folder under `tmp/`, a log that keeps its lines).
+  `copyCrashChild.ts` there is the child process of the kill-during-the-copy
+  test.
+
 ## The Windows workflow
 
 `.github/workflows/windows.yml` runs on every push to `main` and on request,
@@ -383,10 +442,11 @@ of the code under test:
   what the page can reach, not the sandbox itself.
 - The browser backend keeps everything in memory: a reload is an empty
   library. It is for tests and previews, not for use.
-- Autosave is not here yet. `project.save` exists and never overlaps itself
-  in main, but nothing calls it on a timer; that controller, the close
-  question (`shell.onCloseRequested`) and `sources.reader` come with the bare
-  slice.
+- Saving in the bare slice (section "Files, saving and the stores" above):
+  nothing is retried on a timer after a failed save, there is no rescue copy
+  and no question on close, and Ctrl+S, the save on window blur and the save
+  on a change of sheet are not wired to a key or an event yet
+  (`SaveController.flush` and `requestSave` are what they will call).
 - A tooltip is drawn inside its control's box and can be clipped by a
   scrolling container.
 - The icon is a placeholder.

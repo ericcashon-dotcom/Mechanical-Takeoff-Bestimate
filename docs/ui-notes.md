@@ -371,5 +371,10 @@ shows in place of a region that failed). Ids that start with `controls-`
 belong to the test screen of the shared controls (`src/ui/dev`), which only
 the test hook can show.
 
+Added in Stage 1b (the bare slice, data track): `save-status` carries
+`data-state` (`saved`, `saving` or `not-saved`); `browser-file-input` is the
+file input that plays main's Add files dialog on the browser backend only
+(tests and previews; it is never in the program).
+
 Numeric `data-*` attributes carry the **unrounded** value so tests can check
 accuracy without parsing display text.
