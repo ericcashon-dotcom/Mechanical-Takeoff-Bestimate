@@ -30,7 +30,11 @@
  * a result that would overflow throws `NON_FINITE`.
  */
 
-import type { Calibration, Id, ProjectDoc, Run } from './model';
+import { describeId, finiteResult, hasOwnKey, requireFinitePoint } from './checks';
+import { CoreError } from './errors';
+import { distance, polylineLength } from './geometry';
+import type { Calibration, Id, ProjectDoc, Run, Sheet, Vertex } from './model';
+import { feetPerPixel } from './scale';
 
 /** The result of {@link sheetTotalFt}. */
 export interface SheetTotal {
@@ -95,7 +99,7 @@ export interface CalibrationImpact {
  * ```
  */
 export function runLengthPx(run: Run): number {
-  throw new Error('not implemented');
+  return polylineLength(run.vertices);
 }
 
 /**
@@ -119,7 +123,15 @@ export function runLengthPx(run: Run): number {
  * ```
  */
 export function segmentLengthsFt(doc: ProjectDoc, runId: Id): number[] {
-  throw new Error('not implemented');
+  const run = runById(doc, runId, 'segmentLengthsFt');
+  const sheet = sheetById(doc, run.sheetId, 'segmentLengthsFt');
+  if (sheet.calibration === null) {
+    throw new CoreError(
+      'SHEET_NOT_CALIBRATED',
+      `segmentLengthsFt: the sheet of run ${describeId(runId)} has no scale, so its length in feet is not known`,
+    );
+  }
+  return segmentLengthsAt(run, feetPerPixel(sheet.calibration));
 }
 
 /**
@@ -139,7 +151,7 @@ export function segmentLengthsFt(doc: ProjectDoc, runId: Id): number[] {
  * ```
  */
 export function runLengthFt(doc: ProjectDoc, runId: Id): number {
-  throw new Error('not implemented');
+  return sumInOrder(segmentLengthsFt(doc, runId), 'runLengthFt: the length of the run');
 }
 
 /**
@@ -167,7 +179,8 @@ export function runLengthFt(doc: ProjectDoc, runId: Id): number {
  * ```
  */
 export function sheetTotalFt(doc: ProjectDoc, sheetId: Id): SheetTotal {
-  throw new Error('not implemented');
+  const sheet = sheetById(doc, sheetId, 'sheetTotalFt');
+  return totalOfSheet(sheet, runsOnSheet(doc, sheetId, 'sheetTotalFt'));
 }
 
 /**
@@ -193,7 +206,42 @@ export function sheetTotalFt(doc: ProjectDoc, sheetId: Id): SheetTotal {
  * ```
  */
 export function projectTotalFt(doc: ProjectDoc): ProjectTotal {
-  throw new Error('not implemented');
+  // The runs of each sheet, collected in one pass; every group keeps the runOrder order.
+  const runsBySheet = new Map<Id, Run[]>();
+  for (const runId of doc.runOrder) {
+    const run = runById(doc, runId, 'projectTotalFt');
+    const group = runsBySheet.get(run.sheetId);
+    if (group === undefined) runsBySheet.set(run.sheetId, [run]);
+    else group.push(run);
+  }
+
+  let totalFt = 0;
+  let runsOnListedSheets = 0;
+  const uncalibratedSheetsWithRuns: Id[] = [];
+  for (const sheetId of doc.sheetOrder) {
+    const sheet = sheetById(doc, sheetId, 'projectTotalFt');
+    const sheetTotal = totalOfSheet(sheet, runsBySheet.get(sheetId) ?? []);
+    runsOnListedSheets += sheetTotal.runCount;
+    if (sheetTotal.totalFt === null) uncalibratedSheetsWithRuns.push(sheetId);
+    else totalFt += sheetTotal.totalFt;
+  }
+  // In a valid document every run is on exactly one listed sheet. If the
+  // counts differ, a run sits on a sheet the sheet list does not name (its
+  // length would be missing from the total) or the list names a sheet twice
+  // (its runs would be counted twice). Report it rather than return that total.
+  if (runsOnListedSheets !== doc.runOrder.length) {
+    throw new CoreError(
+      'UNKNOWN_SHEET',
+      'projectTotalFt: the runs and the sheet list do not match ' +
+        '(a run on a sheet that is not listed, or a sheet listed twice)',
+    );
+  }
+
+  return {
+    runCount: doc.runOrder.length,
+    totalFt: finiteResult(totalFt, 'projectTotalFt: the total'),
+    uncalibratedSheetsWithRuns,
+  };
 }
 
 /**
@@ -242,5 +290,115 @@ export function projectTotalFt(doc: ProjectDoc): ProjectTotal {
  * ```
  */
 export function calibrationImpact(doc: ProjectDoc, sheetId: Id, newCalibration: Calibration): CalibrationImpact {
-  throw new Error('not implemented');
+  const sheet = sheetById(doc, sheetId, 'calibrationImpact');
+  const runs = runsOnSheet(doc, sheetId, 'calibrationImpact');
+  const newFeetPerPx = feetPerPixel(newCalibration);
+  const afterFt = totalFeetAt(runs, newFeetPerPx);
+  if (sheet.calibration === null) {
+    return { runCount: runs.length, beforeFt: null, afterFt, changePct: null };
+  }
+
+  const oldFeetPerPx = feetPerPixel(sheet.calibration);
+  return {
+    runCount: runs.length,
+    beforeFt: totalFeetAt(runs, oldFeetPerPx),
+    afterFt,
+    changePct: finiteResult(
+      ((newFeetPerPx - oldFeetPerPx) / oldFeetPerPx) * 100,
+      'calibrationImpact: the change in percent',
+    ),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Private helpers
+// ---------------------------------------------------------------------------
+
+/** The run with the id `runId` (own properties only), or `UNKNOWN_RUN`. */
+function runById(doc: ProjectDoc, runId: Id, functionName: string): Run {
+  const run = hasOwnKey(doc.runs, runId) ? doc.runs[runId] : undefined;
+  if (run === undefined) {
+    throw new CoreError('UNKNOWN_RUN', `${functionName}: there is no run with the id ${describeId(runId)}`);
+  }
+  return run;
+}
+
+/** The sheet with the id `sheetId` (own properties only), or `UNKNOWN_SHEET`. */
+function sheetById(doc: ProjectDoc, sheetId: Id, functionName: string): Sheet {
+  const sheet = hasOwnKey(doc.sheets, sheetId) ? doc.sheets[sheetId] : undefined;
+  if (sheet === undefined) {
+    throw new CoreError('UNKNOWN_SHEET', `${functionName}: there is no sheet with the id ${describeId(sheetId)}`);
+  }
+  return sheet;
+}
+
+/**
+ * The runs drawn on a sheet, in `doc.runOrder` order. `UNKNOWN_RUN` if the
+ * order list names a run that is not in `doc.runs`.
+ */
+function runsOnSheet(doc: ProjectDoc, sheetId: Id, functionName: string): Run[] {
+  const runs: Run[] = [];
+  for (const runId of doc.runOrder) {
+    const run = runById(doc, runId, functionName);
+    if (run.sheetId === sheetId) runs.push(run);
+  }
+  return runs;
+}
+
+/**
+ * The length in feet of each segment of `run`, in vertex order, at
+ * `feetPerPx` feet per pixel: pixel length times feet per pixel, segment by
+ * segment. Every vertex is checked, also in a run too short to have a segment.
+ */
+function segmentLengthsAt(run: Run, feetPerPx: number): number[] {
+  for (const vertex of run.vertices) requireFinitePoint(vertex, 'a vertex of the run');
+
+  const lengths: number[] = [];
+  let previous: Vertex | null = null;
+  for (const vertex of run.vertices) {
+    if (previous !== null) {
+      lengths.push(finiteResult(distance(previous, vertex) * feetPerPx, 'the length of a segment'));
+    }
+    previous = vertex;
+  }
+  return lengths;
+}
+
+/** The sum of `values`, added in index order starting from 0. `NON_FINITE` if it overflows. */
+function sumInOrder(values: readonly number[], what: string): number {
+  let total = 0;
+  for (const value of values) total += value;
+  return finiteResult(total, what);
+}
+
+/**
+ * The total length in feet of `runs` at `feetPerPx` feet per pixel: each
+ * run's segments are summed first, then the runs are added in the order
+ * given, starting from 0. No runs give 0.
+ */
+function totalFeetAt(runs: readonly Run[], feetPerPx: number): number {
+  let total = 0;
+  for (const run of runs) {
+    total += sumInOrder(segmentLengthsAt(run, feetPerPx), 'the length of a run');
+  }
+  return finiteResult(total, 'the total length of the runs on a sheet');
+}
+
+/**
+ * Counts and totals the runs of one sheet. `runs` are the runs on `sheet`,
+ * in `runOrder` order.
+ *
+ * The sheet's scale is only worked out when there is something to measure:
+ * a sheet without runs totals 0 whatever its calibration.
+ */
+function totalOfSheet(sheet: Sheet, runs: readonly Run[]): SheetTotal {
+  const runCount = runs.length;
+  let segmentCount = 0;
+  // A run of n vertices has n - 1 segments; a run without vertices (which no
+  // valid document has) has none, not minus one.
+  for (const run of runs) segmentCount += Math.max(run.vertices.length - 1, 0);
+
+  if (runCount === 0) return { runCount, segmentCount, totalFt: 0 };
+  if (sheet.calibration === null) return { runCount, segmentCount, totalFt: null };
+  return { runCount, segmentCount, totalFt: totalFeetAt(runs, feetPerPixel(sheet.calibration)) };
 }

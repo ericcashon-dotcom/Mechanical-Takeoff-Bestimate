@@ -174,3 +174,8 @@ export function describeValue(value: unknown): string {
   if (typeof value === 'string') return 'a string';
   return typeof value === 'object' ? 'an object' : typeof value;
 }
+
+/** An id for an error message: quoted if it is text, otherwise what kind of value it is. */
+export function describeId(id: unknown): string {
+  return typeof id === 'string' ? JSON.stringify(id) : describeValue(id);
+}

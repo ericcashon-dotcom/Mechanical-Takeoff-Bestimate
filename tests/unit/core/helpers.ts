@@ -72,6 +72,71 @@ export function expectCoreError(fn: () => unknown, code: CoreErrorCode): CoreErr
 }
 
 /**
+ * Asserts that `fn` throws a `CoreError` whose code is one of `codes`. For
+ * inputs that break a rule in a way for which the contract leaves the code
+ * open (it names two candidates, or says the precedence is not specified).
+ */
+export function expectCoreErrorIn(fn: () => unknown, codes: readonly CoreErrorCode[]): CoreError {
+  let returned: unknown;
+  let thrown: unknown;
+  let threw = false;
+  try {
+    returned = fn();
+  } catch (e) {
+    threw = true;
+    thrown = e;
+  }
+  if (!threw) {
+    throw new Error(`expected a CoreError (${codes.join(' or ')}), but the call returned ${show(returned)}`);
+  }
+  if (!(thrown instanceof CoreError)) {
+    throw new Error(`expected a CoreError (${codes.join(' or ')}), but the call threw something else: ${String(thrown)}`);
+  }
+  expect(codes, `CoreError code ${thrown.code} (message: ${thrown.message})`).toContain(thrown.code);
+  expect(thrown.name).toBe('CoreError');
+  return thrown;
+}
+
+/**
+ * Asserts that two values hold the same plain data: arrays of the same
+ * length, objects with exactly the same own property names (none missing,
+ * none extra, none merely `undefined`), and primitives equal by `Object.is`
+ * (so `-0` is not `0` and `NaN` is `NaN`). Prototypes are not compared: a
+ * "plain object" may or may not inherit from `Object.prototype`.
+ */
+export function expectSameData(actual: unknown, expected: unknown, path = 'value'): void {
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual)) throw new Error(`${path}: expected an array, got ${show(actual)}`);
+    if (actual.length !== expected.length) {
+      throw new Error(`${path}: expected ${expected.length} entries, got ${actual.length}: ${show(actual)}`);
+    }
+    expected.forEach((item, i) => expectSameData(actual[i], item, `${path}[${i}]`));
+    return;
+  }
+  if (expected !== null && typeof expected === 'object') {
+    if (actual === null || typeof actual !== 'object' || Array.isArray(actual)) {
+      throw new Error(`${path}: expected an object, got ${show(actual)}`);
+    }
+    const actualKeys = Object.keys(actual).sort();
+    const expectedKeys = Object.keys(expected).sort();
+    if (actualKeys.length !== expectedKeys.length || actualKeys.some((key, i) => key !== expectedKeys[i])) {
+      throw new Error(`${path}: expected the properties [${expectedKeys.join(', ')}], got [${actualKeys.join(', ')}]`);
+    }
+    for (const key of expectedKeys) {
+      expectSameData(
+        (actual as Record<string, unknown>)[key],
+        (expected as Record<string, unknown>)[key],
+        `${path}.${key}`,
+      );
+    }
+    return;
+  }
+  if (!Object.is(actual, expected)) {
+    throw new Error(`${path}: expected ${show(expected)} (${typeof expected}), got ${show(actual)} (${typeof actual})`);
+  }
+}
+
+/**
  * Asserts that two numbers agree to a relative tolerance (default 1e-12, the
  * tolerance the contract calls ample). `absTol` is an extra absolute allowance
  * for expectations at or near zero.
@@ -198,7 +263,7 @@ export const T_SAVED = '2026-12-17T21:10:00.000Z';
 export function emptyDoc(): MutableDoc {
   return {
     id: ID.doc,
-    info: { name: 'Riverside Clinic', jobNumber: '', takeoffBy: '', notes: '', createdAt: T_CREATED },
+    info: { name: 'Sample Project', jobNumber: '', takeoffBy: '', notes: '', createdAt: T_CREATED },
     sources: {},
     sheets: {},
     sheetOrder: [],
@@ -229,7 +294,7 @@ export function emptyDoc(): MutableDoc {
 export function baseDoc(): MutableDoc {
   return {
     id: ID.doc,
-    info: { name: 'Riverside Clinic', jobNumber: '24-117', takeoffBy: 'Eric', notes: '', createdAt: T_CREATED },
+    info: { name: 'Sample Project', jobNumber: 'S-100', takeoffBy: 'Estimator A', notes: '', createdAt: T_CREATED },
     sources: {
       [ID.srcA]: {
         id: ID.srcA,

@@ -29,8 +29,23 @@
  *   all of them gives one deep-equal to the final one.
  */
 
+import { Immer, enablePatches, freeze } from 'immer';
+import type { Draft, Patch } from 'immer';
+import { describeValue, isRecord } from './checks';
 import type { Command } from './commands';
+import { CoreError } from './errors';
 import type { ProjectDoc } from './model';
+
+// Immer records patches only once its patches plugin has been switched on.
+// That is global to Immer and has to happen once, before the first dispatch.
+enablePatches();
+
+/**
+ * The store's own Immer instance, so that its settings cannot be changed from
+ * outside (for example by `setAutoFreeze(false)` on Immer's shared instance).
+ * `autoFreeze` makes Immer deep-freeze every document it produces.
+ */
+const immer = new Immer({ autoFreeze: true });
 
 /** A function the store calls after every change of the document. It gets no arguments. */
 export type StoreListener = () => void;
@@ -242,5 +257,283 @@ export interface DocStore {
  * ```
  */
 export function createDocStore(initialDoc: ProjectDoc): DocStore {
-  throw new Error('not implemented');
+  if (!isRecord(initialDoc)) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      `createDocStore: the initial document must be an object, got ${describeValue(initialDoc)}`,
+    );
+  }
+  deepFreezeInPlace(initialDoc);
+
+  /** The current document; always deep-frozen. */
+  let state: ProjectDoc = initialDoc;
+  /** The entries `undo()` takes back, oldest first: the next one to undo is the last. */
+  const undoStack: HistoryEntry[] = [];
+  /** The entries `redo()` re-applies: the next one to redo is the last. */
+  const redoStack: HistoryEntry[] = [];
+  let revision = 0;
+  let savedRevision = 0;
+  /**
+   * The coalesce key of the store's most recent change, if that change was a
+   * dispatch with a non-empty key; otherwise `null` (a new store, a dispatch
+   * without a key, an undo, a redo). A dispatch may merge into the top
+   * history entry only while this equals its own key.
+   */
+  let lastChangeKey: string | null = null;
+  /** One record per `subscribe` call, in subscription order. */
+  let subscriptions: readonly Subscription[] = [];
+  /** True while a dispatch, undo or redo of this store is running, including its notifications. */
+  let busy = false;
+
+  /** Marks the start of a dispatch, undo or redo; refuses if one is already running. */
+  function begin(operation: string): void {
+    if (busy) {
+      throw new CoreError(
+        'REENTRANT_DISPATCH',
+        `${operation} was called while a dispatch, undo or redo of this store was still running ` +
+          '(from a command or a listener)',
+      );
+    }
+    busy = true;
+  }
+
+  /**
+   * Publishes a change that has been computed completely: the new document,
+   * the revision, then the listeners. `updateHistory` moves the history
+   * entries; it must not throw.
+   */
+  function commit(next: ProjectDoc, changeKey: string | null, updateHistory: () => void): void {
+    // Immer has frozen `next` already, except when this store is used from
+    // inside somebody else's Immer recipe (Immer freezes only at the outermost
+    // level). Freezing again costs nothing when it is frozen and closes that gap.
+    state = freeze(next, true);
+    updateHistory();
+    revision += 1;
+    lastChangeKey = changeKey;
+    notifyListeners();
+  }
+
+  /**
+   * Calls the listeners subscribed at this moment, in subscription order.
+   * All are called even if one throws; the first error is rethrown afterwards.
+   */
+  function notifyListeners(): void {
+    const toCall = subscriptions; // never modified in place, so this is a snapshot
+    let failed = false;
+    let firstError: unknown;
+    for (const subscription of toCall) {
+      try {
+        subscription.listener();
+      } catch (error) {
+        if (!failed) {
+          failed = true;
+          firstError = error;
+        }
+      }
+    }
+    if (failed) throw firstError;
+  }
+
+  function subscribe(listener: StoreListener): () => void {
+    if (typeof listener !== 'function') {
+      throw new CoreError(
+        'INVALID_ARGUMENT',
+        `subscribe: the listener must be a function, got ${describeValue(listener)}`,
+      );
+    }
+    // A record of its own per call, so that the same function subscribed
+    // twice has two subscriptions and each can be removed separately.
+    const subscription: Subscription = { listener };
+    subscriptions = [...subscriptions, subscription];
+    return () => {
+      subscriptions = subscriptions.filter((entry) => entry !== subscription);
+    };
+  }
+
+  function dispatch(command: Command, opts?: DispatchOptions): boolean {
+    begin('dispatch');
+    try {
+      const label = requireCommand(command);
+      const coalesceKey = readCoalesceKey(opts);
+
+      // If `apply` throws, Immer discards the draft and the error passes
+      // through unchanged; nothing below runs, so nothing has changed.
+      const [next, patches, inversePatches] = immer.produceWithPatches(state, (draft: Draft<ProjectDoc>) => {
+        command.apply(draft); // its return value is ignored
+      });
+      if (patches.length === 0) return false; // the command changed nothing: no trace
+
+      const top = undoStack[undoStack.length - 1];
+      const mergeInto = coalesceKey !== null && coalesceKey === lastChangeKey ? top : undefined;
+      commit(next, coalesceKey, () => {
+        if (mergeInto === undefined) {
+          undoStack.push({ label, patches, inversePatches });
+        } else {
+          // One undo step for the whole chain: redo replays the older changes
+          // first, undo takes back the newer ones first. The first label stays.
+          undoStack[undoStack.length - 1] = {
+            label: mergeInto.label,
+            patches: [...mergeInto.patches, ...patches],
+            inversePatches: [...inversePatches, ...mergeInto.inversePatches],
+          };
+        }
+        redoStack.length = 0;
+      });
+      return true;
+    } finally {
+      busy = false;
+    }
+  }
+
+  function undo(): boolean {
+    begin('undo');
+    try {
+      const entry = undoStack[undoStack.length - 1];
+      if (entry === undefined) return false;
+      const previous = applyPatchesTo(state, entry.inversePatches);
+      commit(previous, null, () => {
+        undoStack.pop();
+        redoStack.push(entry);
+      });
+      return true;
+    } finally {
+      busy = false;
+    }
+  }
+
+  function redo(): boolean {
+    begin('redo');
+    try {
+      const entry = redoStack[redoStack.length - 1];
+      if (entry === undefined) return false;
+      const next = applyPatchesTo(state, entry.patches);
+      commit(next, null, () => {
+        redoStack.pop();
+        undoStack.push(entry);
+      });
+      return true;
+    } finally {
+      busy = false;
+    }
+  }
+
+  function markSaved(savedAtRevision: number): void {
+    if (!Number.isInteger(savedAtRevision) || savedAtRevision < 0 || savedAtRevision > revision) {
+      throw new CoreError(
+        'INVALID_ARGUMENT',
+        `markSaved: the revision must be an integer from 0 to ${revision}, got ${describeValue(savedAtRevision)}`,
+      );
+    }
+    savedRevision = savedAtRevision;
+  }
+
+  return {
+    getState: () => state,
+    subscribe,
+    dispatch,
+    undo,
+    redo,
+    markSaved,
+    get canUndo(): boolean {
+      return undoStack.length > 0;
+    },
+    get canRedo(): boolean {
+      return redoStack.length > 0;
+    },
+    get undoLabel(): string | null {
+      return undoStack[undoStack.length - 1]?.label ?? null;
+    },
+    get redoLabel(): string | null {
+      return redoStack[redoStack.length - 1]?.label ?? null;
+    },
+    get revision(): number {
+      return revision;
+    },
+    get isDirty(): boolean {
+      return revision !== savedRevision;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Private helpers
+// ---------------------------------------------------------------------------
+
+/** One undo step: what to show in the tooltip and how to go forward and back. */
+interface HistoryEntry {
+  readonly label: string;
+  /** Applied to the document before the step, these give the document after it. */
+  readonly patches: readonly Patch[];
+  /** Applied to the document after the step, these give the document before it. */
+  readonly inversePatches: readonly Patch[];
+}
+
+/** One call of `subscribe`. */
+interface Subscription {
+  readonly listener: StoreListener;
+}
+
+/**
+ * Checks the shape of a command and returns its label: `INVALID_ARGUMENT`
+ * unless it is an object with a string `type`, a string `label` and a
+ * function `apply`.
+ */
+function requireCommand(command: unknown): string {
+  if (
+    !isRecord(command) ||
+    typeof command.type !== 'string' ||
+    typeof command.label !== 'string' ||
+    typeof command.apply !== 'function'
+  ) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      'dispatch: the command must be an object with a string type, a string label and a function apply',
+    );
+  }
+  return command.label;
+}
+
+/**
+ * The coalesce key of a dispatch, or `null` when it has none: no options, no
+ * key, a key of `undefined`, or the empty string.
+ */
+function readCoalesceKey(opts: unknown): string | null {
+  if (opts === undefined) return null;
+  if (!isRecord(opts)) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      `dispatch: the options must be an object, got ${describeValue(opts)}`,
+    );
+  }
+  const key = opts.coalesceKey;
+  if (key === undefined) return null;
+  if (typeof key !== 'string') {
+    throw new CoreError('INVALID_ARGUMENT', `dispatch: coalesceKey must be a string, got ${describeValue(key)}`);
+  }
+  return key === '' ? null : key;
+}
+
+/** The document that `patches` lead to from `doc`. `doc` itself is not changed. */
+function applyPatchesTo(doc: ProjectDoc, patches: readonly Patch[]): ProjectDoc {
+  return immer.applyPatches(doc, patches);
+}
+
+/**
+ * Freezes `root` and everything reachable from it, in place.
+ *
+ * Unlike Immer's `freeze`, this does not stop at an object that is already
+ * frozen: a document whose outer object is frozen but whose contents are not
+ * still ends up frozen all the way down.
+ */
+function deepFreezeInPlace(root: object): void {
+  const seen = new Set<object>(); // guards against an object that contains itself
+  const pending: object[] = [root];
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (seen.has(node)) continue;
+    seen.add(node);
+    Object.freeze(node);
+    for (const child of Object.values(node)) {
+      if (typeof child === 'object' && child !== null) pending.push(child);
+    }
+  }
 }
