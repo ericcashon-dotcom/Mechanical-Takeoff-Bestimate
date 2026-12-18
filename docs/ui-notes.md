@@ -356,5 +356,18 @@ those pieces have something stable to use): `project-card` also carries
 `home-open-folder`, `home-retry`. `lengths-hidden-note` is the mark on a
 total that includes runs of a sheet whose takeoff is hidden.
 
+Added in Stage 1a (the shell) for pieces the list above did not name:
+`boot` (the "Starting Pipe Takeoff…" line of the page before the program has
+started) and `boot-failed`; `app`; `home-loading`, `home-empty`,
+`home-empty-new-project`, `home-projects`, `home-list-failed`;
+`new-project-dialog`, `new-project-cancel`; `top-bar`, `status-bar`;
+`notice-host`, `notice-close`, and `notice` carries `data-kind` (`info` or
+`error`); in the error dialog `error-message`, `error-details`,
+`error-log-location`, `error-copy-details`, `error-copy-result`,
+`error-close`; `error-screen` and `error-screen-back` (what an error boundary
+shows in place of a region that failed). Ids that start with `controls-`
+belong to the test screen of the shared controls (`src/ui/dev`), which only
+the test hook can show.
+
 Numeric `data-*` attributes carry the **unrounded** value so tests can check
 accuracy without parsing display text.

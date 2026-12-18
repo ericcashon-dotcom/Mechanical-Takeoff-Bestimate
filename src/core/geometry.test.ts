@@ -273,26 +273,52 @@ describe('turnDeg', () => {
     }
   });
 
-  it('gives 180 only to rounding for a reversal in other directions: the documented formula, as written', () => {
-    // The contract says both "a full reversal is exactly 180 (never -180)" and
-    // "evaluated exactly as the difference of the two bearings". Away from the
-    // compass directions the bearings carry rounding, and their difference can
-    // land a hair on either side of the cut at 180. This implementation follows
-    // the formula; the cases below pin what that means. (Reported as a contract issue.)
+  it('gives exactly 180 for a reversal in every other direction too (C108)', () => {
+    // With the difference of two bearings these three were 180, -179.99999999999997 and
+    // 179.99999999999994: the contract said "exactly 180 (never -180)" and the formula could not
+    // keep it. The turn is now worked out from the two direction vectors.
     expect(turnDeg({ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 0, y: 0 })).toBe(180);
-    expect(turnDeg({ x: 0, y: 0 }, { x: -3, y: 4 }, { x: 0, y: 0 })).toBe(-179.99999999999997);
-    expect(turnDeg({ x: 0, y: 0 }, { x: 1, y: 100 }, { x: 0, y: 0 })).toBe(179.99999999999994);
+    expect(turnDeg({ x: 0, y: 0 }, { x: -3, y: 4 }, { x: 0, y: 0 })).toBe(180);
+    expect(turnDeg({ x: 0, y: 0 }, { x: 1, y: 100 }, { x: 0, y: 0 })).toBe(180);
     fc.assert(
       fc.property(pixelPoint, pixelPoint, (a, b) => {
         fc.pre(a.x !== b.x || a.y !== b.y);
-        const turn = turnDeg(a, b, a);
-        expect(Math.abs(Math.abs(turn) - 180)).toBeLessThan(1e-9); // a reversal, whichever sign it got
-        expect(turn).not.toBe(-180);
+        expect(turnDeg(a, b, a)).toBe(180);
+      }),
+    );
+    fc.assert(
+      fc.property(point, point, (a, b) => {
+        fc.pre(a.x !== b.x || a.y !== b.y);
+        expect(turnDeg(a, b, a)).toBe(180);
       }),
     );
   });
 
-  it('is always in (-180, 180] and is the difference of the two bearings', () => {
+  it('gives 180, not -180, for a left turn so close to a reversal that it rounds to one', () => {
+    // v = (-1, -1e-17): the cross product is -1e-17, and atan2(-1e-17, -1) rounds to -pi
+    expect(turnDeg({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: -1e-17 })).toBe(180);
+    // a reversal whose cross product is -0 before it is made +0: u = (-1, 0), v = (1, 0)
+    expect(turnDeg({ x: 1, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 })).toBe(180);
+    expect(turnDeg({ x: 0, y: 1 }, { x: 0, y: 0 }, { x: 0, y: 1 })).toBe(180);
+  });
+
+  it('is always in (-180, 180], is the documented formula bit for bit, and agrees with the two bearings', () => {
+    /** The formula of the TSDoc, written out a second time. */
+    const documented = (a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }): number => {
+      const pow2 = (x: number, y: number): number =>
+        2 ** Math.min(1023, Math.max(-1022, Math.floor(Math.log2(Math.max(Math.abs(x), Math.abs(y))))));
+      const su = pow2(b.x - a.x, b.y - a.y);
+      const sv = pow2(c.x - b.x, c.y - b.y);
+      const ux = (b.x - a.x) / su;
+      const uy = (b.y - a.y) / su;
+      const vx = (c.x - b.x) / sv;
+      const vy = (c.y - b.y) / sv;
+      let cross = ux * vy - uy * vx;
+      if (cross === 0) cross = 0;
+      let d = (Math.atan2(cross, ux * vx + uy * vy) * 180) / Math.PI;
+      if (d <= -180) d = 180;
+      return d === 0 ? 0 : d;
+    };
     fc.assert(
       fc.property(point, point, point, (a, b, c) => {
         fc.pre((a.x !== b.x || a.y !== b.y) && (b.x !== c.x || b.y !== c.y));
@@ -300,12 +326,62 @@ describe('turnDeg', () => {
         expect(turn).toBeGreaterThan(-180);
         expect(turn).toBeLessThanOrEqual(180);
         expect(Object.is(turn, -0)).toBe(false);
-        let expected = bearingDeg(b, c) - bearingDeg(a, b);
-        if (expected > 180) expected -= 360;
-        else if (expected <= -180) expected += 360;
-        expect(turn).toBe(expected);
+        expect(turn).toBe(documented(a, b, c));
+        const difference = bearingDeg(b, c) - bearingDeg(a, b);
+        const off = Math.abs(turn - difference) % 360;
+        expect(Math.min(off, 360 - off)).toBeLessThan(1e-9);
       }),
     );
+  });
+
+  it('scales each leg by an exact power of two: whole-pixel points in a line give exactly 0, at any size', () => {
+    // 2 ** n is an exact power of two for every exponent the scaling can use (the division is then exact)
+    const bits = new DataView(new ArrayBuffer(8));
+    for (let n = -1022; n <= 1023; n++) {
+      bits.setFloat64(0, 2 ** n);
+      expect(bits.getUint32(4)).toBe(0);
+      expect(bits.getUint32(0)).toBe(((n + 1023) << 20) >>> 0);
+    }
+    expect(Object.is(turnDeg({ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 9, y: 12 }), 0)).toBe(true);
+    expect(Object.is(turnDeg({ x: 0, y: 0 }, { x: 3e15, y: 4e15 }, { x: 9e15, y: 12e15 }), 0)).toBe(true);
+    expect(Object.is(turnDeg({ x: 7, y: 7 }, { x: 7 + 1 / 1024, y: 7 + 3 / 1024 }, { x: 7 + 5 / 1024, y: 7 + 15 / 1024 }), 0)).toBe(true);
+    fc.assert(
+      fc.property(pixelPoint, fc.integer({ min: -400, max: 400 }), fc.integer({ min: -400, max: 400 }), fc.integer({ min: 1, max: 30 }), (a, dx, dy, n) => {
+        fc.pre(dx !== 0 || dy !== 0);
+        const whole = { x: Math.round(a.x), y: Math.round(a.y) };
+        const b = { x: whole.x + dx, y: whole.y + dy };
+        const c = { x: b.x + n * dx, y: b.y + n * dy };
+        expect(Object.is(turnDeg(whole, b, c), 0)).toBe(true);
+      }),
+    );
+  });
+
+  it('copes with the longest and the shortest legs there are', () => {
+    const max = Number.MAX_VALUE;
+    const tiny = Number.MIN_VALUE; // 5e-324
+    expect(turnDeg({ x: 0, y: 0 }, { x: max, y: 0 }, { x: max, y: max })).toBe(90);
+    expect(turnDeg({ x: 0, y: 0 }, { x: max, y: 0 }, { x: 0, y: 0 })).toBe(180);
+    // heading down-right (bearing 45), then straight up the screen (270): 225, that is 135 to the left
+    expect(turnDeg({ x: 0, y: 0 }, { x: max, y: max }, { x: max, y: 0 })).toBe(-135);
+    expect(turnDeg({ x: 0, y: 0 }, { x: tiny, y: 0 }, { x: tiny, y: -tiny })).toBe(-90);
+    expect(turnDeg({ x: 0, y: 0 }, { x: tiny, y: tiny }, { x: 0, y: 0 })).toBe(180);
+    expect(turnDeg({ x: 0, y: 0 }, { x: tiny, y: 0 }, { x: max, y: 0 })).toBe(0);
+    expect(turnDeg({ x: 0, y: 0 }, { x: max, y: 0 }, { x: max, y: tiny })).toBe(90);
+  });
+
+  it('throws NON_FINITE when a leg overflows, as bearingDeg and distance do', () => {
+    const a = { x: -1e308, y: -1e308 };
+    const b = { x: 1e308, y: 1.7e308 };
+    expect(thrownCode(() => distance(a, b))).toBe('NON_FINITE');
+    expect(thrownCode(() => bearingDeg(a, b))).toBe('NON_FINITE');
+    expect(thrownCode(() => turnDeg(a, b, { x: 1e308, y: -1.7e308 }))).toBe('NON_FINITE');
+    // only the second leg overflows
+    expect(thrownCode(() => turnDeg({ x: 1e308, y: 0 }, { x: 1.2e308, y: 0 }, { x: -1.2e308, y: 0 }))).toBe('NON_FINITE');
+    // only the first
+    expect(thrownCode(() => turnDeg({ x: -1.2e308, y: 0 }, { x: 1.2e308, y: 0 }, { x: 1.2e308, y: 5 }))).toBe('NON_FINITE');
+    // x fine, y overflows
+    expect(thrownCode(() => bearingDeg({ x: 0, y: -1.2e308 }, { x: 1, y: 1.2e308 }))).toBe('NON_FINITE');
+    expect(thrownCode(() => bearingDeg({ x: -1.2e308, y: 0 }, { x: 1.2e308, y: 1 }))).toBe('NON_FINITE');
   });
 
   it('is positive for a turn to the right on screen (y down)', () => {

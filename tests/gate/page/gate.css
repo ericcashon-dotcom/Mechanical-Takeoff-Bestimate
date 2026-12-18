@@ -1,0 +1,26 @@
+html,
+body {
+  margin: 0;
+  font: 14px/1.4 sans-serif;
+  background: #fff;
+  color: #111;
+}
+h1 {
+  font-size: 16px;
+  margin: 8px;
+}
+p,
+pre {
+  margin: 8px;
+}
+#pad {
+  position: absolute;
+  left: 0;
+  top: 120px;
+  width: 600px;
+  height: 400px;
+  background: #e8eef5;
+  outline: 1px solid #5a6b7d;
+  user-select: none;
+  touch-action: none;
+}

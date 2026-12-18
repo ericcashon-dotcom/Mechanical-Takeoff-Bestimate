@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pipe Takeoff: Stage 1a gate</title>
+    <link rel="stylesheet" href="./gate.css" />
+  </head>
+  <body>
+    <h1>Stage 1a gate</h1>
+    <p>This page exists only for the tests of <code>npm run gate</code>. It is not part of the program.</p>
+    <div id="pad" tabindex="0">input pad</div>
+    <pre id="status">loading</pre>
+    <!-- The policy must refuse this inline script; a self-check reads the variable. -->
+    <script>
+      window.__gateInlineScriptRan = true;
+    </script>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+/**
+ * The program's icons: inline SVG, 16 px, drawn with the text colour. No icon font and no
+ * icon library. Every icon is decorative (`aria-hidden`); the control that shows it carries
+ * the words.
+ */
+import type { ReactNode } from 'react';
+
+function Icon(props: { children: ReactNode; large?: boolean }): ReactNode {
+  return (
+    <svg className={props.large ? 'ptk-icon ptk-icon--large' : 'ptk-icon'} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      {props.children}
+    </svg>
+  );
+}
+
+export function PlusIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M8 3v10M3 8h10" />
+    </Icon>
+  );
+}
+
+export function ArrowLeftIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M13 8H3M7 4 3 8l4 4" />
+    </Icon>
+  );
+}
+
+export function CloseIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="m4 4 8 8M12 4l-8 8" />
+    </Icon>
+  );
+}
+
+export function WarningIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M8 2 1.5 13.5h13L8 2ZM8 6.5v3.5M8 12v.2" />
+    </Icon>
+  );
+}
+
+export function CopyIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" />
+    </Icon>
+  );
+}
+
+export function MoreIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M3.5 8h.1M8 8h.1M12.5 8h.1" />
+    </Icon>
+  );
+}
+
+/** A sheet of paper with a corner folded: the placeholder where a drawing's thumbnail will be. */
+export function SheetIcon(props: { large?: boolean }): ReactNode {
+  return (
+    <Icon large={props.large}>
+      <path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 10.5h5" />
+    </Icon>
+  );
+}

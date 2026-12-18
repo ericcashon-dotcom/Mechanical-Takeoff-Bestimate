@@ -70,7 +70,7 @@
  * | `EMPTY_INPUT` | A list that must not be empty is empty | `boundsOf` |
  * | `INVALID_ROTATION` | A rotation is not one of 0, 90, 180, 270 | `rotatePoint90`, `unrotatePoint90`, view functions |
  * | `INVALID_SIZE` | A width or height is negative, or is zero where a positive size is required | `rotatePoint90`, `unrotatePoint90`, view functions |
- * | `DEGENERATE_CALIBRATION` | Calibration points closer than 1 px, a distance that is not greater than zero, or a scale that rounds to zero | `feetPerPixel`, `sheetFeetPerPixel`, `setCalibration`, `calibrationImpact`, derive functions |
+ * | `DEGENERATE_CALIBRATION` | Calibration points closer than 1 px, a distance that is not greater than zero, or a scale that rounds to zero | `feetPerPixel`, `sheetFeetPerPixel`, `calibrationPrecision`, `setCalibration`, `calibrationImpact`, derive functions |
  * | `INVALID_TILE_KEY` | Text is not a canonical tile key | `parseTileKey` |
  * | `TILE_OUT_OF_RANGE` | A level, column or row does not exist in the pyramid | `tileRectLevel`, `tileRectSheet`, `visibleTiles`, `ancestorTile` |
  * | `NO_RANDOM_SOURCE` | No injected random function and no `crypto.getRandomValues` | `createIdGenerator` |
@@ -79,19 +79,20 @@
  * | `DUPLICATE_ID` | An id that must be new is already in use anywhere in the document, or is given twice in one command | `importSheets`, `createRun`, `appendVertex` |
  * | `UNKNOWN_SOURCE` | A sheet refers to a source that does not exist | `importSheets` |
  * | `UNKNOWN_SHEET` | No sheet with that id | sheet commands, `createRun`, derive functions |
- * | `UNKNOWN_RUN` | No run with that id | run commands, derive functions |
+ * | `UNKNOWN_RUN` | No run with that id; or, for a total, a run list that is not exactly the runs, each once | run commands, derive functions |
  * | `PAGE_INDEX_OUT_OF_RANGE` | A page index is not an integer in `[0, pageCount)` | `importSheets` |
- * | `INVALID_RASTER_SIZE` | A raster width or height is not a positive integer | `importSheets`, `pyramidInfo` |
+ * | `INVALID_RASTER_SIZE` | A raster width or height is not a positive integer | `importSheets`, `pyramidInfo`, `levelSize` |
  * | `EMPTY_NAME` | A name is empty after trimming | `importSheets`, `renameSheet`, `updateProjectInfo`, `newProjectDoc` |
  * | `NOT_A_PERMUTATION` | A new sheet order is not a rearrangement of the current one | `reorderSheets` |
  * | `NON_INTEGER_TURNS` | A number of quarter turns is not an integer | `rotateSheet`, `rotateBy` |
  * | `CALIBRATION_OUT_OF_BOUNDS` | A calibration point lies more than 1 px outside the sheet | `setCalibration` |
- * | `SHEET_NOT_CALIBRATED` | The sheet has no calibration (it cannot be drawn on or measured in feet) | `createRun`, `runLengthFt`, `segmentLengthsFt` |
+ * | `SHEET_NOT_CALIBRATED` | The sheet has no calibration (it cannot be drawn on or measured in feet) | `createRun`, `distanceFt`, `runLengthFt`, `segmentLengthsFt` |
  * | `TOO_FEW_VERTICES` | A run needs at least two vertices | `createRun` |
  * | `ZERO_LENGTH_SEGMENT` | Two consecutive vertices are closer than 1e-6 px | `createRun`, `appendVertex` |
  * | `INVALID_TIMESTAMP` | A timestamp is not in the canonical form `YYYY-MM-DDTHH:mm:ss.sssZ` | `importSheets`, `setCalibration`, `newProjectDoc` |
  * | `REENTRANT_DISPATCH` | `dispatch`, `undo` or `redo` was called while one of them was still running | the document store |
  * | `INVALID_PROJECT_FILE` | A project file that breaks the validity rules was about to be written | `serializeProjectFile` |
+ * | `INVALID_DOCUMENT` | A command produced a document that breaks the validity rules, or a change that could not be undone exactly; the store refused it | `dispatch` (the validity rules only on a store made with the `validate` option) |
  */
 export const CORE_ERROR_CODES = [
   'NON_FINITE',
@@ -122,6 +123,7 @@ export const CORE_ERROR_CODES = [
   'INVALID_TIMESTAMP',
   'REENTRANT_DISPATCH',
   'INVALID_PROJECT_FILE',
+  'INVALID_DOCUMENT',
 ] as const;
 
 /** The stable string code of a {@link CoreError}: one of {@link CORE_ERROR_CODES}. */

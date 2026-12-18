@@ -18,8 +18,8 @@ import type { Calibration, Command, CoreErrorCode, ProjectDoc, ProjectFile } fro
 // ---------------------------------------------------------------------------
 
 /** The same shape with every `readonly` removed, deeply. Fixtures are built mutable so a test can break one thing. */
-export type DeepMutable<T> = T extends readonly (infer U)[]
-  ? DeepMutable<U>[]
+export type DeepMutable<T> = T extends readonly unknown[]
+  ? { -readonly [K in keyof T]: DeepMutable<T[K]> } // arrays stay arrays and tuples stay tuples
   : T extends object
     ? { -readonly [K in keyof T]: DeepMutable<T[K]> }
     : T;
@@ -69,6 +69,71 @@ export function expectCoreError(fn: () => unknown, code: CoreErrorCode): CoreErr
   expect(thrown).toBeInstanceOf(Error);
   expect(thrown.name).toBe('CoreError');
   return thrown;
+}
+
+/**
+ * Asserts that `fn` throws a `CoreError` whose code is one of `codes`. For
+ * inputs that break a rule in a way for which the contract leaves the code
+ * open (it names two candidates, or says the precedence is not specified).
+ */
+export function expectCoreErrorIn(fn: () => unknown, codes: readonly CoreErrorCode[]): CoreError {
+  let returned: unknown;
+  let thrown: unknown;
+  let threw = false;
+  try {
+    returned = fn();
+  } catch (e) {
+    threw = true;
+    thrown = e;
+  }
+  if (!threw) {
+    throw new Error(`expected a CoreError (${codes.join(' or ')}), but the call returned ${show(returned)}`);
+  }
+  if (!(thrown instanceof CoreError)) {
+    throw new Error(`expected a CoreError (${codes.join(' or ')}), but the call threw something else: ${String(thrown)}`);
+  }
+  expect(codes, `CoreError code ${thrown.code} (message: ${thrown.message})`).toContain(thrown.code);
+  expect(thrown.name).toBe('CoreError');
+  return thrown;
+}
+
+/**
+ * Asserts that two values hold the same plain data: arrays of the same
+ * length, objects with exactly the same own property names (none missing,
+ * none extra, none merely `undefined`), and primitives equal by `Object.is`
+ * (so `-0` is not `0` and `NaN` is `NaN`). Prototypes are not compared: a
+ * "plain object" may or may not inherit from `Object.prototype`.
+ */
+export function expectSameData(actual: unknown, expected: unknown, path = 'value'): void {
+  if (Array.isArray(expected)) {
+    if (!Array.isArray(actual)) throw new Error(`${path}: expected an array, got ${show(actual)}`);
+    if (actual.length !== expected.length) {
+      throw new Error(`${path}: expected ${expected.length} entries, got ${actual.length}: ${show(actual)}`);
+    }
+    expected.forEach((item, i) => expectSameData(actual[i], item, `${path}[${i}]`));
+    return;
+  }
+  if (expected !== null && typeof expected === 'object') {
+    if (actual === null || typeof actual !== 'object' || Array.isArray(actual)) {
+      throw new Error(`${path}: expected an object, got ${show(actual)}`);
+    }
+    const actualKeys = Object.keys(actual).sort();
+    const expectedKeys = Object.keys(expected).sort();
+    if (actualKeys.length !== expectedKeys.length || actualKeys.some((key, i) => key !== expectedKeys[i])) {
+      throw new Error(`${path}: expected the properties [${expectedKeys.join(', ')}], got [${actualKeys.join(', ')}]`);
+    }
+    for (const key of expectedKeys) {
+      expectSameData(
+        (actual as Record<string, unknown>)[key],
+        (expected as Record<string, unknown>)[key],
+        `${path}.${key}`,
+      );
+    }
+    return;
+  }
+  if (!Object.is(actual, expected)) {
+    throw new Error(`${path}: expected ${show(expected)} (${typeof expected}), got ${show(actual)} (${typeof actual})`);
+  }
 }
 
 /**
@@ -190,15 +255,56 @@ export const T_IMPORTED = '2026-12-17T21:00:00.000Z';
 export const T_CALIBRATED = '2026-12-17T21:05:00.000Z';
 export const T_SAVED = '2026-12-17T21:10:00.000Z';
 
+/**
+ * SHA-256 values for fixture sources: 64 lower-case hex digits each (rule V3,
+ * C80). `SHA_A` is the SHA-256 of the three bytes "abc" and `SHA_B` that of
+ * the empty input (the two published test vectors); `SHA_C` is made up.
+ */
+export const SHA_A = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+export const SHA_B = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+export const SHA_C = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
 // ---------------------------------------------------------------------------
 // Fixture documents (written out by hand; valid by rules V1 to V10 of model.ts)
 // ---------------------------------------------------------------------------
+
+export type MutableRaster = MutableDoc['sheets'][string]['raster'];
+
+/**
+ * The raster of a PDF page rendered at 300 px per inch (rule V4, C84):
+ * `pxPerPoint` and `pdfPage` are both set, and there is no orientation tag.
+ * The default is a 48 x 36 in page: 3456 x 2592 points, 14400 x 10800 px.
+ */
+export function pdfRaster(widthPx = 14400, heightPx = 10800): MutableRaster {
+  return {
+    widthPx,
+    heightPx,
+    pxPerInch: 300,
+    pxPerPoint: 300 / 72,
+    orientationTag: null,
+    orientationApplied: false,
+    pdfPage: { view: [0, 0, (widthPx * 72) / 300, (heightPx * 72) / 300], rotate: 0, userUnit: 1 },
+  };
+}
+
+/**
+ * The raster of an image (rule V4, C84): `pxPerPoint` and `pdfPage` are both
+ * `null`; the resolution and the orientation tag are whatever the header said.
+ */
+export function imageRaster(
+  widthPx = 4000,
+  heightPx = 3000,
+  pxPerInch: number | null = null,
+  orientationTag: number | null = null,
+): MutableRaster {
+  return { widthPx, heightPx, pxPerInch, pxPerPoint: null, orientationTag, orientationApplied: false, pdfPage: null };
+}
 
 /** A new project with nothing in it. A fresh object on every call. */
 export function emptyDoc(): MutableDoc {
   return {
     id: ID.doc,
-    info: { name: 'Riverside Clinic', jobNumber: '', takeoffBy: '', notes: '', createdAt: T_CREATED },
+    info: { name: 'Sample Project', jobNumber: '', takeoffBy: '', notes: '', createdAt: T_CREATED },
     sources: {},
     sheets: {},
     sheetOrder: [],
@@ -211,25 +317,30 @@ export function emptyDoc(): MutableDoc {
  * The standard fixture: two sources, three sheets, three runs. A fresh object
  * on every call (the store freezes its initial document in place).
  *
- * - Sheet 1 (`ID.sht1`): 14400 × 10800 px, unrotated, calibrated with 100 ft
- *   over (100,100)–(400,500), which is 500 px: 0.2 ft per pixel.
- *   - Run 1: (0,0) → (300,400) → (300,1000): 500 px + 600 px = 1100 px
- *     = 100 ft + 120 ft = 220 ft.
- *   - Run 2: (0,0) → (50,0): 50 px = 10 ft.
- *   Sheet total: 2 runs, 3 segments, 230 ft.
- * - Sheet 2 (`ID.sht2`): 14400 × 10800 px, rotated 90, calibrated with 100 ft
- *   over (0,0)–(400,0), which is 400 px: 0.25 ft per pixel.
- *   - Run 3: (0,0) → (0,280): 280 px = 70 ft.
- *   Sheet total: 1 run, 1 segment, 70 ft.
- * - Sheet 3 (`ID.sht3`): 4000 × 3000 px image, resolution unknown, not
- *   calibrated, no runs.
+ * - Sheet 1 (`ID.sht1`): a PDF page, 14400 × 10800 px, unrotated, calibrated
+ *   with 100 ft over (100,100)–(400,500), which is 500 px: 0.2 ft per pixel
+ *   (both ends clicked at zoom 2).
+ *   - Run 1, number 1: (0,0) → (300,400) → (300,1000): 500 px + 600 px
+ *     = 1100 px = 100 ft + 120 ft = 220 ft.
+ *   - Run 2, number 4: (0,0) → (50,0): 50 px = 10 ft.
+ *   Sheet total: 2 runs, 3 segments, 230 ft. `nextRunNumber` is 6: the runs
+ *   numbered 2, 3 and 5 were drawn and deleted, so the next number is neither
+ *   the count plus one (3) nor the highest number plus one (5).
+ * - Sheet 2 (`ID.sht2`): a PDF page, 14400 × 10800 px, rotated 90, calibrated
+ *   with 100 ft over (0,0)–(400,0), which is 400 px: 0.25 ft per pixel (ends
+ *   clicked at zoom 1 and zoom 4).
+ *   - Run 3, number 1: (0,0) → (0,280): 280 px = 70 ft.
+ *   Sheet total: 1 run, 1 segment, 70 ft. `nextRunNumber` is 2.
+ * - Sheet 3 (`ID.sht3`): 4000 × 3000 px image, resolution unknown, orientation
+ *   tag 6 in its header (recorded, never applied), not calibrated, no runs,
+ *   `nextRunNumber` 1.
  *
  * Project total: 3 runs, 300 ft.
  */
 export function baseDoc(): MutableDoc {
   return {
     id: ID.doc,
-    info: { name: 'Riverside Clinic', jobNumber: '24-117', takeoffBy: 'Eric', notes: '', createdAt: T_CREATED },
+    info: { name: 'Sample Project', jobNumber: 'S-100', takeoffBy: 'Estimator A', notes: '', createdAt: T_CREATED },
     sources: {
       [ID.srcA]: {
         id: ID.srcA,
@@ -237,6 +348,7 @@ export function baseDoc(): MutableDoc {
         file: `${ID.srcA}.pdf`,
         originalName: 'M-101.pdf',
         byteLength: 1048576,
+        sha256: SHA_A,
         pageCount: 3,
         importedAt: T_IMPORTED,
       },
@@ -246,6 +358,7 @@ export function baseDoc(): MutableDoc {
         file: `${ID.srcB}.png`,
         originalName: 'scan 1.png',
         byteLength: 2048,
+        sha256: SHA_B,
         pageCount: 1,
         importedAt: T_IMPORTED,
       },
@@ -255,37 +368,44 @@ export function baseDoc(): MutableDoc {
         id: ID.sht1,
         name: 'M-101',
         source: { sourceId: ID.srcA, pageIndex: 0 },
-        raster: { widthPx: 14400, heightPx: 10800, pxPerInch: 300, pxPerPoint: 300 / 72 },
+        raster: pdfRaster(),
         rotation: 0,
         calibration: {
           a: { x: 100, y: 100 },
           b: { x: 400, y: 500 },
+          aZoom: 2,
+          bZoom: 2,
           distanceFt: 100,
           enteredText: "100'",
           calibratedAt: T_CALIBRATED,
         },
+        nextRunNumber: 6,
       },
       [ID.sht2]: {
         id: ID.sht2,
         name: 'M-102',
         source: { sourceId: ID.srcA, pageIndex: 1 },
-        raster: { widthPx: 14400, heightPx: 10800, pxPerInch: 300, pxPerPoint: 300 / 72 },
+        raster: pdfRaster(),
         rotation: 90,
         calibration: {
           a: { x: 0, y: 0 },
           b: { x: 400, y: 0 },
+          aZoom: 1,
+          bZoom: 4,
           distanceFt: 100,
           enteredText: '100',
           calibratedAt: T_CALIBRATED,
         },
+        nextRunNumber: 2,
       },
       [ID.sht3]: {
         id: ID.sht3,
         name: 'Scan',
         source: { sourceId: ID.srcB, pageIndex: 0 },
-        raster: { widthPx: 4000, heightPx: 3000, pxPerInch: null, pxPerPoint: null },
+        raster: imageRaster(4000, 3000, null, 6),
         rotation: 0,
         calibration: null,
+        nextRunNumber: 1,
       },
     },
     sheetOrder: [ID.sht1, ID.sht2, ID.sht3],
@@ -293,6 +413,7 @@ export function baseDoc(): MutableDoc {
       [ID.run1]: {
         id: ID.run1,
         sheetId: ID.sht1,
+        number: 1,
         vertices: [
           { id: ID.v11, x: 0, y: 0 },
           { id: ID.v12, x: 300, y: 400 },
@@ -303,6 +424,7 @@ export function baseDoc(): MutableDoc {
       [ID.run2]: {
         id: ID.run2,
         sheetId: ID.sht1,
+        number: 4,
         vertices: [
           { id: ID.v21, x: 0, y: 0 },
           { id: ID.v22, x: 50, y: 0 },
@@ -312,6 +434,7 @@ export function baseDoc(): MutableDoc {
       [ID.run3]: {
         id: ID.run3,
         sheetId: ID.sht2,
+        number: 1,
         vertices: [
           { id: ID.v31, x: 0, y: 0 },
           { id: ID.v32, x: 0, y: 280 },
@@ -323,11 +446,17 @@ export function baseDoc(): MutableDoc {
   };
 }
 
-/** A valid calibration that fits every fixture sheet: 100 ft over 500 px. */
+/**
+ * A valid calibration that fits every fixture sheet: 100 ft over 500 px, both
+ * ends clicked at zoom 2. It is exactly the calibration sheet 1 of `baseDoc`
+ * holds.
+ */
 export function calibration500(): MutableCalibration {
   return {
     a: { x: 100, y: 100 },
     b: { x: 400, y: 500 },
+    aZoom: 2,
+    bZoom: 2,
     distanceFt: 100,
     enteredText: "100'",
     calibratedAt: T_CALIBRATED,

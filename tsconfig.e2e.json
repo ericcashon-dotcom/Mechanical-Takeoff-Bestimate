@@ -1,0 +1,11 @@
+{
+  // End-to-end tests (Playwright). The test process is Node; the functions handed to
+  // page.evaluate() run in the page, hence the DOM library too.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["tests/e2e", "tests/gate", "tests/support", "playwright.config.ts"]
+}

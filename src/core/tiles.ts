@@ -31,7 +31,7 @@
 
 import { describeValue, isNonNegativeSafeInteger, isPositiveSafeInteger, plusZero, requireFinite } from './checks';
 import { CoreError } from './errors';
-import type { Bounds } from './geometry';
+import type { Bounds, Size } from './geometry';
 
 /** The tile edge length used by the app, in level pixels. */
 export const DEFAULT_TILE_SIZE = 512;
@@ -158,6 +158,67 @@ export function pyramidInfo(widthPx: number, heightPx: number, tileSize = DEFAUL
       return { tileSize, maxLevel: k, levels };
     }
   }
+}
+
+/**
+ * The size, in level pixels, of level `k` of the pyramid of a raster of
+ * `widthPx × heightPx`:
+ *
+ * ```
+ * { width: Math.ceil(widthPx / 2 ** k), height: Math.ceil(heightPx / 2 ** k) }
+ * ```
+ *
+ * for **any** integer `k >= 0` — also above `maxLevel`, where
+ * {@link pyramidInfo} lists no level and the other level functions throw
+ * `TILE_OUT_OF_RANGE`. The thumbnail level of a sheet may lie there. For
+ * every level that `pyramidInfo` does list, the result equals that level's
+ * `width` and `height`. `k = 0` gives the raster size itself. Each level is
+ * `ceil` of half the one below, so the size comes down to 1 × 1 and stays
+ * there: no level is ever 0 pixels wide or high, however large `k` is.
+ *
+ * It needs no tile size: the size of a level does not depend on it.
+ *
+ * @param widthPx - Level-0 width in pixels: a positive safe integer.
+ * @param heightPx - Level-0 height in pixels: a positive safe integer.
+ * @param k - The level: an integer of at least 0. There is no upper limit.
+ * @returns A new `Size` (`geometry.ts`) in level pixels.
+ * @throws CoreError `INVALID_RASTER_SIZE` — `widthPx` or `heightPx` is not a
+ *   positive safe integer (this covers 0, negatives, fractions, `NaN` and
+ *   `±Infinity`).
+ * @throws CoreError `INVALID_ARGUMENT` — `k` is not an integer of at least 0
+ *   (a fraction, a negative number, `NaN`, `±Infinity`, not a number).
+ *
+ * @example
+ * ```ts
+ * levelSize(14400, 10800, 0);    // { width: 14400, height: 10800 }
+ * levelSize(14400, 10800, 5);    // { width: 450, height: 338 }    pyramidInfo's maxLevel for 512 px tiles
+ * levelSize(14400, 10800, 6);    // { width: 225, height: 169 }    above maxLevel: the thumbnail level
+ * levelSize(14400, 10800, 14);   // { width: 1, height: 1 }
+ * levelSize(14400, 10800, 5000); // { width: 1, height: 1 }
+ * levelSize(1001, 700, 1);       // { width: 501, height: 350 }
+ * levelSize(0, 700, 1);          // throws CoreError INVALID_RASTER_SIZE
+ * levelSize(1001, 700, 1.5);     // throws CoreError INVALID_ARGUMENT
+ * ```
+ */
+export function levelSize(widthPx: number, heightPx: number, k: number): Size {
+  if (!isPositiveSafeInteger(widthPx) || !isPositiveSafeInteger(heightPx)) {
+    throw new CoreError(
+      'INVALID_RASTER_SIZE',
+      `levelSize: the raster size must be positive whole numbers of pixels, got ${describeValue(widthPx)} by ${describeValue(heightPx)}`,
+    );
+  }
+  if (typeof k !== 'number' || !Number.isInteger(k) || k < 0) {
+    throw new CoreError('INVALID_ARGUMENT', `levelSize: the level must be an integer of 0 or more, got ${describeValue(k)}`);
+  }
+  // 2 ** k is exact up to k = 1023 and Infinity from 1024 on. The quotient of
+  // a positive size and a finite power of two is greater than 0, so its ceil
+  // is at least 1; with Infinity the quotient is 0, and the level is still
+  // 1 pixel (the ceil of halving 1 is 1). Hence the lower bound of 1.
+  const scale = 2 ** k;
+  return {
+    width: Math.max(Math.ceil(widthPx / scale), 1),
+    height: Math.max(Math.ceil(heightPx / scale), 1),
+  };
 }
 
 /**

@@ -697,3 +697,36 @@ describe('visibleSheetBounds', () => {
     expect(thrownCode(() => visibleSheetBounds({ ...view, zoom: 1e-300 }, { width: 1e10, height: 600 }))).toBe('NON_FINITE'); // overflow
   });
 });
+
+describe('a rotation of -0 (C112)', () => {
+  const minusZero = -0 as Rotation;
+  const sheet: Size = { width: 1000, height: 500 };
+  const limits: ZoomLimits = { min: 0.05, max: 16 };
+  const turned: View = { zoom: 0.5, rotation: minusZero, cx: 1000, cy: 500 };
+
+  it('is accepted as rotation 0 and leaves every function as 0', () => {
+    const results: View[] = [
+      zoomAt(turned, viewport, { x: 600, y: 200 }, 2, limits), // the zoom changes
+      zoomAt(turned, viewport, { x: 600, y: 200 }, 1, limits), // it does not
+      panBy(turned, 30, -10),
+      rotateBy(turned, 0),
+      rotateBy(turned, 4),
+      fitView(sheet, viewport, minusZero, 0),
+      clampView(turned, viewport, sheet),
+    ];
+    for (const [index, result] of results.entries()) {
+      expect(Object.is(result.rotation, 0), `result ${index}`).toBe(true);
+      expect(containsNegativeZero(result), `result ${index}`).toBe(false);
+    }
+  });
+
+  it('leaves the other three rotations as they are', () => {
+    for (const rotation of [90, 180, 270] as const) {
+      const v: View = { ...turned, rotation };
+      expect(zoomAt(v, viewport, { x: 600, y: 200 }, 2, limits).rotation).toBe(rotation);
+      expect(panBy(v, 30, -10).rotation).toBe(rotation);
+      expect(fitView(sheet, viewport, rotation, 0).rotation).toBe(rotation);
+      expect(clampView(v, viewport, sheet).rotation).toBe(rotation);
+    }
+  });
+});

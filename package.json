@@ -1,20 +1,53 @@
 {
   "name": "pipe-takeoff",
-  "version": "0.0.0",
+  "productName": "Pipe Takeoff",
+  "version": "0.1.0",
+  "description": "Piping takeoff on scanned drawings",
   "private": true,
   "type": "module",
-  "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.core.json",
-    "test": "vitest run"
+  "author": "Pipe Takeoff",
+  "main": "dist/main/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
   },
-  "dependencies": {
-    "immer": "11.2.14"
+  "scripts": {
+    "typecheck": "node scripts/typecheck.mjs",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build:main": "node scripts/build-main.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "start": "npm run build && node scripts/run-electron.mjs",
+    "e2e:browser": "npm run build && node scripts/run-e2e.mjs --project=browser",
+    "e2e:electron": "npm run build && node scripts/run-e2e.mjs --project=electron",
+    "e2e": "npm run build && node scripts/run-e2e.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run e2e",
+    "fixtures": "node scripts/fixtures.mjs",
+    "gate": "node scripts/run-gate.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "dist:win": "npm run build && npm run icon && node scripts/dist-win.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
     "fast-check": "4.11.1",
+    "immer": "11.2.14",
+    "pako": "1.0.11",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "utif2": "4.1.0",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   }

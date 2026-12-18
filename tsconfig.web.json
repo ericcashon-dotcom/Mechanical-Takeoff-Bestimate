@@ -1,0 +1,13 @@
+{
+  // Everything that runs in the page: start-up, the Platform seam, the user interface and,
+  // later, the raster service and the canvas engine. DOM typings and deliberately NO Node
+  // typings: `process`, `Buffer` or a `node:` import in page code does not compile.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src/app", "src/ui", "src/platform", "src/engine", "src/raster", "src/shared"]
+}

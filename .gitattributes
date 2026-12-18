@@ -1,0 +1,9 @@
+# One line ending everywhere, also on a Windows checkout: tests compare file contents, and
+# the NSIS include and the shell scripts must keep LF.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.pdf binary
+*.tif binary
+*.jpg binary
+*.webp binary

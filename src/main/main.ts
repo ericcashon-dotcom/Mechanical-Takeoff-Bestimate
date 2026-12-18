@@ -1,0 +1,287 @@
+/**
+ * The Electron main process: application lifecycle, the one window, and the wiring of the
+ * modules next to this file (docs/ARCHITECTURE.md sections 2, 7, 12, 13 and 15).
+ *
+ * What this file guarantees:
+ *  - the page is sandboxed and isolated, served from app://renderer with the policy as a
+ *    response header, and can neither navigate nor open windows;
+ *  - there is no application menu, so reload, close-window, developer-tools and page-zoom
+ *    keys do not exist;
+ *  - one running copy: a second launch focuses the window, or creates one when none exists;
+ *  - when the window's page crashes, main logs it and reloads the window to Home with a notice;
+ *  - nothing here reads a path from the page.
+ */
+import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session } from 'electron';
+import type { IpcMainInvokeEvent } from 'electron';
+import path from 'node:path';
+import { APP_ENTRY_URL, APP_NAME, APP_ORIGIN, APP_SCHEME, LOCAL_SCHEME, TEST_DELAY_WINDOW_ENV, TEST_SWITCH } from '../shared/identity';
+import type { AppInfo, StartupNotice } from '../shared/ipc';
+import { createAppProtocolHandler } from './appProtocol';
+import { createHandleTable } from './handles';
+import { createHandlers, registerIpcHandlers } from './ipcHandlers';
+import { createLibrary } from './library';
+import { createLocalFileHandler } from './localFiles';
+import { createFileLogger, describeError } from './log';
+import type { Logger } from './log';
+import { createRealPathGuard } from './pathGuard';
+import { createKeyedQueue } from './saveQueue';
+import { describeBlockedUrl, lockDownSession } from './session';
+import { resolveStorageRoots } from './storageRoots';
+
+/** Compiled in by scripts/build-main.mjs from package.json. */
+declare const __APP_VERSION__: string;
+
+const RENDERER_DIR = path.join(__dirname, '..', 'renderer');
+const PRELOAD_FILE = path.join(__dirname, '..', 'preload', 'preload.cjs');
+
+/** The window's page crashed this often within `CRASH_WINDOW_MS`: stop reopening it. */
+const CRASH_RELOAD_LIMIT = 3;
+const CRASH_WINDOW_MS = 60_000;
+
+/** The test switch (section 7): given on the command line, never read from the environment. */
+const TEST_MODE = app.commandLine.hasSwitch(TEST_SWITCH);
+
+// ---------------------------------------------------------------------------------------
+// Before 'ready'
+// ---------------------------------------------------------------------------------------
+
+// The product name decides the settings folder: <AppData>\Pipe Takeoff.
+app.setName(APP_NAME);
+
+// 'standard' gives the scheme real origins and relative URL resolution; 'secure' makes it a
+// secure context (workers, createImageBitmap, crypto.subtle); 'supportFetchAPI' allows
+// fetch(); 'corsEnabled' lets the page origin fetch() ptk:// cross-origin; 'stream' is for
+// large bodies.
+protocol.registerSchemesAsPrivileged([
+  { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true } },
+  { scheme: LOCAL_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+]);
+
+function documentsDir(): string {
+  try {
+    return app.getPath('documents');
+  } catch {
+    return path.join(app.getPath('home'), 'Documents');
+  }
+}
+
+const roots = resolveStorageRoots({
+  env: process.env,
+  documents: documentsDir(),
+  userData: app.getPath('userData'),
+  localAppData: process.platform === 'win32' ? (process.env.LOCALAPPDATA ?? null) : null,
+  userDataDirSwitch: app.commandLine.hasSwitch('user-data-dir'),
+  packaged: app.isPackaged,
+  testMode: TEST_MODE,
+});
+// Chromium's own caches go under LocalAppData, not next to the settings (section 7).
+app.setPath('sessionData', roots.sessionDataDir);
+
+let mainWindow: BrowserWindow | null = null;
+let startupNotice: StartupNotice = null;
+/** True once app:// and ptk:// are served and the IPC handlers are registered: a window can be created. */
+let protocolsReady = false;
+const crashTimes: number[] = [];
+
+function isAppUrl(url: string): boolean {
+  return url.startsWith(`${APP_ORIGIN}/`);
+}
+
+/** A call counts only when it comes from the top frame of the program's own window, showing the program's own page. */
+function isTrustedSender(event: IpcMainInvokeEvent): boolean {
+  const frame = event.senderFrame;
+  if (frame === null || mainWindow === null || mainWindow.isDestroyed()) return false;
+  return event.sender === mainWindow.webContents && frame === mainWindow.webContents.mainFrame && isAppUrl(frame.url);
+}
+
+/** Section 13: the page crashed or ran out of memory. Log it, then reload the window to Home with a notice. */
+function onRenderProcessGone(win: BrowserWindow, details: Electron.RenderProcessGoneDetails, logger: Logger): void {
+  logger.error(`the window's page is gone: reason=${details.reason} exitCode=${String(details.exitCode)}`);
+  if (details.reason === 'clean-exit' || win.isDestroyed()) return;
+
+  const now = Date.now();
+  crashTimes.push(now);
+  while (crashTimes.length > 0 && now - (crashTimes[0] ?? now) > CRASH_WINDOW_MS) crashTimes.shift();
+  if (crashTimes.length >= CRASH_RELOAD_LIMIT) {
+    // Not in the architecture: a guard against reloading for ever when the page cannot start.
+    logger.error(`the page was lost ${String(crashTimes.length)} times within a minute: closing instead of reopening`);
+    dialog.showErrorBox(APP_NAME, `Pipe Takeoff keeps having a problem and cannot reopen its window. Everything up to the last save is kept.\n\nThe log file is at:\n${logger.file}`);
+    app.quit();
+    return;
+  }
+  startupNotice = { kind: 'window-reopened' };
+  win.loadURL(APP_ENTRY_URL).catch((err: unknown) => logger.error(`reloading the window failed: ${describeError(err)}`));
+}
+
+async function createWindow(logger: Logger): Promise<void> {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 960,
+    minHeight: 600,
+    show: false,
+    title: APP_NAME,
+    backgroundColor: '#f3f4f6',
+    webPreferences: {
+      preload: PRELOAD_FILE,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      webviewTag: false,
+      spellcheck: false,
+      // No developer tools in the program; under the test switch they stay available for debugging.
+      devTools: TEST_MODE,
+      // How the preload script learns that the program was started with the test switch.
+      additionalArguments: TEST_MODE ? [`--${TEST_SWITCH}`] : [],
+    },
+  });
+  mainWindow = win;
+  win.once('ready-to-show', () => win.show());
+  win.on('closed', () => {
+    if (mainWindow === win) mainWindow = null;
+  });
+
+  const contents = win.webContents;
+  contents.on('render-process-gone', (_event, details) => onRenderProcessGone(win, details, logger));
+  contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
+    if (isMainFrame) logger.error(`the page failed to load: ${description} (${String(code)})`);
+  });
+  contents.on('preload-error', (_event, _preloadPath, error) => logger.error(`the preload script failed: ${describeError(error)}`));
+  // Errors the page prints to its console are kept in the log file too (section 13: nothing fails silently).
+  contents.on('console-message', (event) => {
+    if (event.level === 'error') logger.log('error', 'page-console', event.message);
+  });
+
+  await win.loadURL(APP_ENTRY_URL);
+}
+
+/** The creation of the window that is under way, so that two callers never make two windows. */
+let windowCreation: Promise<void> | null = null;
+
+/** Creates the window unless there is one, or one is being created. */
+function ensureWindow(logger: Logger): Promise<void> {
+  if (mainWindow !== null && !mainWindow.isDestroyed()) return Promise.resolve();
+  windowCreation ??= createWindow(logger).finally(() => {
+    windowCreation = null;
+  });
+  return windowCreation;
+}
+
+/** A second launch: bring the window to the front, or create one when there is none (section 2). */
+function focusOrCreateWindow(logger: Logger): void {
+  const win = mainWindow;
+  if (win !== null && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  } else if (protocolsReady) {
+    logger.info('second launch with no window open: creating one');
+    ensureWindow(logger).catch((err: unknown) => logger.error(`creating the window failed: ${describeError(err)}`));
+  }
+}
+
+/** Navigation, new windows and embedded pages are refused for every page the program ever creates. */
+function hardenWebContents(logger: Logger): void {
+  app.on('web-contents-created', (_event, contents) => {
+    contents.setWindowOpenHandler(({ url }) => {
+      logger.warn(`blocked a new window to ${describeBlockedUrl(url)}`);
+      return { action: 'deny' };
+    });
+    // The program is one page that never navigates; main reloads it itself after a crash.
+    contents.on('will-navigate', (event, url) => {
+      logger.warn(`blocked navigation to ${describeBlockedUrl(url)}`);
+      event.preventDefault();
+    });
+    contents.on('will-redirect', (event) => event.preventDefault());
+    contents.on('will-attach-webview', (event) => event.preventDefault());
+  });
+}
+
+function testWindowDelayMs(): number {
+  // Playwright attaches to a packaged build while it starts; a window that appears during
+  // the attach sometimes hangs the launch (toolchain spike, section 4). Test switch only.
+  if (!TEST_MODE) return 0;
+  const value = Number(process.env[TEST_DELAY_WINDOW_ENV] ?? 0);
+  return Number.isFinite(value) ? Math.min(Math.max(value, 0), 5000) : 0;
+}
+
+async function start(logger: Logger): Promise<void> {
+  logger.info(
+    `Pipe Takeoff ${__APP_VERSION__} starting (Electron ${process.versions.electron ?? '?'}, Chromium ${process.versions.chrome ?? '?'}, ${process.platform}, ${app.isPackaged ? 'packaged' : 'unpackaged'}${TEST_MODE ? ', test switch' : ''})`,
+  );
+  for (const name of roots.ignoredOverrides) logger.warn(`${name} is set but ignored: storage overrides count only when unpackaged or under the test switch`);
+  logger.info(`projects folder: ${roots.libraryDir}`);
+
+  // Before the window exists (section 15): Electron's default menu carries Ctrl+R, Ctrl+W,
+  // Ctrl+Shift+I and the page-zoom keys.
+  Menu.setApplicationMenu(null);
+  lockDownSession(session.defaultSession, { testMode: TEST_MODE, log: logger });
+
+  const handles = createHandleTable();
+  const guard = createRealPathGuard();
+  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue: createKeyedQueue() });
+
+  protocol.handle(APP_SCHEME, createAppProtocolHandler(RENDERER_DIR));
+  protocol.handle(LOCAL_SCHEME, createLocalFileHandler({ libraryDir: roots.libraryDir, handles, guard, log: logger }));
+
+  const appInfo: AppInfo = {
+    appVersion: __APP_VERSION__,
+    testMode: TEST_MODE,
+    packaged: app.isPackaged,
+    logLocation: logger.file,
+    versions: { electron: process.versions.electron ?? '', chrome: process.versions.chrome ?? '', node: process.versions.node },
+  };
+  registerIpcHandlers(
+    ipcMain,
+    createHandlers({
+      appInfo,
+      library,
+      log: logger,
+      takeStartupNotice: () => {
+        const notice = startupNotice;
+        startupNotice = null;
+        return notice;
+      },
+    }),
+    isTrustedSender,
+    logger,
+  );
+
+  protocolsReady = true;
+  const delay = testWindowDelayMs();
+  if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+  await ensureWindow(logger);
+}
+
+// ---------------------------------------------------------------------------------------
+// One running copy only: a second launch must not write the same project files.
+// ---------------------------------------------------------------------------------------
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  const logger = createFileLogger(roots.logsDir, { echo: app.isPackaged ? undefined : (line) => void process.stderr.write(line) });
+  process.on('uncaughtException', (err) => {
+    logger.error(`uncaught exception in the main process: ${describeError(err)}`);
+    // A modal box would only hang an automated run; the log line above is what tests read.
+    if (!TEST_MODE) dialog.showErrorBox(APP_NAME, `Something went wrong. Everything up to the last save is kept.\n\nThe log file is at:\n${logger.file}`);
+  });
+  process.on('unhandledRejection', (reason) => logger.error(`unhandled rejection in the main process: ${describeError(reason)}`));
+
+  app.on('second-instance', () => focusOrCreateWindow(logger));
+  hardenWebContents(logger);
+  app.on('window-all-closed', () => app.quit());
+  app.on('child-process-gone', (_event, details) => {
+    if (details.reason !== 'clean-exit') logger.warn(`a helper process is gone: type=${details.type} reason=${details.reason}`);
+  });
+  app.on('quit', (_event, exitCode) => logger.info(`quit (exit code ${String(exitCode)})`));
+
+  app
+    .whenReady()
+    .then(() => start(logger))
+    .catch((err: unknown) => {
+      logger.error(`start-up failed: ${describeError(err)}`);
+      dialog.showErrorBox(APP_NAME, `Pipe Takeoff could not start.\n\nThe log file is at:\n${logger.file}`);
+      app.quit();
+    });
+}

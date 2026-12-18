@@ -1,0 +1,100 @@
+# electron-builder 26.18.0 configuration for the Windows x64 build of Pipe Takeoff.
+# Run with:  npm run dist:win   (scripts/dist-win.mjs builds first, then loads this file and
+# adds the three things that depend on where the build output is: the output folder, the
+# list of packaged files, and the program's entry file).
+# Nothing in here publishes, signs or sets up auto-update. See docs/spikes/electron-toolchain.md
+# and docs/ARCHITECTURE.md section 15.
+
+# The appId becomes the Windows "Application User Model ID" and the NSIS uninstall registry
+# key is derived from it. It is fixed: changing it makes a new installer not recognise the
+# old install.
+appId: app.pipetakeoff.desktop
+productName: Pipe Takeoff
+copyright: Copyright (c) 2026 Pipe Takeoff
+
+directories:
+  buildResources: build
+
+# `files` is NOT set here: scripts/dist-win.mjs supplies it (the built bundles and
+# package.json, nothing else) because the build folder can be moved with PTK_OUT_DIR, and
+# afterwards checks that app.asar holds nothing else. Without a `files` list
+# electron-builder packages the whole checkout. There are no runtime node_modules: React is
+# bundled into the renderer by Vite, and main/preload are bundled by esbuild.
+asar: true
+
+# No native modules, so never run node-gyp / npm rebuild during packaging.
+npmRebuild: false
+nodeGypRebuild: false
+buildDependenciesFromSource: false
+
+# Rule 4 (the app never talks to the network): no publish target means electron-builder
+# writes no app-update.yml and no latest.yml, and there is no electron-updater in the app.
+publish: null
+
+# Keep only the English locale pak: drops 54 of Electron's 55 locale files (50.6 MB unpacked).
+electronLanguages:
+  - en-US
+
+# Electron "fuses": switches burned into the executable at package time by @electron/fuses
+# (a pure-JS binary patch; it works from Linux on the Windows exe, read back with
+# `npx electron-fuses read --app "release/win-unpacked/Pipe Takeoff.exe"`).
+# The four hardening fuses below were exercised on a packaged LINUX build in the toolchain
+# spike (app starts, self-checks pass); on Windows they are unverified until a Windows run
+# starts the packaged program.
+electronFuses:
+  # ELECTRON_RUN_AS_NODE can no longer turn the installed app into a general Node.js.
+  runAsNode: false
+  # NODE_OPTIONS / NODE_EXTRA_CA_CERTS are ignored by the installed app.
+  enableNodeOptionsEnvironmentVariable: false
+  # Only resources/app.asar is ever loaded as the application code.
+  onlyLoadAppFromAsar: true
+  # The renderer is served from app://renderer, never file://, so file:// needs no extras.
+  # (With this off, loading the renderer from file:// does NOT work in a packaged build.)
+  grantFileProtocolExtraPrivileges: false
+  # Must stay true in any build that Playwright drives: it attaches with --inspect.
+  # With false, electron.launch() times out (measured).
+  enableNodeCliInspectArguments: true
+  # Deliberately not set: enableEmbeddedAsarIntegrityValidation (Windows/macOS only; it
+  # could not be exercised on this Linux machine, and a wrong hash means the app refuses
+  # to start).
+
+win:
+  icon: build/icon.ico
+  # File name for targets that have no section of their own (zip). There is no top-level
+  # "zip:" key in electron-builder 26.18.0 (schema validation rejects it).
+  artifactName: Pipe-Takeoff-${version}-win-x64.${ext}
+  # asInvoker: the app itself never asks for administrator rights.
+  requestedExecutionLevel: asInvoker
+  # Keep icon + version-info embedding (done with the pure-JS "resedit" package, no Wine),
+  # but do not try to code-sign anything.
+  signAndEditExecutable: true
+  signExecutable: false
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+
+nsis:
+  # One-click, per-user: installs with no questions and no UAC prompt into
+  # %LOCALAPPDATA%\Programs\<"name" from package.json> (observed under Wine; the folder is
+  # named after the package name, not the productName).
+  oneClick: true
+  perMachine: false
+  # The elevate.exe helper is only for per-machine installs driven by electron-updater.
+  packElevateHelper: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Pipe Takeoff
+  runAfterFinish: true
+  # The user's settings survive an uninstall/reinstall.
+  deleteAppDataOnUninstall: false
+  # No update server, so no blockmap / differential-download support.
+  differentialPackage: false
+  # Deletes the copy of the installer that the template stores for electron-updater
+  # (see build/installer.nsh). The path is relative to the checkout root.
+  include: build/installer.nsh
+  artifactName: Pipe-Takeoff-Setup-${version}-x64.${ext}
+
+portable:
+  artifactName: Pipe-Takeoff-Portable-${version}-x64.${ext}

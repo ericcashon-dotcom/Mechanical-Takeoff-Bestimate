@@ -1,0 +1,114 @@
+/* The Home screen. */
+.ptk-home {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ptk-home__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 56px;
+  padding: 0 var(--ptk-space-6);
+  border-bottom: 1px solid var(--ptk-border);
+  background: var(--ptk-panel);
+}
+.ptk-home__title {
+  font-size: var(--ptk-font-size-title);
+  font-weight: 600;
+}
+.ptk-home__main {
+  flex: 1;
+  min-height: 0;
+  padding: var(--ptk-space-6);
+  overflow: auto;
+}
+.ptk-home__message {
+  color: var(--ptk-muted);
+}
+.ptk-home__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ptk-space-6);
+  height: 100%;
+}
+.ptk-home__empty-text {
+  max-width: 480px;
+  font-size: var(--ptk-font-size-title);
+  text-align: center;
+}
+.ptk-home__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--ptk-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ptk-home__cell {
+  display: flex;
+  min-width: 0;
+}
+
+.ptk-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--ptk-border);
+  border-radius: 6px;
+  background: var(--ptk-panel);
+  text-align: left;
+  overflow: hidden;
+  cursor: default;
+}
+.ptk-card:hover {
+  border-color: var(--ptk-accent);
+}
+.ptk-card:active {
+  background: var(--ptk-hover);
+}
+.ptk-card__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+  border-bottom: 1px solid var(--ptk-border);
+  background: var(--ptk-bg);
+  color: var(--ptk-border-strong);
+}
+.ptk-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--ptk-space-3);
+  min-width: 0;
+}
+.ptk-card__name {
+  font-size: var(--ptk-font-size-large);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptk-card__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptk-card__line--muted {
+  color: var(--ptk-muted);
+}
+.ptk-card--cannot-open .ptk-card__thumb,
+.ptk-card--cannot-open .ptk-card__name {
+  opacity: 0.55;
+}
+.ptk-card__line--problem {
+  color: var(--ptk-muted);
+  white-space: normal;
+}

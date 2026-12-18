@@ -1,0 +1,137 @@
+/**
+ * The Platform interface (docs/ARCHITECTURE.md section 12): everything the page needs from
+ * the computer it runs on. Two backends implement it:
+ *
+ *   src/platform/electron.ts   the product: over `window.ptkNative` and ptk://
+ *   src/platform/browser.ts    automated tests and previews: in memory, no promise of permanence
+ *
+ * `engine`, `raster` and `ui` import this file and never a backend. The backend is chosen
+ * once at start-up (src/app/platform.ts); components never test for Electron themselves.
+ *
+ * In this stage (1a) these members work: `library.list`, `library.create`, `project.load`,
+ * `project.save`, `shell.startupNotice` and `shell.log`. Every other member exists with its
+ * final type and throws `NotImplementedInThisStage` naming itself. The browser backend must
+ * not grow features the Electron one lacks.
+ */
+import type { Id, ProjectFile } from '../core/index';
+import type {
+  AddSourceResult,
+  IpcErrorCode,
+  LoadResult,
+  PickedFile,
+  ProjectHandle,
+  ProjectSummary,
+  SaveResult,
+  StartupNotice,
+  TileIndex,
+  TileKey,
+  TileSetKey,
+} from '../shared/ipc';
+
+export type {
+  AddSourceResult,
+  LoadResult,
+  LogLevel,
+  PickedFile,
+  ProjectHandle,
+  ProjectStatus,
+  ProjectSummary,
+  SaveResult,
+  StartupNotice,
+  TileIndex,
+  TileKey,
+  TileManifest,
+  TileRecipe,
+  TileSetKey,
+} from '../shared/ipc';
+
+/**
+ * How a stored source is read: by URL and/or by ranged reads (section 12). The Electron
+ * backend gives a ptk:// URL that the page and its workers fetch with a Range header.
+ * The shape is settled when the raster service is built (bare slice); nothing uses it yet.
+ */
+export interface SourceReader {
+  /** A URL that can be fetched with a Range header, or null when the backend has none. */
+  readonly url: string | null;
+  /** The size of the stored source in bytes. */
+  size(): Promise<number>;
+  /** The bytes from `start` (inclusive) to `end` (exclusive). */
+  read(start: number, end: number): Promise<ArrayBuffer>;
+}
+
+export interface Platform {
+  readonly kind: 'electron' | 'browser';
+  readonly appVersion: string;
+  readonly library: {
+    list(): Promise<ProjectSummary[]>;
+    create(info: { name: string; jobNumber: string }): Promise<ProjectHandle>;
+    /** Show in folder; with no handle, the library folder. Later in Phase 1. */
+    reveal(h?: ProjectHandle): Promise<void>;
+    /** For display only; the page never sends it back. Later in Phase 1. */
+    location(): Promise<string>;
+  };
+  readonly project: {
+    load(h: ProjectHandle): Promise<LoadResult>;
+    save(h: ProjectHandle, file: ProjectFile): Promise<SaveResult>;
+  };
+  readonly sources: {
+    /** Main's own dialog; Phase 1 uses 'files' only. */
+    pick(kind: 'files' | 'folder'): Promise<PickedFile[]>;
+    fromDrop(files: File[]): Promise<{ accepted: PickedFile[]; refused: { name: string; reason: string }[] }>;
+    /** Main names the type from the first bytes; writes sources\<sourceId>.<ext> durably before returning. */
+    add(h: ProjectHandle, picked: PickedFile, sourceId: Id): Promise<AddSourceResult>;
+    /** Deletes a copy that `add` made in this run and that no save has named since; any other file is refused. */
+    discard(h: ProjectHandle, file: string): Promise<void>;
+    reader(h: ProjectHandle, file: string): SourceReader;
+    /** Later in Phase 1. */
+    hash(h: ProjectHandle, file: string): Promise<{ byteLength: number; sha256: string }>;
+  };
+  readonly tiles: {
+    /** Which tiles exist. */
+    index(key: TileSetKey): Promise<TileIndex>;
+    read(key: TileKey): Promise<Blob | null>;
+    write(key: TileKey, bytes: ArrayBuffer): Promise<void>;
+    clear(key: TileSetKey): Promise<void>;
+    /** This set is in use: never evicted while retained. */
+    retain(key: TileSetKey): Promise<void>;
+    release(key: TileSetKey): Promise<void>;
+  };
+  readonly thumbs: {
+    read(h: ProjectHandle, sheetId: Id): Promise<Blob | null>;
+    write(h: ProjectHandle, sheetId: Id, bytes: ArrayBuffer): Promise<void>;
+  };
+  readonly shell: {
+    /** The callback flushes the save and may ask; main closes only on 'close'. */
+    onCloseRequested(cb: () => Promise<'close' | 'stay'>): void;
+    /** Set by main when it reloaded the window after a crash; read once by Home. */
+    startupNotice(): Promise<StartupNotice>;
+    log(level: string, msg: string): void;
+  };
+}
+
+/**
+ * A platform call that ended without a value. `code` says why:
+ * `refused` (the call broke a rule: a wrong argument, or a handle the backend did not
+ * issue), `failed` (something unexpected; the log has the details) or `not-implemented`.
+ * The message is in plain words and safe to show.
+ */
+export class PlatformError extends Error {
+  override name = 'PlatformError';
+  constructor(
+    readonly code: IpcErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** The member exists in the Platform interface but is built in a later stage. */
+export class NotImplementedInThisStage extends PlatformError {
+  override name = 'NotImplementedInThisStage';
+  constructor(
+    /** The Platform member, e.g. `tiles.write`. */
+    readonly member: string,
+  ) {
+    super('not-implemented', `${member} is not implemented in this stage`);
+  }
+}

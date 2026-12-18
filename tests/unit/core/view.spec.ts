@@ -1335,3 +1335,140 @@ describe('argument checks shared by the view functions', () => {
     expect(v).toStrictEqual({ zoom: 2, rotation: 0, cx: 300, cy: 200 });
   });
 });
+
+// ---------------------------------------------------------------------------
+// Core review (2026-12-18)
+// ---------------------------------------------------------------------------
+
+describe('a rotation of -0 counts as 0 and never comes back out (C9, C112)', () => {
+  // -0 === 0, so { rotation: -0 } is a valid view (rotation 0). "No result contains -0."
+  const MINUS_ZERO = -0 as Rotation;
+  const SHEET: Size = { width: 1000, height: 500 };
+  const LIMITS: ZoomLimits = { min: 0.05, max: 16 };
+  const turned = view(0.5, MINUS_ZERO, 1000, 500);
+  const plain = view(0.5, 0, 1000, 500);
+
+  it('the fixture really holds -0', () => {
+    expect(Object.is(turned.rotation, -0)).toBe(true);
+  });
+
+  it('zoomAt: when the zoom changes and when it does not', () => {
+    const zoomed = zoomAt(turned, VP, pt(600, 200), 2, LIMITS);
+    expect(Object.is(zoomed.rotation, 0)).toBe(true);
+    expect(zoomed).toStrictEqual(zoomAt(plain, VP, pt(600, 200), 2, LIMITS));
+    const unchanged = zoomAt(turned, VP, pt(600, 200), 1, LIMITS);
+    expect(Object.is(unchanged.rotation, 0)).toBe(true);
+    expect(unchanged).toStrictEqual(plain);
+    // clamped at the limit: the zoom does not change either
+    const atMax = zoomAt(view(16, MINUS_ZERO, 10, 10), VP, pt(1, 1), 2, LIMITS);
+    expect(Object.is(atMax.rotation, 0)).toBe(true);
+  });
+
+  it('panBy', () => {
+    const panned = panBy(turned, 30, -10);
+    expect(Object.is(panned.rotation, 0)).toBe(true);
+    expect(panned).toStrictEqual(panBy(plain, 30, -10));
+    expect(Object.is(panBy(turned, 0, 0).rotation, 0)).toBe(true);
+  });
+
+  it('rotateBy, by no turn and by whole turns', () => {
+    for (const k of [0, 4, -4, 8]) {
+      const result = rotateBy(turned, k);
+      expect(Object.is(result.rotation, 0), `k = ${k}`).toBe(true);
+      expect(result).toStrictEqual(plain);
+    }
+    expect(rotateBy(turned, 1).rotation).toBe(90);
+    expect(rotateBy(turned, -1).rotation).toBe(270);
+  });
+
+  it('fitView', () => {
+    const fitted = fitView(SHEET, VP, MINUS_ZERO, 0);
+    expect(Object.is(fitted.rotation, 0)).toBe(true);
+    expect(fitted).toStrictEqual(fitView(SHEET, VP, 0, 0));
+    expect(zoomLimits(SHEET, VP, MINUS_ZERO)).toStrictEqual(zoomLimits(SHEET, VP, 0));
+  });
+
+  it('clampView, inside the sheet and outside it', () => {
+    const inside = clampView(turned, VP, SHEET);
+    expect(Object.is(inside.rotation, 0)).toBe(true);
+    expect(inside).toStrictEqual(clampView(plain, VP, SHEET));
+    const outside = clampView(view(1, MINUS_ZERO, -50, 9000), VP, SHEET);
+    expect(Object.is(outside.rotation, 0)).toBe(true);
+    expect(outside).toStrictEqual({ zoom: 1, rotation: 0, cx: 0, cy: 500 });
+  });
+
+  it('no result of any view function holds -0 anywhere for a -0 rotation (property)', () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0.05, max: 16, noNaN: true }),
+        fc.double({ min: -2000, max: 2000, noNaN: true }),
+        fc.double({ min: -2000, max: 2000, noNaN: true }),
+        fc.double({ min: 0.25, max: 4, noNaN: true }),
+        fc.integer({ min: -8, max: 8 }),
+        (zoom, cx, cy, factor, quarterTurns) => {
+          const v = view(zoom, MINUS_ZERO, cx, cy);
+          expectNoNegativeZero(zoomAt(v, VP, pt(cx / 4, cy / 4), factor, LIMITS));
+          expectNoNegativeZero(panBy(v, cx / 8, cy / 8));
+          expectNoNegativeZero(rotateBy(v, quarterTurns));
+          expectNoNegativeZero(clampView(v, VP, SHEET));
+          expectNoNegativeZero(fitView(SHEET, VP, MINUS_ZERO, Math.abs(cx) / 100));
+          expectNoNegativeZero(sheetToScreen(v, VP, pt(cx, cy)));
+          expectNoNegativeZero(screenToSheet(v, VP, pt(cx, cy)));
+          expectNoNegativeZero(visibleSheetBounds(v, VP));
+        },
+      ),
+      RUNS,
+    );
+  });
+});
+
+describe('zoomAt evaluates the documented form exactly (C13, C36, C118)', () => {
+  // C13: the TSDoc gives the exact form. For zoomAt it is
+  //   s  = screenToSheet(view, viewport, screenPoint)
+  //   k  = view.zoom / newZoom
+  //   cx = s.x + (view.cx - s.x) * k        cy = s.y + (view.cy - s.y) * k
+  // An algebraically equal form (for example view.cx + (s.x - view.cx) * (1 - k)) differs in the
+  // last bits, and the fixed-point tests with a tolerance cannot tell the two apart.
+  it('cx and cy are s + (c - s) * (zoom / newZoom), bit for bit, on 2,000 ordinary inputs', () => {
+    const viewport: Size = { width: 1280, height: 720 };
+    const limits: ZoomLimits = { min: 0.01, max: 16 };
+    let state = 42;
+    const next = (): number => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 2 ** 32;
+    };
+    let compared = 0;
+    let wouldDifferInAnotherForm = 0;
+    for (let i = 0; i < 2000; i++) {
+      const rotation = ROTS[i % 4] as Rotation;
+      const v = view(0.05 + next() * 4, rotation, next() * 9000, next() * 7000);
+      const cursor = pt(next() * 1280, next() * 720);
+      const factor = 0.5 + next() * 1.5;
+      const result = zoomAt(v, viewport, cursor, factor, limits);
+      if (result.zoom === v.zoom) continue;
+      const s = screenToSheet(v, viewport, cursor);
+      const k = v.zoom / result.zoom;
+      expect(result.cx).toBe(s.x + (v.cx - s.x) * k);
+      expect(result.cy).toBe(s.y + (v.cy - s.y) * k);
+      if (result.cx !== v.cx + (s.x - v.cx) * (1 - k) || result.cy !== v.cy + (s.y - v.cy) * (1 - k)) {
+        wouldDifferInAnotherForm++;
+      }
+      compared++;
+    }
+    expect(compared).toBeGreaterThan(1500);
+    // the test has teeth: the other form really gives other bits on many of these inputs
+    expect(wouldDifferInAnotherForm).toBeGreaterThan(50);
+  });
+
+  it('a hand-worked case in which every step is exact', () => {
+    // viewport 1000 x 600, view zoom 0.5 at (1000, 500), rotation 0, cursor (600, 200), factor 2:
+    // s = ((600 - 500) / 0.5 + 1000, (200 - 300) / 0.5 + 500) = (1200, 300); k = 0.5 / 1 = 0.5
+    // cx = 1200 + (1000 - 1200) * 0.5 = 1100; cy = 300 + (500 - 300) * 0.5 = 400
+    expect(zoomAt(view(0.5, 0, 1000, 500), VP, pt(600, 200), 2, { min: 0.05, max: 16 })).toStrictEqual({
+      zoom: 1,
+      rotation: 0,
+      cx: 1100,
+      cy: 400,
+    });
+  });
+});

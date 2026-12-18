@@ -80,6 +80,19 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * Whether every entry of `list` passes `test`, **holes included**: a hole is
+ * read as an entry whose value is `undefined` (C104). `Array.prototype.every`
+ * skips a hole, so a list of the right kind with an entry missing would pass
+ * it and fail later with a `TypeError`.
+ */
+export function everyEntry<T>(list: readonly unknown[], test: (entry: unknown) => entry is T): list is readonly T[] {
+  for (let index = 0; index < list.length; index++) {
+    if (!test(list[index])) return false;
+  }
+  return true;
+}
+
+/**
  * Whether `key` is a string naming an **own** property of `map`. Inherited
  * names such as `'toString'` or `'constructor'` are not keys, and a number is
  * never a key (it would otherwise be converted to text and could match).
@@ -109,19 +122,48 @@ export function isSourceKind(value: unknown): value is SourceKind {
 }
 
 /**
- * Whether `value` is a bare file name (rule V3): a non-empty string without
- * `/` or `\` that is neither `.` nor `..`. Such a name cannot point outside
- * the folder it is looked up in.
+ * The file-name extensions a source of each kind may have (rule V3): lower
+ * case, without the dot.
  */
-export function isBareFileName(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value !== '' &&
-    value !== '.' &&
-    value !== '..' &&
-    !value.includes('/') &&
-    !value.includes('\\')
-  );
+export const SOURCE_FILE_EXTENSIONS: Readonly<Record<SourceKind, readonly string[]>> = {
+  pdf: ['pdf'],
+  image: ['png', 'jpg'],
+  tiff: ['tif'],
+};
+
+/**
+ * Whether `file` is the file name of the source with the id `id` and the
+ * kind `kind` (rule V3): exactly `<id>.<ext>`, where `<ext>` is the
+ * lower-case `pdf` for kind `pdf`, `png` or `jpg` for kind `image`, and
+ * `tif` for kind `tiff`. The comparison is exact: no other case, nothing
+ * before or after.
+ *
+ * Such a name cannot point outside the folder it is looked up in, cannot
+ * name an alternate data stream (`a.pdf:evil`) or a drive (`D:x.pdf`), is
+ * never a Windows device name, and never ends in a dot or a space.
+ *
+ * `id` must already be known to be a well-formed id and `kind` a source
+ * kind; anything else gives `false`.
+ */
+export function isSourceFileName(file: unknown, id: unknown, kind: unknown): file is string {
+  if (typeof file !== 'string' || typeof id !== 'string' || !isSourceKind(kind)) return false;
+  return SOURCE_FILE_EXTENSIONS[kind].some((extension) => file === `${id}.${extension}`);
+}
+
+/** The outward form of a SHA-256 in the document (rule V3): 64 lower-case hexadecimal digits. */
+const SHA256_FORM = /^[0-9a-f]{64}$/;
+
+/** Whether `value` is a string of exactly 64 characters from `[0-9a-f]` (rule V3). */
+export function isSha256Hex(value: unknown): value is string {
+  return typeof value === 'string' && SHA256_FORM.test(value);
+}
+
+/** The largest orientation tag (rule V4): the tag is a 16-bit unsigned number in the file. */
+const MAX_ORIENTATION_TAG = 65535;
+
+/** Whether `value` is an orientation tag as rule V4 allows one to be recorded: an integer from 0 to 65535. */
+export function isOrientationTag(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_ORIENTATION_TAG;
 }
 
 /** Whether `value` is a string with at least one character that is not white space (rules V2, V4). */
@@ -173,4 +215,9 @@ export function describeValue(value: unknown): string {
   if (typeof value === 'number') return String(value);
   if (typeof value === 'string') return 'a string';
   return typeof value === 'object' ? 'an object' : typeof value;
+}
+
+/** An id for an error message: quoted if it is text, otherwise what kind of value it is. */
+export function describeId(id: unknown): string {
+  return typeof id === 'string' ? JSON.stringify(id) : describeValue(id);
 }

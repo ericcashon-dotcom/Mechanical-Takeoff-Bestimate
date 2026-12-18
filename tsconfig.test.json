@@ -1,0 +1,13 @@
+{
+  // Unit tests (Vitest). They run in Node and may import main-process code or page code, so
+  // this project has both the DOM library and the Node typings. The projects above stay
+  // strict about their own world; this one only adds the tests.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx"
+  },
+  "include": ["tests/unit", "src/core/**/*.test.ts"]
+}

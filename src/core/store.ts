@@ -19,18 +19,55 @@
  *   throws, changes nothing at all: not the document, not the history, not
  *   the revision.
  * - **Immutable and frozen.** Every document the store hands out is deeply
- *   frozen, always (Immer freezes what it produces; the initial document is
- *   frozen when the store is created). There is no development-only mode.
+ *   frozen, always: the initial document is frozen when the store is created,
+ *   and after every dispatch, undo and redo the store freezes everything that
+ *   is new in the document, all the way down — also below an object that a
+ *   command stored already frozen at its top (Immer's own freezing stops at
+ *   such an object). There is no development-only mode.
  * - **Structural sharing.** Between the document before and after one
  *   dispatch, undo or redo, every object and array that the change did not
  *   touch is the *same* object, so selectors can memoise on identity.
  * - **Undo is exact.** After any sequence of successful dispatches, undoing
  *   all of them gives a document deep-equal to the initial one, and redoing
- *   all of them gives one deep-equal to the final one.
+ *   all of them gives one deep-equal to the final one. The store does not
+ *   take this on trust: before a dispatch is committed it replays the
+ *   recorded patches both ways, and a change that would not come back
+ *   exactly is refused with `INVALID_DOCUMENT` and nothing changes. (The
+ *   one known way to get there: a command changes an object of the draft
+ *   and also puts that same object into a newly built object or array.
+ *   Immer then records only half of the change. Rule 4 of `commands.ts`
+ *   forbids it; this check catches a command that does it anyway.)
+ * - **Checked, when asked.** A store made with the `validate` option runs it
+ *   on every document a dispatch produces, before the document is committed.
+ *   A result that fails is refused with `INVALID_DOCUMENT` and nothing
+ *   changes: a faulty command costs one refused action, never a project that
+ *   can no longer be saved. See {@link DocStoreOptions}.
  */
 
+import { Immer, enablePatches } from 'immer';
+import type { Draft, Patch } from 'immer';
+import { describeValue, isRecord } from './checks';
 import type { Command } from './commands';
-import type { ProjectDoc } from './model';
+import { CoreError } from './errors';
+import type { DocValidationResult, ProjectDoc } from './model';
+
+// Immer records patches only once its patches plugin has been switched on.
+// That is global to Immer and has to happen once, before the first dispatch.
+enablePatches();
+
+/**
+ * The store's own Immer instance, so that its settings cannot be changed from
+ * outside (for example by `setAutoFreeze(false)` on Immer's shared instance).
+ * `autoFreeze` makes Immer deep-freeze every document it produces.
+ */
+const immer = new Immer({ autoFreeze: true });
+
+/**
+ * A second instance for the replay that checks every dispatch (see
+ * `replaysExactly`). Its results are compared and thrown away, never handed
+ * out, so they need no freezing.
+ */
+const replayImmer = new Immer({ autoFreeze: false });
 
 /** A function the store calls after every change of the document. It gets no arguments. */
 export type StoreListener = () => void;
@@ -43,6 +80,40 @@ export interface DispatchOptions {
    * other change happened in between. See {@link DocStore.dispatch}.
    */
   readonly coalesceKey?: string;
+}
+
+/**
+ * Options of {@link createDocStore}. A property that is `undefined` counts as
+ * absent. The options are an object that is not an array; properties other
+ * than the ones listed here are not read (C105).
+ */
+export interface DocStoreOptions {
+  /**
+   * The store's check of every result. When given, it is called with each
+   * document a dispatch produces — a dispatch that merges into the previous
+   * history entry included — after the command has run and before anything
+   * is committed. If it does not answer `{ ok: true }`, the dispatch is
+   * refused exactly like one whose command threw: document, history, redo
+   * stack and revision stay as they were, no listener is called, and
+   * `dispatch` throws `INVALID_DOCUMENT` with the message
+   * `<command type>: <path>: <problem>`.
+   *
+   * It is not called for a dispatch that changed nothing, nor for undo and
+   * redo (they return to documents that were checked), nor for the initial
+   * document.
+   *
+   * The app passes `validateProjectDoc` (`projectFile.ts`). Without the
+   * option the store does not check the validity rules, and an invalid
+   * document is only caught by `serializeProjectFile` when the project is
+   * saved. (That undo is exact is checked on every store; it does not depend
+   * on this option.)
+   *
+   * It must only read the document (which is frozen) and must not call
+   * `dispatch`, `undo` or `redo` (that throws `REENTRANT_DISPATCH`). If it
+   * throws, the dispatch is refused in the same way and its error
+   * propagates.
+   */
+  readonly validate?: (doc: ProjectDoc) => DocValidationResult;
 }
 
 /** The document store. Made by {@link createDocStore}. */
@@ -91,7 +162,15 @@ export interface DocStore {
    * 3. If it changed nothing (Immer reports no patches), nothing else
    *    happens either: no history entry, the redo stack is kept, the
    *    revision stays, nobody is notified. Returns `false`.
-   * 4. Otherwise the new document becomes the state, the redo stack is
+   * 4. The change is replayed from its patches, both ways. If undoing it
+   *    would not give back exactly the document from before, or redoing it
+   *    exactly the new one, nothing changes, exactly as in step 2, and
+   *    `INVALID_DOCUMENT` is thrown. (Every store does this, with or without
+   *    the `validate` option.) Then, if the store was made with the
+   *    `validate` option ({@link DocStoreOptions}), the new document is
+   *    checked. If that check fails, likewise nothing changes and
+   *    `INVALID_DOCUMENT` is thrown.
+   * 5. Otherwise the new document becomes the state, the redo stack is
    *    emptied, `revision` goes up by 1, the history gains an entry labelled
    *    `command.label` — or the change is merged into the previous entry, see
    *    below — and the listeners are notified. Returns `true`.
@@ -105,7 +184,10 @@ export interface DocStore {
    * redo ends the chain. A dispatch that changed nothing or threw is not a
    * change and does not end it. Merging never removes an entry, even if the
    * chain's net effect is nil. `revision` goes up by 1 for a merged change
-   * as for any other.
+   * as for any other. A merged entry holds the patches of every dispatch in
+   * the chain, so its size grows with the chain. Coalescing is meant for
+   * short bursts (repeated rotate clicks, a burst of nudges), not for one
+   * dispatch per mouse move.
    *
    * @param command - The command to apply.
    * @param opts - Optional {@link DispatchOptions}.
@@ -113,10 +195,16 @@ export interface DocStore {
    *   nothing.
    * @throws CoreError `REENTRANT_DISPATCH` — called while a `dispatch`,
    *   `undo` or `redo` of this store is still running (from a command's
-   *   `apply` or from a listener). Nothing changes.
+   *   `apply`, from a listener, or from the `validate` check, which runs
+   *   inside its dispatch; C105). Nothing changes.
    * @throws CoreError `INVALID_ARGUMENT` — `command` is not an object with a
    *   string `type`, a string `label` and a function `apply`; or
    *   `coalesceKey` is given and is not a string.
+   * @throws CoreError `INVALID_DOCUMENT` — the store has a `validate` option
+   *   and the document the command produced did not pass it; or, on any
+   *   store, the change could not be undone and redone exactly (the path is
+   *   then `doc`). The message is `<command type>: <path>: <problem>`.
+   *   Nothing changes.
    * @throws whatever `command.apply` throws (a `CoreError` for the commands
    *   of `commands.ts`).
    */
@@ -194,15 +282,23 @@ export interface DocStore {
  * - `initialDoc` is deep-frozen **in place** and becomes the state: until the
  *   first change `getState()` returns that very object. Do not modify it
  *   afterwards (it is frozen, so an attempt throws in strict mode).
- * - The document is trusted, not validated. Pass only documents that are
- *   valid by the rules of `model.ts`: one from `newProjectDoc`, or the `doc`
- *   of a file accepted by `parseProjectFile`.
+ * - The document is trusted, not validated — also when the `validate`
+ *   option is given, which checks the results of dispatches only. Pass only
+ *   documents that are valid by the rules of `model.ts`: one from
+ *   `newProjectDoc`, or the `doc` of a file accepted by `parseProjectFile`.
  * - The new store has `revision` 0, an empty history (`canUndo` and
  *   `canRedo` false, both labels `null`) and is not dirty.
  * - Each store is independent; several stores do not share anything.
  *
  * The history lives in memory only, is unlimited, and is gone when the store
  * is dropped (the project is closed).
+ *
+ * @param initialDoc - The document the store starts with.
+ * @param options - Optional {@link DocStoreOptions}: `validate`, the check
+ *   of every document a dispatch produces.
+ * @throws CoreError `INVALID_ARGUMENT` — `initialDoc` is not an object;
+ *   `options` is given and is not an object; or `options.validate` is given
+ *   and is not a function.
  *
  * @example
  * ```ts
@@ -240,7 +336,455 @@ export interface DocStore {
  * // one history entry, labelled 'Rotate sheet'; revision went up by 2
  * store.undo();   // back to the rotation before both
  * ```
+ *
+ * @example The store's check
+ * ```ts
+ * const store = createDocStore(doc, { validate: validateProjectDoc });
+ * const faulty: Command = {
+ *   type: 'example.dropVertex', label: 'Drop a vertex',
+ *   apply: (draft) => { draft.runs[runId]?.vertices.pop(); },   // leaves a two-vertex run with one
+ * };
+ * store.dispatch(faulty);
+ * // throws CoreError INVALID_DOCUMENT, message 'example.dropVertex: doc.runs.<runId>.vertices: needs at least 2 entries';
+ * // the document, the history and the revision are as before, and no listener was called
+ * ```
  */
-export function createDocStore(initialDoc: ProjectDoc): DocStore {
-  throw new Error('not implemented');
+export function createDocStore(initialDoc: ProjectDoc, options?: DocStoreOptions): DocStore {
+  if (!isRecord(initialDoc)) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      `createDocStore: the initial document must be an object, got ${describeValue(initialDoc)}`,
+    );
+  }
+  const validate = readValidate(options);
+  deepFreezeInPlace(initialDoc);
+
+  /** The current document; always deep-frozen. */
+  let state: ProjectDoc = initialDoc;
+  /** The entries `undo()` takes back, oldest first: the next one to undo is the last. */
+  const undoStack: HistoryEntry[] = [];
+  /** The entries `redo()` re-applies: the next one to redo is the last. */
+  const redoStack: HistoryEntry[] = [];
+  let revision = 0;
+  let savedRevision = 0;
+  /**
+   * The coalesce key of the store's most recent change, if that change was a
+   * dispatch with a non-empty key; otherwise `null` (a new store, a dispatch
+   * without a key, an undo, a redo). A dispatch may merge into the top
+   * history entry only while this equals its own key.
+   */
+  let lastChangeKey: string | null = null;
+  /** One record per `subscribe` call, in subscription order. */
+  let subscriptions: readonly Subscription[] = [];
+  /** True while a dispatch, undo or redo of this store is running, including its notifications. */
+  let busy = false;
+
+  /** Marks the start of a dispatch, undo or redo; refuses if one is already running. */
+  function begin(operation: string): void {
+    if (busy) {
+      throw new CoreError(
+        'REENTRANT_DISPATCH',
+        `${operation} was called while a dispatch, undo or redo of this store was still running ` +
+          "(from a command, a listener or the store's check)",
+      );
+    }
+    busy = true;
+  }
+
+  /**
+   * Publishes a change that has been computed completely: the new document,
+   * the revision, then the listeners. `updateHistory` moves the history
+   * entries; it must not throw.
+   */
+  function commit(next: ProjectDoc, changeKey: string | null, updateHistory: () => void): void {
+    // Everything that is new in `next` is frozen here, all the way down.
+    // Immer has frozen most of it already, but its freezing stops at an
+    // object that is frozen at its top (a command may have stored one), and
+    // it does not happen at all when this store is used from inside somebody
+    // else's Immer recipe. Branches the change did not touch are skipped:
+    // they come from `state`, which is frozen.
+    freezeChangedParts(next, state);
+    state = next;
+    updateHistory();
+    revision += 1;
+    lastChangeKey = changeKey;
+    notifyListeners();
+  }
+
+  /**
+   * Calls the listeners subscribed at this moment, in subscription order.
+   * All are called even if one throws; the first error is rethrown afterwards.
+   */
+  function notifyListeners(): void {
+    const toCall = subscriptions; // never modified in place, so this is a snapshot
+    let failed = false;
+    let firstError: unknown;
+    for (const subscription of toCall) {
+      try {
+        subscription.listener();
+      } catch (error) {
+        if (!failed) {
+          failed = true;
+          firstError = error;
+        }
+      }
+    }
+    if (failed) throw firstError;
+  }
+
+  function subscribe(listener: StoreListener): () => void {
+    if (typeof listener !== 'function') {
+      throw new CoreError(
+        'INVALID_ARGUMENT',
+        `subscribe: the listener must be a function, got ${describeValue(listener)}`,
+      );
+    }
+    // A record of its own per call, so that the same function subscribed
+    // twice has two subscriptions and each can be removed separately.
+    const subscription: Subscription = { listener };
+    subscriptions = [...subscriptions, subscription];
+    return () => {
+      subscriptions = subscriptions.filter((entry) => entry !== subscription);
+    };
+  }
+
+  function dispatch(command: Command, opts?: DispatchOptions): boolean {
+    begin('dispatch');
+    try {
+      const label = requireCommand(command);
+      const coalesceKey = readCoalesceKey(opts);
+
+      // If `apply` throws, Immer discards the draft and the error passes
+      // through unchanged; nothing below runs, so nothing has changed.
+      const [next, patches, inversePatches] = immer.produceWithPatches(state, (draft: Draft<ProjectDoc>) => {
+        command.apply(draft); // its return value is ignored
+      });
+      if (patches.length === 0) return false; // the command changed nothing: no trace
+
+      // Nothing has been committed yet, so a refusal below (or a check that
+      // throws) leaves everything as it was.
+      //
+      // Frozen first, so that the store's check and everything after it see
+      // the document as it will be handed out.
+      freezeChangedParts(next, state);
+      // Undo must be exact: the recorded patches are replayed both ways.
+      if (!replaysExactly(state, next, patches, inversePatches)) {
+        throw new CoreError(
+          'INVALID_DOCUMENT',
+          `${command.type}: doc: the change cannot be undone exactly ` +
+            '(the command changed an object of the draft and also put that same object in a second place; ' +
+            'a command must store a copy)',
+        );
+      }
+
+      // The store's check.
+      if (validate !== null) {
+        const verdict: unknown = validate(next);
+        if (!isRecord(verdict) || verdict.ok !== true) {
+          throw new CoreError('INVALID_DOCUMENT', `${command.type}: ${describeVerdict(verdict)}`);
+        }
+      }
+
+      const top = undoStack[undoStack.length - 1];
+      const mergeInto = coalesceKey !== null && coalesceKey === lastChangeKey ? top : undefined;
+      commit(next, coalesceKey, () => {
+        if (mergeInto === undefined) {
+          undoStack.push({ label, patches, inversePatches });
+        } else {
+          // One undo step for the whole chain: redo replays the older changes
+          // first, undo takes back the newer ones first. The first label stays.
+          undoStack[undoStack.length - 1] = {
+            label: mergeInto.label,
+            patches: [...mergeInto.patches, ...patches],
+            inversePatches: [...inversePatches, ...mergeInto.inversePatches],
+          };
+        }
+        redoStack.length = 0;
+      });
+      return true;
+    } finally {
+      busy = false;
+    }
+  }
+
+  function undo(): boolean {
+    begin('undo');
+    try {
+      const entry = undoStack[undoStack.length - 1];
+      if (entry === undefined) return false;
+      const previous = applyPatchesTo(state, entry.inversePatches);
+      commit(previous, null, () => {
+        undoStack.pop();
+        redoStack.push(entry);
+      });
+      return true;
+    } finally {
+      busy = false;
+    }
+  }
+
+  function redo(): boolean {
+    begin('redo');
+    try {
+      const entry = redoStack[redoStack.length - 1];
+      if (entry === undefined) return false;
+      const next = applyPatchesTo(state, entry.patches);
+      commit(next, null, () => {
+        redoStack.pop();
+        undoStack.push(entry);
+      });
+      return true;
+    } finally {
+      busy = false;
+    }
+  }
+
+  function markSaved(savedAtRevision: number): void {
+    if (!Number.isInteger(savedAtRevision) || savedAtRevision < 0 || savedAtRevision > revision) {
+      throw new CoreError(
+        'INVALID_ARGUMENT',
+        `markSaved: the revision must be an integer from 0 to ${revision}, got ${describeValue(savedAtRevision)}`,
+      );
+    }
+    savedRevision = savedAtRevision;
+  }
+
+  return {
+    getState: () => state,
+    subscribe,
+    dispatch,
+    undo,
+    redo,
+    markSaved,
+    get canUndo(): boolean {
+      return undoStack.length > 0;
+    },
+    get canRedo(): boolean {
+      return redoStack.length > 0;
+    },
+    get undoLabel(): string | null {
+      return undoStack[undoStack.length - 1]?.label ?? null;
+    },
+    get redoLabel(): string | null {
+      return redoStack[redoStack.length - 1]?.label ?? null;
+    },
+    get revision(): number {
+      return revision;
+    },
+    get isDirty(): boolean {
+      return revision !== savedRevision;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Private helpers
+// ---------------------------------------------------------------------------
+
+/** One undo step: what to show in the tooltip and how to go forward and back. */
+interface HistoryEntry {
+  readonly label: string;
+  /** Applied to the document before the step, these give the document after it. */
+  readonly patches: readonly Patch[];
+  /** Applied to the document after the step, these give the document before it. */
+  readonly inversePatches: readonly Patch[];
+}
+
+/** One call of `subscribe`. */
+interface Subscription {
+  readonly listener: StoreListener;
+}
+
+/**
+ * Checks the shape of a command and returns its label: `INVALID_ARGUMENT`
+ * unless it is an object with a string `type`, a string `label` and a
+ * function `apply`.
+ */
+function requireCommand(command: unknown): string {
+  if (
+    !isRecord(command) ||
+    typeof command.type !== 'string' ||
+    typeof command.label !== 'string' ||
+    typeof command.apply !== 'function'
+  ) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      'dispatch: the command must be an object with a string type, a string label and a function apply',
+    );
+  }
+  return command.label;
+}
+
+/**
+ * The `validate` option of {@link createDocStore}, or `null` when there is
+ * none: no options, no property, or a property of `undefined`.
+ */
+function readValidate(options: unknown): ((doc: ProjectDoc) => DocValidationResult) | null {
+  if (options === undefined) return null;
+  if (!isRecord(options)) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      `createDocStore: the options must be an object, got ${describeValue(options)}`,
+    );
+  }
+  const validate: unknown = options.validate;
+  if (validate === undefined) return null;
+  if (typeof validate !== 'function') {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      `createDocStore: validate must be a function, got ${describeValue(validate)}`,
+    );
+  }
+  return (doc) => validate(doc) as DocValidationResult;
+}
+
+/**
+ * The `<path>: <problem>` of a failed check for the message of
+ * `INVALID_DOCUMENT`. A check that answered something other than a verdict
+ * is reported as such rather than trusted.
+ */
+function describeVerdict(verdict: unknown): string {
+  if (isRecord(verdict) && typeof verdict.path === 'string' && typeof verdict.problem === 'string') {
+    return `${verdict.path}: ${verdict.problem}`;
+  }
+  return `the check of the document did not answer { ok: true } (it answered ${describeValue(verdict)})`;
+}
+
+/**
+ * The coalesce key of a dispatch, or `null` when it has none: no options, no
+ * key, a key of `undefined`, or the empty string.
+ */
+function readCoalesceKey(opts: unknown): string | null {
+  if (opts === undefined) return null;
+  if (!isRecord(opts)) {
+    throw new CoreError(
+      'INVALID_ARGUMENT',
+      `dispatch: the options must be an object, got ${describeValue(opts)}`,
+    );
+  }
+  const key = opts.coalesceKey;
+  if (key === undefined) return null;
+  if (typeof key !== 'string') {
+    throw new CoreError('INVALID_ARGUMENT', `dispatch: coalesceKey must be a string, got ${describeValue(key)}`);
+  }
+  return key === '' ? null : key;
+}
+
+/** The document that `patches` lead to from `doc`. `doc` itself is not changed. */
+function applyPatchesTo(doc: ProjectDoc, patches: readonly Patch[]): ProjectDoc {
+  return immer.applyPatches(doc, patches);
+}
+
+/**
+ * Whether the patches of one dispatch lead exactly from `before` to `after`
+ * and its inverse patches exactly back: `applyPatches(after, inversePatches)`
+ * is deep-equal to `before`, and `applyPatches(before, patches)` to `after`.
+ *
+ * Immer's patches are right for every change made through the draft. They
+ * are wrong in one known case — a draft object that was changed is also put
+ * into a newly built object or array (only one of the two places gets its
+ * patch) — and nothing else in the store would notice: the document is
+ * valid, and the wrong value only shows after an undo. So every dispatch is
+ * replayed before it is committed. The cost is that of the change, not of
+ * the document: untouched branches are the same objects on both sides and
+ * are compared by identity.
+ *
+ * Patches that cannot be applied at all count as "not exact".
+ */
+function replaysExactly(
+  before: ProjectDoc,
+  after: ProjectDoc,
+  patches: readonly Patch[],
+  inversePatches: readonly Patch[],
+): boolean {
+  let back: unknown;
+  let forth: unknown;
+  try {
+    back = replayImmer.applyPatches(after, inversePatches);
+    forth = replayImmer.applyPatches(before, patches);
+  } catch {
+    return false;
+  }
+  return sameData(back, before) && sameData(forth, after);
+}
+
+/**
+ * Deep equality of plain data: the same primitives (`Object.is`), arrays of
+ * the same length and objects with the same own enumerable keys, all the way
+ * down. The same object on both sides is equal without being looked into.
+ */
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return typeof a !== 'number' || Object.is(a, b); // 0 and -0 are different values
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) {
+    return Object.is(a, b); // NaN equals NaN; everything else differs
+  }
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && a.length !== (b as readonly unknown[]).length) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  // Every key of `a` is a key of `b` with the same value, and `b` has no more
+  // keys than `a`. (`for...in` rather than `Object.keys`: on a map of several
+  // thousand runs the key arrays cost more than the comparison.)
+  let keyCount = 0;
+  for (const key in left) {
+    if (!Object.hasOwn(left, key)) continue;
+    keyCount += 1;
+    const value = right[key];
+    if (value === undefined && !Object.hasOwn(right, key)) return false;
+    if (!sameData(left[key], value)) return false;
+  }
+  for (const key in right) {
+    if (Object.hasOwn(right, key)) keyCount -= 1;
+  }
+  return keyCount === 0;
+}
+
+/**
+ * Freezes, in place, everything in `next` that is not the same object at
+ * the same place in `previous`, all the way down.
+ *
+ * `previous` is a document that is already deeply frozen, and `next` was
+ * made from it. A branch that the change did not touch is the same object
+ * in both and is skipped; everything else — the copies Immer made along the
+ * changed paths, and every value a command or a patch put in — is frozen
+ * without stopping at an object that is frozen already, because such an
+ * object may still have writable contents.
+ */
+function freezeChangedParts(next: unknown, previous: unknown): void {
+  const seen = new Set<object>(); // guards against an object that contains itself
+  const pending: [unknown, unknown][] = [[next, previous]];
+  for (let pair = pending.pop(); pair !== undefined; pair = pending.pop()) {
+    const [node, counterpart] = pair;
+    if (typeof node !== 'object' || node === null) continue;
+    if (node === counterpart || seen.has(node)) continue;
+    seen.add(node);
+    Object.freeze(node);
+    const old = typeof counterpart === 'object' && counterpart !== null ? (counterpart as Record<string, unknown>) : null;
+    for (const key of Object.keys(node)) {
+      const child = (node as Record<string, unknown>)[key];
+      if (typeof child !== 'object' || child === null) continue;
+      const oldChild = old !== null && Object.hasOwn(old, key) ? old[key] : undefined;
+      if (child !== oldChild) pending.push([child, oldChild]);
+    }
+  }
+}
+
+/**
+ * Freezes `root` and everything reachable from it, in place.
+ *
+ * Unlike Immer's `freeze`, this does not stop at an object that is already
+ * frozen: a document whose outer object is frozen but whose contents are not
+ * still ends up frozen all the way down.
+ */
+function deepFreezeInPlace(root: object): void {
+  const seen = new Set<object>(); // guards against an object that contains itself
+  const pending: object[] = [root];
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (seen.has(node)) continue;
+    seen.add(node);
+    Object.freeze(node);
+    for (const child of Object.values(node)) {
+      if (typeof child === 'object' && child !== null) pending.push(child);
+    }
+  }
 }

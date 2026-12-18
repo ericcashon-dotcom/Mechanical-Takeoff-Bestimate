@@ -1,0 +1,155 @@
+# Builds and tests Pipe Takeoff on a real Windows machine and keeps the installer.
+#
+# One job on windows-latest: install exactly what the lockfile says, download the Electron
+# binary, type-check, lint, run the unit tests, build, run the end-to-end suite against the
+# Electron program, package the installer and the zip, run the same suite against the
+# packaged program, and upload the installer and the zip.
+#
+# Every step runs even when an earlier one failed (if: !cancelled()), so one run shows every
+# failure; the job is still red when any step failed. The test results are uploaded too,
+# also after a failure.
+#
+# The browser project of the end-to-end suite is not run here: it needs Playwright's own
+# Chromium, which this workflow does not download. It runs on the build machine.
+#
+# Nothing is signed and nothing is published. The program itself never talks to the network;
+# this workflow does, to fetch dependencies.
+
+name: windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+# Read-only: the job uploads artifacts and nothing else.
+permissions:
+  contents: read
+
+# A new push to the same branch replaces the run of the push before it.
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # There is no code-signing certificate. Never let electron-builder go looking for one.
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  npm_config_fund: 'false'
+  npm_config_audit: 'false'
+  # Plain text logs: they are read as files, not in a terminal.
+  FORCE_COLOR: '0'
+  NO_COLOR: '1'
+
+jobs:
+  build:
+    name: Build, test and package (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          # The Node line of the build machine and of the spike's Windows run (run 1-1), so a
+          # difference between the Linux and the Windows results is never the Node version.
+          node-version: '22.x'
+          cache: npm
+
+      - name: Cache the Electron and electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Describe the runner
+        if: ${{ !cancelled() }}
+        run: |
+          node --version
+          npm --version
+          cmd //c ver
+          # Line endings after checkout: in the repository (i/), in the working copy (w/).
+          git ls-files --eol | cut -f1 | tr -s ' ' | sort | uniq -c
+
+      - name: Install dependencies (exact versions from the lockfile)
+        if: ${{ !cancelled() }}
+        run: npm ci
+
+      - name: Download the Electron binary
+        if: ${{ !cancelled() }}
+        # Electron 45 has no install script of its own.
+        run: npx install-electron
+
+      - name: Type-check
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: npm test
+
+      - name: Build main, preload and renderer
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+      - name: End-to-end tests against the Electron program
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        # The program was built by the step before; the runner script is called directly so
+        # that a build failure shows in its own step.
+        run: node scripts/run-e2e.mjs --project=electron
+
+      - name: Package the installer and the zip
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: npm run dist:win
+
+      - name: End-to-end tests against the packaged program
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        # The same suite, started from the unpacked folder that the installer and the zip are
+        # made of (docs/ARCHITECTURE.md section 14, item 7). The installer itself is not run
+        # here yet. Results go to their own folder so that both runs can be read.
+        env:
+          PTK_E2E_EXECUTABLE: release/win-unpacked/Pipe Takeoff.exe
+          PTK_TMP_DIR: tmp/packaged
+        run: node scripts/run-e2e.mjs --project=electron
+
+      - name: Upload the installer and the zip
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: pipe-takeoff-windows
+          path: |
+            release/Pipe-Takeoff-Setup-*-x64.exe
+            release/Pipe-Takeoff-*-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the test results
+        # Also when a step failed: that is when they matter most.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: pipe-takeoff-windows-test-results
+          path: |
+            tmp/results
+            tmp/test-results
+            tmp/screens
+            tmp/packaged/results
+            tmp/packaged/test-results
+            tmp/packaged/screens
+            release/builder-debug.yml
+          if-no-files-found: warn
+          retention-days: 30

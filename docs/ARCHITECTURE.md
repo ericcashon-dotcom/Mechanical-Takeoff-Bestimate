@@ -796,45 +796,145 @@ where they ran. A reader of the repository cannot repeat them, so each is
 proved again by the test that replaces it (test E2 of 8.11, the
 fractional-click and double-click tests of 9.13, the benchmark of core-notes
 C87) and is not relied on for the pinned Electron before that test has run.
+Three of the four, the orientation-tag probe and the two input facts, have
+since been written as tests of the Stage 1a gate (`tests/gate/`) and have
+run inside the pinned Electron on the Linux build machine (8.1, 9.1); the
+tests named above still follow, through the app's own code.
 A number marked *chosen* is a design
 setting, not a measurement; it may be tuned without changing this design.
 
 ### 8.1 What is verified and what is not
 
-**VERIFIED** — on the Linux build container (4 cores, 15 GB, **no GPU**,
-software canvas), headless **Chromium 158**, pdf.js 6.5.438, utif2 4.1.0,
-synthetic fixtures only:
+**The Stage 1a gate has run.** On 2026-12-18 the checks that `docs/PLAN.md`
+Stage 1a names ran inside the pinned **Electron 45.8.1 (Chromium
+156.0.8078.157)** on the Linux build machine (4 cores, 15 GB, **no GPU**,
+software canvas, a virtual display): `npm run gate`, 13 tests in
+`tests/gate/`, **13 passed**. The gate's pages were loaded from
+`app://renderer` into the shell's own window, under the shell's policy and
+preload script, and read their drawings over `ptk://`. pdf.js 6.5.438, utif2
+4.1.0 and pako 1.0.11 came from the app's own lockfile. Synthetic fixtures
+only. It did not run on Windows, on a GPU, or in a packaged build.
+`docs/dev-notes.md` ("The Stage 1a gate") says how the run is put together;
+the numbers it measured are below and in 9.1 and section 15.
 
-- The whole pdf.js display layer runs inside our own dedicated module worker on
-  OffscreenCanvas. While a 48x36 in sheet was tiled the UI thread had no long
-  task (one of 65-74 ms in the first of three runs per fixture), against
-  longest tasks of 300-373 ms with pdf.js on the main thread and up to 727 ms
-  with pdf.js's own renderer worker [PR Q4].
-- Tiles rendered in 4096 px blocks, cut into 512 px tiles, encoded, decoded and
-  reassembled put every truth mark within 0.66 px on all 12 fixtures
-  (84/84 or 98/98 marks) [PR Q3]. `/Rotate` pages match pre-rotated pages
-  pixel for pixel [PR Q3].
+Two marks are used from here on, in this section and in 9.1:
+
+- **[gate]**: repeated by that run inside the pinned Electron, with the
+  values it measured there.
+- **Chromium 158 only**: a spike result the gate did not repeat. That is
+  every result cited as [PR Q1, Q2, Q5 to Q9] or [CV B1, B2, B3, B5],
+  wherever this document cites one. Such a result is UNVERIFIED on the
+  shipped version until a Stage 3 suite has shown the same thing inside the
+  pinned Electron (8.12).
+
+**VERIFIED inside the pinned Electron** (the gate, as described above):
+
+- **[gate] [PR Q4]** The whole pdf.js display layer runs inside our own
+  dedicated module worker on OffscreenCanvas, with pdf.js's parse worker
+  nested inside it. Three sheets (two 48x36 in scans and a 36x24 in vector
+  sheet) were each opened and tiled at 300 DPI three times while the page
+  watched its own thread. With pdf.js in our worker the UI thread had **no
+  long task in two runs of three, and one of 87-94 ms in the first run** of
+  each sheet (the spike on Chromium 158: one of 65-74 ms in the first run).
+  With pdf.js on the main thread the longest task was 297-406 ms on the scans
+  and 51-178 ms on the vector sheet (the spike: 300-373 ms). The worker's
+  picture equals the main-thread picture (overview and one full-resolution
+  corner: 0 pixels differ, all three sheets). The first-run task grows with
+  the load on the machine: the same check, run alone earlier that day at a
+  load average near 10, measured 111-185 ms. What that task is has not been
+  looked into. The spike's third set-up, pdf.js's own renderer worker (up to
+  727 ms), was not repeated: Chromium 158 only.
+- **[gate] [PR Q3]** Tiles rendered in 4096 px blocks, cut into 512 px tiles,
+  encoded as lossless WebP, decoded and reassembled put every truth mark
+  within **0.663 px** on all 12 fixtures (84/84, 98/98 or 49/49 marks, no
+  warning). Each fixture's worst error equals the spike's to three decimals.
+  Tiles rendered one at a time equal a whole-page render exactly at the
+  scan's own resolution and at half of it (0 pixels differ: G4 at 300 and
+  150 DPI, JPEG at 200 and 100 DPI, JPEG 2000 at 200 DPI). At other ratios
+  pixel values differ (G4 at 200 DPI: 571 pixels, by at most 16 levels; JPEG
+  and JPEG 2000 at 300 DPI: 2,820,919 and 3,586,153 pixels; the vector sheet
+  at 300 DPI: 13,629 pixels) while every mark stays within 0.664 px. Those
+  are the spike's counts. The `/Rotate 90` page equals the pre-rotated page
+  (0 of 77,760,000 pixels differ), and all 18 pages of
+  `mixed-orientation.pdf` and `set-12-sheets.pdf` register through tiles
+  (worst 0.707 px).
+- **[gate]** The decode checks: one page each of CCITT G4, JBIG2, JPEG 2000,
+  JPEG, Flate and vector content rendered with ink and without a warning,
+  through the WebAssembly decoders. Main served `wasm/jbig2.wasm` and
+  `wasm/openjpeg.wasm` (pdf.js 6.5.438 decodes G4 with `jbig2.wasm` too); no
+  JavaScript fallback was requested and no request failed.
+- **[gate] [PR Q10]** PNG, JPEG and G4 TIFF (also multi-page) decode and
+  tile: 9 pages of 7 files, every truth mark found, worst **0.791 px**, in
+  the decoded picture and again through lossless WebP tiles. Every value
+  equals the spike's. utif2 ran bundled into the worker as a module import,
+  unchanged (8.10). pako is bundled with it, but no fixture is
+  Deflate-compressed, so pako itself has not run.
+- **[gate]** pdf.js runs under the app's policy, from `app://renderer`,
+  reading its source through `ptk://` with `Range` from inside the worker:
+  page 7 of the 12-page set (790,552 bytes) was rendered from 659,480 bytes
+  in 10 ranged reads, every answer a 206. `FontFace` works in the worker
+  under the policy: 4 fonts were registered and loaded for the vector sheet.
+  The worker reported no policy violation in the set-up and image checks.
+- **[gate]** `eval` and `new Function` both throw `EvalError` in the page, in
+  the raster worker and in the nested parse worker; the policy, with `ptk:`
+  in it, passed all 24 start-up self-checks (section 15 lists them).
+- **[gate]** Warnings of the nested parse worker reach the raster worker
+  (8.10): with the decoder folder withheld, the G4 page came out blank and 4
+  warnings were captured, the first `Warning: #getWasmInstance: Error:
+  Failed to fetch file "app://renderer/pdfjs/wasm-withheld/jbig2.wasm" with
+  "Not Found".`
+- **[gate]** **Chromium applies the EXIF orientation tag whatever
+  `imageOrientation` says**: in Chromium 156 as in 158, on the main thread
+  and in a worker, for a JPEG and for a PNG with an `eXIf` chunk. A 300x100
+  picture with tag 6 decodes as 100x300 with `imageOrientation` unset,
+  `'none'`, `'from-image'` and `'flipY'`; one with tag 3 decodes as 300x100
+  with its ink moved from left to right (a silent 180° turn); the same JPEG
+  bytes with the tag rewritten to 1 decode in stored order, and so does a
+  PNG whose `eXIf` says 1. Hence the tag rewrite in 8.4. The test is
+  `tests/gate/orientation.spec.ts`; it replaces the design review's scratch
+  scripts. It rewrites the tag itself: the app's own rewriting code does not
+  exist yet and is tested by E2 of 8.11.
+
+**What the gate found that this document did not expect**
+
+- **pdf.js takes its four asset folders as text.** 8.10 said `wasmUrl`,
+  `cMapUrl`, `standardFontDataUrl` and `iccUrl` are each a `URL` object.
+  pdfjs-dist 6.5.438 treats a folder that is not a string as not given
+  (`getFactoryUrlProp` in `build/pdf.mjs`), without an error. The gate ran
+  that case: the G4 page came out blank, with the warning `Failed to fetch
+  file "nulljbig2.wasm"`. Only `url`, the address of the document, takes a
+  `URL` object [PR Q4]. 8.10 is corrected.
+- **`isEvalSupported` is not an option of pdfjs-dist 6.5.438**, and
+  `build/pdf.mjs` and `build/pdf.worker.mjs` contain neither `eval(` nor
+  `new Function` (read; 8.10 has a note). The policy is what blocks both.
+- **No fixture needs colour management.** `wasm/qcms_bg.wasm` and `iccs/`
+  were never requested in the gate, so that decoder has not run inside the
+  pinned Electron. The colour-management result of [PR Q1] is Chromium 158
+  only, like the rest of [PR Q1]. `cmaps/` was not requested either.
+
+**VERIFIED on Chromium 158 only** (the raster spike: the Linux build
+container, headless Chromium 158; not repeated by the gate):
+
 - Whole 36x24 in or 48x36 in page tiled at 300 DPI in 0.5-2.9 s after the first
   decode; the first decode costs 0.27-2.7 s [PR Q2].
-- The four quiet failure modes in 8.11 (rows Q1-Q4) were all reproduced [PR Q1, Q5].
+- The four quiet failure modes in 8.11 (rows Q1-Q4) were all reproduced
+  [PR Q1, Q5]. (The gate reproduced one case of Q1, the withheld decoder
+  folder above, as a control of its own decode check; that does not replace
+  [PR Q1].)
 - Error behaviour of encrypted, truncated, empty, not-a-PDF and blank files
   [PR Q7].
-- PNG, JPEG and G4 TIFF (also multi-page) decode and tile with every truth mark
-  found [PR Q10].
+- Every result cited elsewhere as [PR Q6], [PR Q8] or [PR Q9].
+
+**VERIFIED, and not a matter of the Chromium version**:
+
 - The app's CSP (`script-src 'self' 'wasm-unsafe-eval'`, workers from the app
   only) runs module workers and WebAssembly in a worker, and blocks `eval` in
-  the page and `new Function` in a worker — in Electron, from
+  the page and `new Function` in a worker — in Electron 45.8.1, from
   `app://renderer`, with the spike's two scheme names where `ptk:` now stands
   [ET 3]. The stream handler (the spike's scheme `ptfile://`, where `ptk://`
-  now stands) serves correct byte ranges of a 300 MB file [ET 5].
-- **Chromium applies the EXIF orientation tag whatever `imageOrientation`
-  says** (found in the design review and re-run for this section with its
-  probe scripts, `tmp/review89/t.cjs` and `t2.cjs` — git-ignored scratch; the
-  E2 test in 8.11 replaces them — Chromium 158, main thread and worker). A 300x100 JPEG with tag 6 decodes as 100x300
-  with `imageOrientation` unset, `'none'`, `'from-image'` and `'flipY'`; one
-  with tag 3 decodes as 300x100 with its ink moved from left to right (a
-  silent 180° turn); the same bytes with the tag rewritten to 1 decode in
-  stored order. Hence the tag rewrite in 8.4.
+  now stands) serves correct byte ranges of a 300 MB file [ET 5]. Both were
+  repeated by the gate under the name `ptk:` (section 15), the ranges on
+  small files only.
 - pdfjs-dist 6.5.438's image down-sampling rules, read in
   `build/pdf.worker.mjs` (`ImageResizer`, about lines 3403-3465): reduced
   when a side exceeds `MAX_DIM` or the area exceeds `MAX_AREA`; colour JPX
@@ -849,44 +949,50 @@ synthetic fixtures only:
 
 **UNVERIFIED** — believed, not run:
 
-- **Not on the pinned Chromium.** Both spikes, raster and viewer, ran on
-  Chromium 158. The pinned Electron 45.8.1 carries Chromium 156 (section 15).
-  Every item above that is not marked [ET n], and every VERIFIED item of 9.1,
-  is therefore UNVERIFIED on the pinned version until the Stage 1a shell
-  (`docs/PLAN.md`) runs the raster and viewer tests inside the pinned
-  Electron (8.12 says what that run leaves marked). The [ET n] items ran in
-  Electron 45.8.1 itself, on Linux.
+- **Chromium 158 only.** The gate repeated a named part of the two spikes
+  (`docs/PLAN.md` Stage 1a). What it did not repeat, [PR Q1, Q2, Q5 to Q9]
+  here and [CV B1, B2, B3, B5] in 9.1, is UNVERIFIED on the pinned version
+  until a Stage 3 suite has shown the same thing inside the pinned Electron.
 - **Not on Windows, not on a GPU.** Neither the raster pipeline nor the viewer
-  has run on Windows or with a graphics card. The first Windows CI run
-  (section 15) exercised the toolchain shell, which contains neither.
-- **The PDF pipeline and the viewer have never run together.** The viewer
-  spike drew PNG tiles made by PyMuPDF; the raster spike never drew on screen.
-  The first build step that joins them must re-run the registration check of
-  [PR Q3] through the app's own tiles and engine ([FX 12] item 5).
-- pdf.js has never run under the app's CSP, from `app://`, reading a source
-  through `ptk://` with `Range` from inside a worker. `FontFace` loading inside
-  the worker under that CSP is untested.
-- The policy and the stream handler under the name `ptk:` (the spike used its
-  own scheme names; section 15). `eval` inside a worker ([ET 3] tried `eval`
-  in the page and `new Function` in a worker); the nested-worker probe of
-  8.12 checks it.
-- The pinned `canvasMaxAreaInBytes: 4 * 268435456` (8.10) has not been run:
-  the spike ran the default, `4 * 300e6` and `4 * 64e6` [PR Q5]. The
-  down-sampling rules were read in the source, and the unit test of 8.11 Q3
-  is what checks them.
+  has run on Windows or with a graphics card; the gate ran on the Linux build
+  machine with a software canvas. The first Windows CI run (section 15)
+  exercised the toolchain shell, which contains neither.
+- **Not in a packaged build.** The gate ran the unpackaged build. The
+  packaged-build tests of 8.12 (request log, policy header on every
+  response, withholding) have not run.
+- **The app's own pipeline and engine have never run together**, because
+  neither exists yet. In the gate the viewer spike's code drew tiles that
+  pdf.js had rendered in the gate's worker (9.1, [CV B4, B7]); that is the
+  first time pdf.js tiles were drawn on screen, and at scale factors 1, 1.25
+  and 2 every screen pixel equalled the level-0 pixel. It was the spike's
+  viewer and the gate's worker, not `src/engine` and `src/raster`, and no
+  truth mark was measured on screen. The first build step that joins the
+  two must re-run the registration check of [PR Q3] through the app's own
+  tiles and engine ([FX 12] item 5).
+- The pinned `canvasMaxAreaInBytes: 4 * 268435456` (8.10) was the option in
+  every render of the gate, the 276 MP fixture included (98/98 marks within
+  0.607 px at 300 DPI, the spike's value with the default). The gate did not
+  look at whether or where pdf.js down-sampled an image, so the
+  down-sampling rules stay as read in the source, and the unit test of
+  8.11 Q3 is what checks them.
 - The native-resolution rule (8.4 step 2) was reasoned from [PR Q3]
-  (bit-identical tiles at ratio 1); the detection code ran only as a probe
-  [PR Q3, `q03b`], never inside the pipeline.
-- That rewriting the orientation tag to 1 in the in-memory bytes (8.4) gives
-  stored order in Chromium 156 and for PNG `eXIf` (only JPEG was tried).
-- Capturing pdf.js warnings from the nested parse worker (8.10) — designed
-  from reading pdf.js, never run.
+  (bit-identical tiles at ratio 1, repeated by the gate at ratios 1 and
+  0.5); the detection code ran only as a probe [PR Q3, `q03b`], never inside
+  the pipeline.
+- The app's own code that rewrites the orientation tag (8.4): the gate
+  showed that rewritten bytes decode in stored order, with bytes its test
+  rewrote.
+- Warning capture for a damaged strip (8.12): the gate captured the warnings
+  of a withheld decoder only.
+- Colour management inside the pinned Electron (`qcms_bg.wasm`, `iccs/`),
+  and CMaps: no fixture asks for them (above).
 - Tiling an image above 200 MP end to end (decode alone was measured
   [PR Q5]); a per-block TIFF conversion from utif2's raw buffer.
 - Memory released by `page.cleanup()` between pages of one document (only
   `doc.destroy()` was measured [PR Q2]).
-- Parallel raster workers; the cost of `ptk://` range reads from a worker;
-  Windows disk and antivirus cost per tile file [ET 6].
+- Parallel raster workers; the cost of `ptk://` range reads from a worker
+  (the gate counted the reads, it did not time them); Windows disk and
+  antivirus cost per tile file [ET 6].
 - Soft masks, transfer functions and knockout groups are not applied in the
   worker (no SVG filters without a DOM) [PR Q4]; no fixture uses them; real
   CAD plots might.
@@ -1475,9 +1581,14 @@ Pinned **pdfjs-dist 6.5.438**, **utif2 4.1.0** and **pako 1.0.11** (exact
 versions, like every pin in section 15).
 
 `getDocument` options [PR 12]: `wasmUrl`, `cMapUrl` (+ `cMapPacked: true`),
-`standardFontDataUrl`, `iccUrl`, each a `URL` object (string URLs resolve
-against `window.location`, which a worker lacks [PR Q4]) pointing at
-`app://renderer/pdfjs/{wasm,cmaps,standard_fonts,iccs}/`; `useSystemFonts:
+`standardFontDataUrl`, `iccUrl`, each an absolute address **as text**, with
+its trailing slash (`new URL('/pdfjs/wasm/', self.location.origin).href`),
+pointing at `app://renderer/pdfjs/{wasm,cmaps,standard_fonts,iccs}/`.
+(Corrected after the Stage 1a gate, 8.1: this line said "each a `URL`
+object". pdf.js 6.5.438 takes a folder that is not a string as not given,
+without an error, and the page then renders blank. Only `url`, the address
+of a document, takes a `URL` object; a relative string there resolves
+against `window.location`, which a worker lacks [PR Q4].) `useSystemFonts:
 false` (same text on every machine; UNVERIFIED on Windows); `useWorkerFetch:
 true`; `ownerDocument: self`; a `CanvasFactory` on OffscreenCanvas with
 `willReadFrequently: true`; a `FilterFactory` that returns `'none'`; the nested
@@ -1496,7 +1607,10 @@ because 8.11 Q11 depends on it). `isEvalSupported: false` (pdf.js then never
 compiles font programs with `new Function`, whatever the CSP says) and
 `enableXfa: false` (stated explicitly). Both are in the bare slice, where
 pdf.js is first configured. A unit test asserts the whole options object,
-which covers both.
+which covers both. (Found by the Stage 1a gate, 8.1: pdfjs-dist 6.5.438 no
+longer has an `isEvalSupported` option and contains no `eval(` or
+`new Function(`; its type for the options object does not list the name.
+The gate passed it all the same, and pdf.js ignored it.)
 
 **Warning capture** (8.11 Q11). pdf.js reports decoder trouble only as
 `console.log('Warning: ...')` in whichever worker hit it [PR Q1]. Both workers
@@ -1508,8 +1622,13 @@ and forwards lines starting with `Warning:` to the raster worker (the parse
 worker posts `{ ptkWarning: text }` on its own port; pdf.js's message handler
 ignores messages without its source and target names). The raster worker
 runs one page or block at a time, so a warning belongs to the page or block
-being rendered. UNVERIFIED (designed from reading pdf.js); the withholding
-tests of 8.12 prove it.
+being rendered. It ran in the Stage 1a gate inside the pinned Electron, for
+a withheld decoder folder (8.1); the damaged-strip test of 8.12 has not run.
+The gate's set-up adds one step to the above: the parse worker posts
+`{ ptkReady: true }` when its dynamic import has finished, and the raster
+worker waits for that before it creates `PDFWorker({ port })`, so that
+pdf.js's first message cannot arrive before pdf.js listens (reasoned; the
+gate did not try it without the step).
 
 **Shipped files** (copied into the build, served from `app://renderer`):
 `build/pdf.mjs` (bundled into the raster worker), `build/pdf.worker.mjs` (its
@@ -1517,7 +1636,9 @@ own file, imported by `parseWorker.ts`), `wasm/` (`jbig2.wasm`, `openjpeg.wasm`,
 `qcms_bg.wasm` **and** the two `*_nowasm_fallback.js`), `cmaps/`,
 `standard_fonts/`, `iccs/` [PR Q1]. Not shipped: `pdf.sandbox.mjs`,
 `pdf.renderer.mjs`, `wasm/quickjs-eval.*`, `web/`, `legacy/`,
-`image_decoders/` — nothing requested them in any spike run (UNVERIFIED that
+`image_decoders/` — nothing requested them in any spike run, nor in the
+Stage 1a gate, whose build ships exactly this list (`scripts/pdfjs-assets.mjs`,
+which also copies pdf.js's `LICENSE`) (UNVERIFIED that
 nothing ever does; the packaged-build test in 8.12 is the gate).
 
 **Asset manifest**: the build writes `pdfjs/assets.json` listing path, size
@@ -1530,15 +1651,17 @@ no remote origin and needs `ptk:` in `connect-src` and `img-src` (section 15
 policy, which [ET 3] lists with the spike's scheme names). **No script
 evaluation from PDFs**: only the display layer is used (no annotation layer,
 no scripting, no XFA forms); `quickjs-eval` is not shipped; the CSP blocks
-`eval` in the page and `new Function` in a worker [ET 3]; `eval` inside a
-worker, and both inside the nested parse worker, are UNVERIFIED until the
-probe of 8.12 has run (8.1). Annotation appearance streams
+`eval` in the page and `new Function` in a worker [ET 3]; the Stage 1a gate
+showed `eval` and `new Function` blocked in the page, in the raster worker
+and in the nested parse worker, inside the pinned Electron (8.1); the
+packaged-build probe of 8.12 repeats it. Annotation appearance streams
 (stamps, redlines) are drawn as a viewer would, by pdf.js's default.
 
 **utif2** is a classic script that sets `self.UTIF`; the spike loaded it by
 fetching and evaluating its text [PR Q10], which the app's CSP forbids. It is
-bundled into the worker as a module import instead (UNVERIFIED that it bundles
-without changes).
+bundled into the worker as a module import instead (`import * as UTIF from
+'utif2'`); the Stage 1a gate did so, without changes to utif2, and decoded
+the G4 TIFF fixtures with it inside the pinned Electron (8.1).
 
 ### 8.11 Quiet failure modes and how each is detected
 
@@ -1572,6 +1695,8 @@ from the design review), "E" rows of encoding and file handling.
   repeats a named part of the spike checks (`docs/PLAN.md` 1a lists it). A
   result it does not repeat keeps the mark "Chromium 158 only" until a
   Stage 3 suite has shown the same thing inside the pinned Electron.
+  **That run happened on 2026-12-18, on the Linux build machine, and
+  passed** (`npm run gate`; outcome in 8.1, 9.1 and section 15).
 - Fixture matrix of section 14 through the **app's own** pipeline: marks found
   through tiles at every level, worst error within 1 px, as in [PR Q3]; the
   276 MP fixture `plan-arch-e-400dpi-jpeg.pdf` is the regression test for Q2,
@@ -1821,9 +1946,61 @@ pessimistic and are read for relative cost and for what scales badly.
 
 ### 9.1 What is verified and what is not
 
-**VERIFIED** (Linux, Chromium 158, no GPU, 1600 x 900 CSS viewport, ARCH E G4
-sheet 14,400 x 10,800 with PyMuPDF-made tiles, 5,000 seeded polylines =
-19,853 segments):
+The marks **[gate]** and **Chromium 158 only** are those of 8.1: the Stage 1a
+gate ran on 2026-12-18 inside the pinned Electron 45.8.1 (Chromium
+156.0.8078.157), on the Linux build machine, with a software canvas, and all
+of its checks passed.
+
+**VERIFIED inside the pinned Electron** (the gate: the viewer spike's own
+code, copied to `tests/gate/page/viewer/`, in the shell's window; the ARCH E
+G4 sheet, 14,400 x 10,800, drawn from tiles that **pdf.js rendered in the
+gate's worker**, where the spike used PyMuPDF-made tiles; 5,000 seeded
+polylines where a check draws geometry):
+
+- **[gate] [CV B4]** Backing store from `devicePixelContentBoxSize` + snapped
+  tile edges, at a real `--force-device-scale-factor`: 100 % of screen pixels
+  identical to level 0 at scale factors 1, 1.25 and 2; **99.8579 %** at 1.5
+  (0.1421 % grey pixels, no offset). The spike's analysis reported the 1.5
+  value to four decimals, 0.9986, and the gate's test compares at that
+  rounding; the unrounded value is the one written here. The two controls
+  behave as in the spike: without snapping 98.68-98.69 % at every scale
+  factor, and a backing store sized by rounding at 1.5 comes out one device
+  pixel off (99.5001 %).
+- **[gate] [CV B7]** Transform precision, 800,000 cases, zoom 2 %-1,600 %,
+  all rotations, computed inside the pinned Chromium with `core/view.ts`
+  itself and with the viewer's formulas (same result): screen → sheet →
+  screen worst 3.971e-11 CSS px, sheet → screen → sheet 6.007e-11, zoom
+  about the cursor 6.587e-11, 100,000 zoom and pan steps and back 2.414e-10.
+  Tiles and geometry stay registered under rotation: in 9 of 9 cases (90°,
+  180°, 270° at 37.5 %, 100 % and 400 %) the best alignment is no shift, and
+  0 % to 0.796 % of pixels differ by more than 40 levels (the spike: 0 to
+  0.8 %).
+- **[gate] [CV B6]** The input facts, with pointer input sent through the
+  DevTools protocol: a non-passive wheel listener zooms the sheet and the
+  page does not scroll (a passive one lets it scroll 200 px); Ctrl+wheel
+  reaches the listener and the page zoom stays 1; a touchpad pinch arrives as
+  31 Ctrl+wheel events and zooms the sheet; `preventDefault()` on
+  `pointerdown` suppresses the compatibility `mousedown`; a middle drag pans
+  exactly (error 1.3e-13 CSS px); with pointer capture a drag that leaves the
+  canvas keeps its moves and its `pointerup`, and without capture loses
+  them; Space+drag pans (100 px for 100 px) through 2 key repeats; a window
+  blur ends the Space pan; under load 61 coalesced samples arrive in one
+  `pointermove`. **One difference from the spike:** with a *passive* wheel
+  listener a pinch did not zoom the page (`visualViewport.scale` stayed 1;
+  headless Chromium 158 zoomed to 2.0). The shell does not call
+  `setVisualZoomLevelLimits` yet (9.11); why Electron behaved so was not
+  looked into. The engine's listener is non-passive either way.
+- **[gate]** The two input facts of 9.11, written anew as
+  `tests/gate/input-facts.spec.ts`: a press sent at (100.37, 200.61) gives
+  `pointerdown.clientX/Y` = 100.37000274658203, 200.61000061035156 and
+  `mousedown`, `click` and `offsetX` = 100, 200; on a double-click the
+  presses give `pointerdown.detail` 0 and 0, `mousedown.detail` 1 and 2.
+
+**VERIFIED on Chromium 158 only** (the viewer spike: Linux, headless
+Chromium 158, no GPU, 1600 x 900 CSS viewport, the same sheet with
+PyMuPDF-made tiles, 5,000 seeded polylines = 19,853 segments; not repeated
+by the gate):
+
 - Layered canvases + 1 device px strokes when zoomed out + CSS-transforming the
   geometry raster while moving: pan, wheel zoom and rubber band at fit ran at
   median 16.7 / p95 16.8 / worst 16.8 ms; the same with real CDP mouse input
@@ -1832,28 +2009,21 @@ sheet 14,400 x 10,800 with PyMuPDF-made tiles, 5,000 seeded polylines =
   64 MB budget); `<img>` ignored the budget (→ 785 MB at any budget) [CV B2].
 - Panning into unloaded tiles: no long task, no blank tile (after the fix in
   [CV 10] item 1) [CV B2].
-- Backing store from `devicePixelContentBoxSize` + snapped tile edges: 100 % of
-  pixels identical to the source at DPR 1, 1.25, 2; 99.86 % at 1.5 (with a real
-  `--force-device-scale-factor`) [CV B4].
-- Transform precision: screen → sheet → screen worst 4e-11 CSS px over
-  800,000 cases, zoom 2 %-1,600 %, all rotations, using `core/view.ts` itself
-  [CV B7]; tiles and geometry stay registered under rotation [CV B7].
-- Input facts in [CV B6] (wheel, pinch, middle drag, capture, Space, blur,
-  coalesced events).
+- Every result cited elsewhere as [CV B3] or [CV B5].
 
 **UNVERIFIED**:
-- **Nothing on Windows, on a GPU, or in Electron.** Windows middle-click
+- **Nothing on Windows or on a GPU.** Windows middle-click
   autoscroll, Windows precision-touchpad deltas, high-resolution wheel deltas,
   real 125 %/150 % display scaling, and Electron's zoom lock are untested
-  [CV B6, B4].
-- **Not on the pinned Chromium.** Everything above ran on Chromium 158; the
-  pinned Electron carries Chromium 156. It is UNVERIFIED on the pinned
-  version until the Stage 1a shell runs the viewer tests inside the pinned
-  Electron (8.1, 8.12). The same holds for the two input facts of 9.11 that
-  were checked for the design review (fractional pointer coordinates, click
-  count).
-- **The viewer never drew pdf.js tiles**: the raster pipeline and the viewer
-  have never run together (section 8.1).
+  [CV B6, B4]. The gate's scale factors were forced with a switch on a
+  virtual display, and its input was synthetic.
+- **Chromium 158 only.** [CV B1, B2, B3, B5] have not run on the pinned
+  Chromium 156; each is UNVERIFIED on the shipped version until a Stage 3
+  suite shows the same thing inside the pinned Electron (8.1, 8.12). No
+  frame time has been measured in Electron.
+- **`src/engine` has never drawn pdf.js tiles**: it does not exist yet. The
+  gate drew pdf.js tiles with the spike's viewer (above); the app's own
+  pipeline and engine have never run together (section 8.1).
 - How the 150 ms geometry lag while moving looks to a person [CV B1].
 - 4K monitors (cost grows with device pixels [CV B4]); the tile budget of 9.6
   at 4K is arithmetic, not measured.
@@ -2153,7 +2323,8 @@ All listeners are on the canvas host. Every check below is from [CV B6]
   a mouse, `click` or `dblclick` event or from `MouseEvent.offsetX`, which
   Chromium gives in whole pixels (VERIFIED in the design review, headless
   Chromium 158, Linux, synthetic input: `pointerdown` `clientX` 100.37, the
-  same press's `mousedown` 100). At a zoom of 0.125 one CSS pixel is 8 sheet
+  same press's `mousedown` 100; and again by the Stage 1a gate inside the
+  pinned Electron, Linux, 9.1). At a zoom of 0.125 one CSS pixel is 8 sheet
   pixels, so rounding could move a click by up to 4 sheet pixels.
 - **Primary-button presses** (mouse; bare slice): the tool's pointer-down is
   delivered from the compatibility `mousedown`, for its `detail` (the click
@@ -2192,7 +2363,8 @@ export interface ToolPointerEvent {
 ```
 
 Why `clickCount` is read from `mousedown`: VERIFIED in the design review
-(headless Chromium 158, Linux): on the second press of a double-click,
+(headless Chromium 158, Linux) and again by the Stage 1a gate inside the
+pinned Electron (Linux, 9.1): on the second press of a double-click,
 `pointerdown.detail` is 0 and `mousedown.detail` is 2. The double-click
 distance and time are therefore Windows' own settings, through Chromium's
 click count; how that behaves on Windows is UNVERIFIED until the end-to-end
@@ -2230,8 +2402,8 @@ untried option, caching geometry as sheet-space raster tiles [CV 10 item 5].
 |---|---|
 | Passive wheel listener: page scrolls, pinch zooms the UI [CV B6] | Registered once in `input.ts` with `passive: false`; e2e test checks page scroll 0 and `visualViewport.scale` 1 after wheel and pinch. |
 | `pointerdown.preventDefault()` on middle button swallows `mousedown` [CV B6] | Never called on a `pointerdown`, for any button (9.11); e2e test counts `mousedown`. |
-| Click count read from `PointerEvent.detail` is always 0, so a double-click adds a stub segment (VERIFIED in the design review, Chromium 158 headless, Linux) | `clickCount` from the press's `mousedown.detail` (9.11); e2e double-click tests (section 14 item 4). Bare slice. |
-| Position read from a mouse event is in whole CSS pixels, so every click is rounded (VERIFIED in the design review, Chromium 158 headless, Linux) | Positions only from `PointerEvent.clientX/Y`, unrounded (9.11); e2e test: a click at a fractional CSS position stores a vertex equal to `screenToSheet` of the unrounded position. Bare slice. |
+| Click count read from `PointerEvent.detail` is always 0, so a double-click adds a stub segment (VERIFIED in the design review, Chromium 158 headless, Linux, and by the Stage 1a gate inside the pinned Electron, Linux) | `clickCount` from the press's `mousedown.detail` (9.11); e2e double-click tests (section 14 item 4). Bare slice. |
+| Position read from a mouse event is in whole CSS pixels, so every click is rounded (VERIFIED in the design review, Chromium 158 headless, Linux, and by the Stage 1a gate inside the pinned Electron, Linux) | Positions only from `PointerEvent.clientX/Y`, unrounded (9.11); e2e test: a click at a fractional CSS position stores a vertex equal to `screenToSheet` of the unrounded position. Bare slice. |
 | Pan stuck on after release outside [CV B6] | Pointer capture; e2e drag released over the toolbar. |
 | Cancel loop cancels the never-blank fallback [CV 10] | Pinned tiles never cancelled; test hook counts tile positions drawn with no image of any level: must stay 0. |
 | `<img>` tiles ignore the memory budget [CV B2] | `ImageBitmap` only. |
@@ -2916,20 +3088,22 @@ of this section.
 | @playwright/test | 1.63.0 | the version preinstalled on the build machine |
 | immer | 11.2.14 | the core's only runtime library |
 | pdfjs-dist | 6.5.438 | PDF rendering in the raster worker (8.10); the version the raster spike ran |
-| utif2 | 4.1.0 | TIFF decoding (8.4); bundled into the raster worker as a module import, because the policy below forbids loading it any other way (8.10; UNVERIFIED that it bundles without changes) |
+| utif2 | 4.1.0 | TIFF decoding (8.4); bundled into the raster worker as a module import, because the policy below forbids loading it any other way (8.10; it bundled without changes in the Stage 1a gate, 8.1) |
 | pako | 1.0.11 | Deflate for utif2, which declares `^1.0.11`; pinned exactly, because it is part of the tile recipe (8.8). 1.0.11 is the version the raster spike's lockfile resolved |
 
-The last three were installed only in the raster spike so far; they join the
-app's own lockfile when the raster pipeline is built.
+The last three joined the app's own `devDependencies` and lockfile with the
+Stage 1a gate, at these pins (the lockfile entries carry the same integrity
+values as the raster spike's lockfile). So far only the gate's own build
+bundles them; the product build does from Stage 1b.
 
 - Plain Vite for the page plus esbuild for main and preload; not
   electron-vite (48 more packages and two defaults that break a sandboxed
   window, for no measured gain).
 - Every npm package is a `devDependency`: the bundlers put what the app needs
   into `dist/`, and electron-builder would otherwise copy `dependencies` into
-  the app a second time (260 KB against 8.6 MB of `app.asar`). (Decided, not
-  yet done in the root `package.json`, which still lists `immer` under
-  `dependencies`; it moves when the Stage 1a shell sets the final pins.)
+  the app a second time (260 KB against 8.6 MB of `app.asar`). (Done with the
+  Stage 1a shell: the root `package.json` has no `dependencies` block, and
+  `immer` is a `devDependency` at its pin.)
 - Electron 45 has no install script: `npx install-electron` is its own step
   after `npm ci`.
 
@@ -2956,9 +3130,11 @@ app's own lockfile when the raster pipeline is built.
   `https:`, `ws:` or `'unsafe-inline'` anywhere.
   `frame-ancestors` is in the header only; a `<meta>` tag ignores it. The
   spike verified this value in Electron 45.8.1 on Linux with its own two
-  scheme names where `ptk:` now stands [ET 3]; with `ptk:` it is UNVERIFIED
-  until the Stage 1a shell runs its start-up self-checks (`docs/PLAN.md`
-  Stage 1a).
+  scheme names where `ptk:` now stands [ET 3]. **With `ptk:` it is VERIFIED
+  in the pinned Electron 45.8.1 (Chromium 156.0.8078.157) on the Linux build
+  machine**: the Stage 1a gate ran the start-up self-checks in the shell's
+  own window on 2026-12-18 and all 24 passed ("The Stage 1a gate" below).
+  Not on Windows, and not in a packaged build.
 - Local files (drawing sources, tiles, thumbnails) reach the page through one
   privileged scheme, `ptk://`, served by a streaming `protocol.handle` handler
   behind the path guard: GET and HEAD only, byte ranges supported, every path
@@ -3072,6 +3248,38 @@ runner, or the owner's PC. Nothing has run on the owner's PC.
   tests; the Windows installer installing and uninstalling cleanly under
   Wine. Electron 45 does not start under Wine, so how the program behaves on
   Windows can only be shown on Windows.
+- **The Stage 1a gate (2026-12-18; the Linux build machine, no GPU, a
+  virtual display; the unpackaged build inside Electron 45.8.1, Chromium
+  156.0.8078.157).** `npm run gate` ran 13 tests and all 13 passed, in
+  8.1 minutes. It is not part of `npm run verify`. What it measured for the
+  raster pipeline is in 8.1 and for the viewer in 9.1. For this section it
+  ran the **start-up self-checks with `ptk:` in the policy**, from a page
+  that main loaded from `app://renderer` into the shell's window, **24 of
+  24 passed**:
+  - the preload bridge is there and frozen; the page has no Node
+    (`process`, `require`, `module`, `Buffer`, `global` all undefined); the
+    origin is `app://renderer` and a secure context;
+  - a module worker starts and imports pdf.js 6.5.438; WebAssembly runs on
+    the main thread (`instantiateStreaming`) and inside the worker;
+  - `eval` and `new Function` throw `EvalError` in the page, in the worker
+    and in the nested parse worker; an inline `<script>` does not run;
+  - `fetch` to an `https:` address is refused in the page and in the worker,
+    a remote `<img>` does not load, a `file:` address cannot be fetched, a
+    worker from a `blob:` address does not start, each with its policy
+    violation reported (`connect-src`, `img-src`, `worker-src`);
+  - a 2D canvas draws and reads back exact pixels, also at 4096 x 4096;
+  - `ptk:` works where the policy names it: `fetch` of a source from the
+    page and from inside the worker, whole (200) and by byte range (206,
+    `Content-Range: bytes 2-5/10692`), and an image element shows a
+    thumbnail;
+  - the policy arrives as a response header on both worker scripts and on
+    the page, and the page's header equals `src/shared/csp.ts`.
+
+  During the check main saw requests of two schemes only, `app:` and `ptk:`,
+  and cancelled none. These checks are test code under `tests/gate/`; the
+  program's own start-up self-test (8.11 Q1) is written in the bare slice.
+  Not checked by the gate: the packaged build, the proxy silence test with
+  `ptk:` traffic, anything on Windows.
 - **First Windows run (CI run 1-1, 2026-12-17; GitHub-hosted runner, Windows
   Server 2025 Datacenter 24H2, NTFS; results on the branch `ci-results`).**
   It ran the toolchain shell of the spike, which contains neither the raster

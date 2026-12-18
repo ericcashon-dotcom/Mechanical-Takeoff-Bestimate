@@ -1,7 +1,18 @@
 {
-  // Type-checks everything: src, tests and the Vitest config. Node typings are
-  // available here because tests and tooling may use Node. The pure domain core
-  // is checked a second time, without them, by tsconfig.core.json.
+  // The shared compiler options, and the list of the TypeScript projects.
+  //
+  //   npm run typecheck  checks each project below, one after the other (scripts/typecheck.mjs):
+  //
+  //   tsconfig.core.json   src/core alone, with neither DOM nor Node typings (the purity gate)
+  //   tsconfig.node.json   Node code: main process, preload, shared contract, scripts, tool configuration
+  //   tsconfig.web.json    everything that runs in the page (DOM, no Node typings)
+  //   tsconfig.test.json   unit tests (Vitest), which may import either kind
+  //   tsconfig.e2e.json    end-to-end tests (Playwright)
+  //
+  // This file has no input files of its own ("files": []); every project extends it for the
+  // options below and sets lib / types for its own world. Do not add an option here that
+  // src/core does not already satisfy (for example noUnusedLocals): the core is compiled
+  // under these options by every project that imports it.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],
@@ -19,5 +30,13 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "files": [],
+  // For editors only: which project a file belongs to. The command line does not build these.
+  "references": [
+    { "path": "./tsconfig.core.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.web.json" },
+    { "path": "./tsconfig.test.json" },
+    { "path": "./tsconfig.e2e.json" }
+  ]
 }

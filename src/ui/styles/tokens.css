@@ -1,0 +1,51 @@
+/*
+ * Design tokens (docs/ui-notes.md, "Look"). Every colour, size and time in the interface
+ * comes from here; component styles never write a raw colour.
+ */
+:root {
+  --ptk-font: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --ptk-font-size: 13px;
+  --ptk-font-size-small: 12px;
+  --ptk-font-size-large: 16px;
+  --ptk-font-size-title: 20px;
+
+  --ptk-bg: #f3f4f6;
+  --ptk-panel: #ffffff;
+  --ptk-border: #d9dce1;
+  --ptk-border-strong: #b9bec7;
+  --ptk-text: #1f2328;
+  --ptk-muted: #656d76;
+  --ptk-accent: #2563eb;
+  --ptk-accent-hover: #1d4fd7;
+  --ptk-accent-soft: #e8effd;
+  --ptk-on-accent: #ffffff;
+  --ptk-danger: #c62828;
+  --ptk-danger-hover: #a81f1f;
+  --ptk-danger-soft: #fdecec;
+  --ptk-warning-text: #92400e;
+  --ptk-warning-bg: #fff7e6;
+  --ptk-hover: #eceef1;
+  --ptk-pressed: #e1e4e8;
+  --ptk-canvas-surround: #3a3f47;
+  --ptk-on-surround: #c9ced6;
+  --ptk-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+  --ptk-backdrop: rgb(31 35 40 / 35%);
+
+  /* Takeoff colours: they must read on black-and-white linework. */
+  --ptk-run: #e11d8f;
+  --ptk-calibration: #f59e0b;
+  --ptk-measure: #0d9488;
+
+  --ptk-control-height: 28px;
+  --ptk-icon-size: 16px;
+  --ptk-radius: 4px;
+  --ptk-space-1: 4px;
+  --ptk-space-2: 8px;
+  --ptk-space-3: 12px;
+  --ptk-space-4: 16px;
+  --ptk-space-6: 24px;
+  --ptk-space-8: 32px;
+
+  /* The only animation: a short fade on notices and dialogs. */
+  --ptk-fade: 120ms;
+}

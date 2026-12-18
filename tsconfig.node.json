@@ -1,0 +1,14 @@
+{
+  // Node code: the Electron main process, the preload script, the contract they share with
+  // the page, build scripts and tool configuration. No DOM library: `document` or `window`
+  // in main-process code does not compile.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    // vite.config.ts imports ./src/shared/csp.ts with its extension (Vite's config loader needs it).
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/main", "src/preload", "src/shared", "scripts", "vite.config.ts", "vitest.config.ts"]
+}

@@ -1,0 +1,337 @@
+/* The shared controls of src/ui/common. */
+
+/* --- Button ------------------------------------------------------------------------- */
+.ptk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ptk-space-1);
+  height: var(--ptk-control-height);
+  padding: 0 var(--ptk-space-3);
+  border: 1px solid var(--ptk-border-strong);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  white-space: nowrap;
+  cursor: default;
+}
+.ptk-button:hover:not(:disabled) {
+  background: var(--ptk-hover);
+}
+.ptk-button:active:not(:disabled) {
+  background: var(--ptk-pressed);
+}
+.ptk-button:disabled {
+  color: var(--ptk-muted);
+  opacity: 0.6;
+}
+.ptk-button--primary {
+  border-color: var(--ptk-accent);
+  background: var(--ptk-accent);
+  color: var(--ptk-on-accent);
+}
+.ptk-button--primary:hover:not(:disabled),
+.ptk-button--primary:active:not(:disabled) {
+  border-color: var(--ptk-accent-hover);
+  background: var(--ptk-accent-hover);
+}
+.ptk-button--primary:disabled {
+  color: var(--ptk-on-accent);
+}
+.ptk-button--danger {
+  border-color: var(--ptk-danger);
+  background: var(--ptk-danger);
+  color: var(--ptk-on-accent);
+}
+.ptk-button--danger:hover:not(:disabled),
+.ptk-button--danger:active:not(:disabled) {
+  border-color: var(--ptk-danger-hover);
+  background: var(--ptk-danger-hover);
+}
+.ptk-button--quiet {
+  border-color: transparent;
+  background: transparent;
+}
+.ptk-button--large {
+  height: 40px;
+  padding: 0 var(--ptk-space-6);
+  font-size: var(--ptk-font-size-large);
+}
+.ptk-button--icon {
+  width: var(--ptk-control-height);
+  padding: 0;
+}
+
+.ptk-icon {
+  width: var(--ptk-icon-size);
+  height: var(--ptk-icon-size);
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ptk-icon--large {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1;
+}
+
+/* --- Tooltip ------------------------------------------------------------------------ */
+.ptk-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+.ptk-tooltip__bubble {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px var(--ptk-space-2);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-text);
+  color: var(--ptk-panel);
+  font-size: var(--ptk-font-size-small);
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.ptk-tooltip__bubble::after {
+  content: attr(data-tip);
+}
+.ptk-tooltip--start .ptk-tooltip__bubble {
+  left: 0;
+  translate: 0 0;
+}
+.ptk-tooltip--end .ptk-tooltip__bubble {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+}
+/* Shown after a short rest of the pointer, at once for the keyboard. Esc hides it (Tooltip.tsx). */
+.ptk-tooltip:hover:not(.ptk-tooltip--dismissed) .ptk-tooltip__bubble {
+  visibility: visible;
+  transition: visibility 0s 400ms;
+}
+.ptk-tooltip:focus-within:not(.ptk-tooltip--dismissed):has(:focus-visible) .ptk-tooltip__bubble {
+  visibility: visible;
+}
+
+/* --- TextField ---------------------------------------------------------------------- */
+.ptk-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-1);
+}
+.ptk-field__label {
+  font-weight: 600;
+}
+.ptk-field__optional {
+  color: var(--ptk-muted);
+  font-weight: 400;
+}
+.ptk-field__input {
+  height: var(--ptk-control-height);
+  padding: 0 var(--ptk-space-2);
+  border: 1px solid var(--ptk-border-strong);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.ptk-field__input:focus-visible {
+  border-color: var(--ptk-accent);
+  outline-offset: -1px;
+}
+.ptk-field--invalid .ptk-field__input {
+  border-color: var(--ptk-danger);
+}
+.ptk-field__error {
+  color: var(--ptk-danger);
+  font-size: var(--ptk-font-size-small);
+}
+.ptk-field__hint {
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size-small);
+}
+
+/* --- Dialog ------------------------------------------------------------------------- */
+.ptk-dialog {
+  width: min(440px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--ptk-border);
+  border-radius: 6px;
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  box-shadow: var(--ptk-shadow);
+  overflow: auto;
+}
+.ptk-dialog--wide {
+  width: min(600px, calc(100vw - 48px));
+}
+.ptk-dialog[open] {
+  animation: ptk-fade-in var(--ptk-fade) ease-out;
+}
+.ptk-dialog::backdrop {
+  background: var(--ptk-backdrop);
+}
+.ptk-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-4);
+  padding: var(--ptk-space-4) var(--ptk-space-6) var(--ptk-space-4);
+  margin: 0;
+}
+.ptk-dialog__title {
+  font-size: var(--ptk-font-size-large);
+  font-weight: 600;
+}
+.ptk-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-3);
+}
+.ptk-dialog__body p {
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-wrap: anywhere;
+}
+.ptk-dialog__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ptk-space-2);
+}
+.ptk-dialog__buttons-start {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ptk-space-2);
+}
+
+.ptk-error__details {
+  width: 100%;
+  height: 140px;
+  padding: var(--ptk-space-2);
+  border: 1px solid var(--ptk-border);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-bg);
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: var(--ptk-font-size-small);
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ptk-error__log {
+  color: var(--ptk-muted);
+}
+.ptk-error__copied {
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size-small);
+}
+
+/* Shown in place of the screen when the screen itself could not be drawn. */
+.ptk-crash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-3);
+  width: min(600px, calc(100vw - 48px));
+  margin: var(--ptk-space-8) auto;
+  padding: var(--ptk-space-6);
+  border: 1px solid var(--ptk-border);
+  border-radius: 6px;
+  background: var(--ptk-panel);
+}
+.ptk-crash__buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--ptk-space-2);
+}
+
+/* --- Notices ------------------------------------------------------------------------ */
+.ptk-notices {
+  position: fixed;
+  z-index: 20;
+  bottom: 40px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ptk-space-2);
+  width: min(640px, calc(100vw - 48px));
+  pointer-events: none;
+}
+.ptk-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ptk-space-2);
+  max-width: 100%;
+  padding: var(--ptk-space-2) var(--ptk-space-2) var(--ptk-space-2) var(--ptk-space-3);
+  border: 1px solid var(--ptk-border-strong);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+  box-shadow: var(--ptk-shadow);
+  pointer-events: auto;
+  animation: ptk-fade-in var(--ptk-fade) ease-out;
+  transition: opacity var(--ptk-fade) ease-out;
+}
+.ptk-notice--error {
+  border-color: var(--ptk-danger);
+  background: var(--ptk-danger-soft);
+}
+.ptk-notice--leaving {
+  opacity: 0;
+}
+.ptk-notice__text {
+  padding-top: 4px;
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-wrap: anywhere;
+}
+.ptk-notice--error .ptk-notice__icon {
+  color: var(--ptk-danger);
+  margin-top: 6px;
+}
+
+/* --- Context menu ------------------------------------------------------------------- */
+.ptk-menu {
+  position: fixed;
+  z-index: 40;
+  top: var(--ptk-menu-y, 0);
+  left: var(--ptk-menu-x, 0);
+  min-width: 160px;
+  padding: var(--ptk-space-1) 0;
+  margin: 0;
+  border: 1px solid var(--ptk-border-strong);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+  box-shadow: var(--ptk-shadow);
+  list-style: none;
+}
+.ptk-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--ptk-control-height);
+  padding: 0 var(--ptk-space-3);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+}
+.ptk-menu__item:hover:not(:disabled),
+.ptk-menu__item:focus-visible {
+  background: var(--ptk-accent-soft);
+  outline: none;
+}
+.ptk-menu__item:disabled {
+  color: var(--ptk-muted);
+}
+.ptk-menu__item--danger {
+  color: var(--ptk-danger);
+}

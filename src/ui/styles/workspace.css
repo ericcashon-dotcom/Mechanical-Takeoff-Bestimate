@@ -1,0 +1,119 @@
+/* The workspace frame: top bar, sheet rail, canvas host, status bar. */
+.ptk-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ptk-workspace__middle {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ptk-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ptk-space-2);
+  flex: none;
+  height: 44px;
+  padding: 0 var(--ptk-space-2);
+  border-bottom: 1px solid var(--ptk-border);
+  background: var(--ptk-panel);
+}
+.ptk-topbar__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--ptk-border);
+}
+.ptk-topbar__name {
+  min-width: 0;
+  padding: 0 var(--ptk-space-2);
+  font-size: var(--ptk-font-size);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ptk-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-2);
+  flex: none;
+  width: 184px;
+  padding: var(--ptk-space-3);
+  border-right: 1px solid var(--ptk-border);
+  background: var(--ptk-panel);
+  overflow: auto;
+}
+.ptk-rail__heading {
+  font-size: var(--ptk-font-size);
+  font-weight: 600;
+}
+.ptk-rail__empty {
+  color: var(--ptk-muted);
+}
+
+.ptk-canvas-host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  background: var(--ptk-canvas-surround);
+  overflow: hidden;
+}
+.ptk-canvas-host__empty {
+  color: var(--ptk-on-surround);
+  font-size: var(--ptk-font-size-large);
+}
+
+.ptk-statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ptk-space-4);
+  flex: none;
+  height: 26px;
+  padding: 0 var(--ptk-space-3);
+  border-top: 1px solid var(--ptk-border);
+  background: var(--ptk-panel);
+  color: var(--ptk-muted);
+}
+.ptk-statusbar__hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The test screen of the shared controls (src/ui/dev). */
+.ptk-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-4);
+  height: 100%;
+  padding: var(--ptk-space-6);
+  overflow: auto;
+}
+.ptk-controls__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ptk-space-2);
+}
+.ptk-controls__area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 320px;
+  height: 80px;
+  border: 1px dashed var(--ptk-border-strong);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+}
+.ptk-controls__field {
+  width: 320px;
+}

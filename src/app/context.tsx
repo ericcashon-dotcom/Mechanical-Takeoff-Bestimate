@@ -1,0 +1,48 @@
+/**
+ * The one module through which the app hands the user interface what it needs: the
+ * platform (chosen once at start-up, src/app/platform.ts) and the session store. Components
+ * import this file and src/platform/types, never a backend, and never test for Electron
+ * themselves (docs/ARCHITECTURE.md section 3).
+ */
+import { createContext, useContext, useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
+import type { Platform } from '../platform/types';
+import type { SessionState, SessionStore } from './session';
+
+export type { ErrorReport, Notice, ProjectList, Screen, SessionState, SessionStore } from './session';
+export { cannotOpenSentence } from './session';
+
+export interface AppServices {
+  readonly platform: Platform;
+  readonly session: SessionStore;
+  /** Where the log file is, for the "Something went wrong" dialog; null when the backend keeps none. */
+  readonly logLocation: string | null;
+  /** True under the test switch. For the test hook and the controls screen only. */
+  readonly testMode: boolean;
+}
+
+const ServicesContext = createContext<AppServices | null>(null);
+
+export function ServicesProvider(props: { services: AppServices; children: ReactNode }): ReactNode {
+  return <ServicesContext.Provider value={props.services}>{props.children}</ServicesContext.Provider>;
+}
+
+export function useServices(): AppServices {
+  const services = useContext(ServicesContext);
+  if (services === null) throw new Error('useServices was called outside ServicesProvider');
+  return services;
+}
+
+export function usePlatform(): Platform {
+  return useServices().platform;
+}
+
+/** The session state; the component renders again when it changes. */
+export function useSessionState(): SessionState {
+  const { session } = useServices();
+  return useSyncExternalStore(session.subscribe, session.getState);
+}
+
+export function useSession(): SessionStore {
+  return useServices().session;
+}

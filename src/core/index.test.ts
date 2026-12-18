@@ -40,11 +40,13 @@ const PUBLIC_API = [
   'turnDeg',
   'unrotatePoint90',
   // scale
+  'CALIBRATION_ERROR_WARN_PCT',
+  'CLICK_AIM_ERROR_CSS_PX',
   'MIN_CALIBRATION_BASELINE_PX',
   'SHORT_BASELINE_PX',
   'STANDARD_PAPER_SCALES',
   'STANDARD_SCALE_TOLERANCE_PCT',
-  'calibrationBaselineWarning',
+  'calibrationPrecision',
   'describePaperScale',
   'feetPerPixel',
   'sheetFeetPerPixel',
@@ -63,6 +65,7 @@ const PUBLIC_API = [
   'DEFAULT_TILE_SIZE',
   'ancestorTile',
   'chooseLevel',
+  'levelSize',
   'parseTileKey',
   'pyramidInfo',
   'tileKey',
@@ -87,6 +90,7 @@ const PUBLIC_API = [
   'createDocStore',
   // derive
   'calibrationImpact',
+  'distanceFt',
   'projectTotalFt',
   'runLengthFt',
   'runLengthPx',
@@ -99,6 +103,11 @@ const PUBLIC_API = [
   'newProjectDoc',
   'parseProjectFile',
   'serializeProjectFile',
+  'validateProjectDoc',
+  // names
+  'PROJECT_FOLDER_NAME_MAX_CHARS',
+  'isWindowsDeviceName',
+  'projectFolderName',
 ];
 
 describe('core public API', () => {
@@ -123,9 +132,11 @@ describe('CoreError', () => {
     expect(new core.CoreError('NON_FINITE', '').message).toBe('NON_FINITE');
   });
 
-  it('has 28 distinct codes', () => {
-    expect(core.CORE_ERROR_CODES).toHaveLength(28);
-    expect(new Set(core.CORE_ERROR_CODES).size).toBe(28);
+  it('has 29 distinct codes, INVALID_DOCUMENT among them (C7, C87)', () => {
+    expect(core.CORE_ERROR_CODES).toHaveLength(29);
+    expect(new Set(core.CORE_ERROR_CODES).size).toBe(29);
+    expect(core.CORE_ERROR_CODES).toContain('INVALID_DOCUMENT');
+    expect(new core.CoreError('INVALID_DOCUMENT').code).toBe('INVALID_DOCUMENT');
   });
 });
 
@@ -142,6 +153,9 @@ describe('core constants', () => {
     expect(core.CALIBRATION_EDGE_SLACK_PX).toBe(1);
     expect(core.MIN_CALIBRATION_BASELINE_PX).toBe(1);
     expect(core.SHORT_BASELINE_PX).toBe(200);
+    expect(core.CLICK_AIM_ERROR_CSS_PX).toBe(1);
+    expect(core.CALIBRATION_ERROR_WARN_PCT).toBe(0.25);
+    expect(core.PROJECT_FOLDER_NAME_MAX_CHARS).toBe(40);
     expect(core.STANDARD_SCALE_TOLERANCE_PCT).toBe(2);
     expect(core.MAX_PARSED_FEET).toBe(100000);
     expect(core.MAX_FORMAT_FEET).toBe(1e12);

@@ -13,13 +13,14 @@
  * | `ids` | 12-character ids and their generator |
  * | `units` | Feet-and-inches parsing and formatting |
  * | `geometry` | Distances, directions, segment math, bounds, quarter-turn rotation |
- * | `scale` | Calibration → feet per pixel; paper-scale naming |
+ * | `scale` | Calibration → feet per pixel; calibration precision; paper-scale naming |
  * | `view` | The view transform (sheet ⇄ screen), zooming, panning, fitting |
  * | `tiles` | Tile pyramid math |
  * | `commands` | Every document mutation, as named commands |
  * | `store` | The document store with undo and redo |
  * | `derive` | Derived quantities: lengths and totals |
- * | `projectFile` | New documents; writing, validating and migrating the project file |
+ * | `projectFile` | New documents; writing, validating and migrating the project file; the one check of a document |
+ * | `names` | Project folder names and the one test for a Windows device name |
  *
  * Within the core the modules depend on each other in one direction only, in
  * roughly the order of the table; there are no cycles.
@@ -35,8 +36,10 @@ export type { CoreErrorCode } from './errors';
 export { CALIBRATION_EDGE_SLACK_PX, MIN_SEGMENT_LENGTH_PX, ROTATIONS, SOURCE_KINDS, isIsoTimestamp } from './model';
 export type {
   Calibration,
+  DocValidationResult,
   Id,
   IsoTimestamp,
+  PdfPageRecord,
   Point,
   ProjectDoc,
   ProjectInfo,
@@ -77,16 +80,18 @@ export {
 export type { Bounds, ClosestPoint, Size } from './geometry';
 
 export {
+  CALIBRATION_ERROR_WARN_PCT,
+  CLICK_AIM_ERROR_CSS_PX,
   MIN_CALIBRATION_BASELINE_PX,
   SHORT_BASELINE_PX,
   STANDARD_PAPER_SCALES,
   STANDARD_SCALE_TOLERANCE_PCT,
-  calibrationBaselineWarning,
+  calibrationPrecision,
   describePaperScale,
   feetPerPixel,
   sheetFeetPerPixel,
 } from './scale';
-export type { PaperScaleDescription, PaperScaleKind, StandardPaperScale } from './scale';
+export type { CalibrationPrecision, PaperScaleDescription, PaperScaleKind, StandardPaperScale } from './scale';
 
 export {
   MAX_ZOOM,
@@ -106,6 +111,7 @@ export {
   DEFAULT_TILE_SIZE,
   ancestorTile,
   chooseLevel,
+  levelSize,
   parseTileKey,
   pyramidInfo,
   tileKey,
@@ -133,10 +139,11 @@ export {
 export type { Command, CommandType, CreateRunArgs, ImportSheetsArgs, NewSheet, ProjectInfoPatch } from './commands';
 
 export { createDocStore } from './store';
-export type { DispatchOptions, DocStore, StoreListener } from './store';
+export type { DispatchOptions, DocStore, DocStoreOptions, StoreListener } from './store';
 
 export {
   calibrationImpact,
+  distanceFt,
   projectTotalFt,
   runLengthFt,
   runLengthPx,
@@ -152,6 +159,7 @@ export {
   newProjectDoc,
   parseProjectFile,
   serializeProjectFile,
+  validateProjectDoc,
 } from './projectFile';
 export type {
   Migration,
@@ -163,3 +171,5 @@ export type {
   ProjectFileView,
   SheetViewState,
 } from './projectFile';
+
+export { PROJECT_FOLDER_NAME_MAX_CHARS, isWindowsDeviceName, projectFolderName } from './names';

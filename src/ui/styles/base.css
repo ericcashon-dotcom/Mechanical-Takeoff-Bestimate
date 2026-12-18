@@ -1,0 +1,85 @@
+/* Page-wide rules. Class names: .ptk-<block>__<element>--<modifier>. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ptk-bg);
+  color: var(--ptk-text);
+  font-family: var(--ptk-font);
+  font-size: var(--ptk-font-size);
+  line-height: 1.4;
+  /* A desktop tool: the page itself never scrolls and text is not selected by a stray drag. */
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ptk-accent);
+  outline-offset: 1px;
+}
+
+/* Numbers the user compares (lengths, totals). */
+.ptk-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ptk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Shown by index.html until the program has started: the window is never blank. */
+.ptk-boot {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size-large);
+}
+
+.ptk-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+@keyframes ptk-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
