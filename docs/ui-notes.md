@@ -200,7 +200,7 @@ files only; the drop wording and image files are later in Phase 1.)
 - This sheet: one row per run — "Run 3" (the run's stored number: it never
   changes and is never reused on that sheet, so deleting Run 2 leaves Run 3
   as Run 3; stored ids are never shown), segment count, length as `42'-6"`
-  and `42.50 ft`. Clicking a row highlights the run on the canvas, whatever
+  (feet and inches only; decimal feet are never shown). Clicking a row highlights the run on the canvas, whatever
   tool is active, and the highlight stays until another row is clicked, the
   same row is clicked again or the sheet changes; it does not change the
   selection or the tool. Hovering a row highlights its run only while the
@@ -224,19 +224,21 @@ files only; the drop wording and image files are later in Phase 1.)
   straight across or straight up and down is best)" → "Click the other end" ;
   Draw: "Click to start a run" → "Click to add a segment · double-click or
   Enter to finish · Esc to stop".
-- Cursor position in feet from the sheet's top-left once calibrated.
+- Cursor position in feet and inches from the sheet's top-left once calibrated.
 - Zoom percent. Sharpening progress for the open sheet when in progress.
 
 ## Dialogs and notices
 
 - **Calibrate distance**: opens after the second click, near the line without
   covering it. Field label "Real distance between the two points"; placeholder
-  `e.g. 40' 6"  or  40-6  or  40.5`; below it the live reading
-  `= 40'-6"  (40.500 ft)` (decimal feet to three places here, as in
+  `e.g. 40' 6"  or  40-6`  (a decimal such as `40.5` is also accepted, as
+  decimal feet); below it the live reading
+  `= 40'-6"` (feet and inches only: the owner decided on 2026-12-18 that
+  decimal feet are never shown; a typed `40.5` reads back as `= 40'-6"`,
   `ARCHITECTURE.md` section 5) or the reason it cannot be read. The live reading is
   in larger type than the input. In order below it:
   - When `parseHint` gives a hint, a muted line (`cal-parse-hint`): "Read as
-    10.11 ft (10'-1 5/16"). If you meant 10 ft 11 in, type 10-11." Enter still
+    10'-1 5/16". If you meant 10 ft 11 in, type 10-11." Enter still
     applies what the live reading shows. (Later in Phase 1.)
   - A muted line: "This scale applies to everything on this sheet. For an
     enlarged plan drawn at another scale, add the page again as its own sheet

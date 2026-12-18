@@ -342,7 +342,9 @@ is matched to the nearest standard architectural (3", 1-1/2", 1", 3/4", 1/2",
 when within 2 %, with a muted detail such as `1.9 % off` when more than
 `DEVIATION_SHOWN_ABOVE_PCT` (0.5 %, provisional) off; the muted detail is
 optional and is dropped if Phase 1 runs long. Otherwise it is shown as
-`≈ 1" = 9.31 ft (not a standard scale)`. The check says where its resolution
+`≈ 1" = 9'-4" (not a standard scale)` (feet and inches to the nearest inch;
+scale names are imperial only, owner decision OD2: no metric and no ratio
+scales). The check says where its resolution
 came from (`from`): the PDF's page size, or the resolution stated in the image
 file.
 
@@ -358,33 +360,40 @@ that is fine. It is a sanity display only and never feeds a calculation. The
 user interface uses one vocabulary: the action is "Calibrate", the state is
 "Scale" or "No scale".
 
-**Feet-and-inches input** (`core/units.ts`). One text field, parsed to decimal
-feet, and echoed back before it is accepted. Accepted forms:
+**Feet-and-inches input** (`core/units.ts`). **Owner decision, 2026-12-18:
+lengths are shown in feet and inches, never in decimal feet, and scales are
+imperial.** The owner types feet and inches; a typed decimal is also
+accepted, as decimal feet. One text field, echoed back in feet and inches
+before it is accepted. (Inside the program a length is one number of feet;
+that number is never shown.) Accepted forms:
 
 | Typed | Means |
 |---|---|
-| `40` · `40'` · `40 ft` · `40.5` · `40.5'` | feet (a bare number is feet) |
+| `40` · `40'` · `40 ft` | feet (a bare number is feet) |
+| `10.5` · `125.50'` · `40.5 ft` | decimal feet, shown back as feet and inches (10'-6", 125'-6", 40'-6"); never read as feet.inches |
 | `6"` · `6 in` · `6.5"` · `6 1/2"` | inches |
 | `40' 6"` · `40'-6"` · `40'6` · `40 6` · `40-6` | feet and inches |
 | `40' 6 1/2"` · `40'-6 1/2"` · `40 6 1/2` · `40-6-1/2` | feet, inches, fraction |
 
 Typographic quotes (’ ′ ” ″) are normalised. Rejected with a reason: empty,
 zero or negative, inches ≥ 12 when feet are given, fraction denominators that
-are zero, anything left unparsed. The dialog shows the parse live as
-`= 40'-6 1/2"  (40.542 ft)` so a misread is visible before it is applied.
-A bare number is always read as feet. When a bare number with no mark could
-have been meant as inches (`10.11` or `40.5`, where the digits after the point
-are 1 to 11, or a whole number from 1 to 11), `parseHint` (`core/units.ts`)
-gives a muted, non-blocking line under the live reading, for example "Read as
-10.11 ft (10'-1 5/16"). If you meant 10 ft 11 in, type 10-11." or "Read as
-6 ft. If you meant 6 inches, type 6"." The live reading is shown larger than
-the input. No second Enter is needed. (The hint is later in Phase 1.) How
-lengths are usually typed waits on the owner; until they answer, the design
-assumes a bare number is feet (16.10).
+are zero, anything left unparsed, and decimal feet mixed with inches
+(`40.5' 6"`). The dialog shows the parse live in feet and inches only, as
+`= 40'-6 1/2"`, larger than the input, so a misread is visible before it is
+applied; the read-back is in the bare slice. A bare number is always read
+as feet, and a decimal as decimal feet (`10.5` is 10'-6"; it is never read
+as 10 ft 5 in). When a bare number with no mark could have been meant as
+inches (`10.11`, where the digits after the point are 1 to 11, or a whole
+number from 1 to 11), `parseHint` (`core/units.ts`) gives a muted,
+non-blocking line under the live reading, for example "Read as 10'-1 5/16".
+If you meant 10 ft 11 in, type 10-11." or "Read as 6'-0". If you meant 6
+inches, type 6"." No second Enter is needed. (The hint is later in
+Phase 1.) The exact rules are in `core-notes.md`, owner decision OD1.
 
 **Output.** Canvas labels and the heads-up readout use feet-and-inches rounded
 to the nearest inch (`12'-6"`), carrying correctly (`11'-11.6"` → `12'-0"`).
-Lists show feet-and-inches plus decimal feet to two places.
+Lists and totals show feet-and-inches. Decimal feet are never shown on
+screen (owner decision OD1).
 
 ---
 
@@ -2655,7 +2664,7 @@ button. Never blank: with no projects it explains what to do first.
 | Top toolbar | Back to Home ("← Projects"); the project name, edited in place (click to rename; it is the `updateProjectInfo` command, so undoable and saved like any change, section 6; later in Phase 1, the bare slice only shows the name); tools (Select, Pan, Calibrate, Draw, Measure); rotate; fit; undo / redo (tooltip "Undo Draw run"; when the entry changed another sheet, "Undo Draw run (P-102)"; from `undoTarget` / `redoTarget`, section 6; later in Phase 1); scale readout for the current sheet ("Scale" or "No scale", section 10; the scale name comes with the paper-scale check, later in Phase 1, section 5); save state. Material, size, system controls arrive in Phase 2. |
 | Centre canvas | The sheet with takeoff drawn over it. Drag-and-drop of files imports them (later in Phase 1; a drop is checked in main, section 12). |
 | Right panel | "Lengths": every run on the current sheet with its length, the sheet total, and a toggle to project total. Clicking a row highlights the run until another row is clicked, the same row is clicked again or the sheet changes; hovering a row highlights its run only while the pointer is on it (ui-notes; how long a click's highlight stays is the default assumed). (This list stays: it becomes the spec's per-sheet item list and keeps its test ids. The Phase 2 running tally is a second view in the same panel.) |
-| Status bar | Cursor position in feet from the sheet origin once calibrated, zoom %, a one-line hint for the active tool, raster progress ("Sharpening 43 %") and import progress ("Adding <file name>: page N of M", 8.9). |
+| Status bar | Cursor position in feet and inches from the sheet origin once calibrated, zoom %, a one-line hint for the active tool, raster progress ("Sharpening 43 %") and import progress ("Adding <file name>: page N of M", 8.9). |
 
 Not in Phase 1, with no change to stored data: the Project info dialog
 (taken off by, notes), the hover preview of a sheet, and the items the rows
@@ -3551,7 +3560,7 @@ the default the design assumes until they answer, and what the answer blocks.
 | Topic | Default assumed until they answer | Blocks |
 |---|---|---|
 | How programs get onto the owner's work PC (install route) | The unsigned per-user installer (section 15) | Handing over the bare slice |
-| How lengths are usually typed, and whether a scale is ever set from an inches-only dimension | A bare number is feet, with the hint of section 5 | End of Phase 1; best known before the bare slice is handed over, because the slice already reads typed lengths |
+| Whether a scale is ever set from an inches-only dimension (how lengths are typed is **answered**, 2026-12-18: the owner types feet and inches; a typed decimal is accepted as decimal feet; everything is shown in feet and inches; section 5) | A bare number is feet, with the hint of section 5 | End of Phase 1; best known before the bare slice is handed over, because the slice already reads typed lengths |
 | Real scanned sheets to test on, and the tolerance the owner accepts (A13) | 0.25 % or 1 inch, whichever is larger (provisional; `DIRECTION.md`) | End of Phase 1 |
 | Where job files are kept, and whether a job is ever open on two computers | One default projects folder on this PC; no OneDrive label, no notice about foreign project files, no lock file (sections 7 and 11) | End of Phase 1 (label, notice); the folder choice and the lock of 16.7 |
 | Whether the printed scale is asked for at calibration, and which scale to show for a reduced print | Only the scale worked out from the file's page size is shown (section 5) | End of Phase 1 |
