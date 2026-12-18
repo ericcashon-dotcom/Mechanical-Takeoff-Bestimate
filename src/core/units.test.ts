@@ -232,7 +232,23 @@ describe('parseFeetInches: numbers (step 3)', () => {
     expect(feetOf('1,250.5')).toBe(1250.5);
     expect(feetOf('1,250.75 ft')).toBe(1250.75);
     expect(feetOf("1,250' 6\"")).toBe(1250.5);
-    expect(feetOf('001,250')).toBe(1250);
+  });
+
+  it('a grouped number does not start with 0: a decimal comma is never read as thousands (C111)', () => {
+    // "0,500" is half a foot with a decimal comma; read as a grouped number it was 500 ft
+    for (const text of ['0,500', '0,250', '00,500', '000,006', '0,000', '0,500.5', '001,250', '01,250', '0,001,250']) {
+      expect(codeOf(text), text).toBe('NOT_A_LENGTH');
+      expect(codeOf(`${text}'`), text).toBe('NOT_A_LENGTH');
+      expect(codeOf(`${text} 6`), text).toBe('NOT_A_LENGTH');
+    }
+    // the first group may be one, two or three digits, the first of them 1 to 9
+    expect(feetOf('1,000')).toBe(1000);
+    expect(feetOf('10,000')).toBe(10000);
+    expect(feetOf('100,000')).toBe(100000);
+    expect(feetOf('9,099')).toBe(9099);
+    // an ungrouped number keeps its leading zeros
+    expect(feetOf('0500')).toBe(500);
+    expect(feetOf('007')).toBe(7);
   });
 
   it('refuses malformed numbers', () => {
@@ -580,6 +596,118 @@ describe('parseFeetInches: totality', () => {
       }),
       { numRuns: 5000 },
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Owner decision OD1 (2026-12-18, final): a typed decimal is decimal feet and
+// is shown back in feet and inches. The parser was not changed for it; these
+// tests hold it where it is. The two wordings withdrawn the same day (the
+// digits after the point read as inches, and every decimal point refused)
+// must never come back.
+// ---------------------------------------------------------------------------
+
+describe('parseFeetInches: a typed decimal is decimal feet, shown back in feet and inches (OD1)', () => {
+  it('reads the examples of the decision', () => {
+    expect(parseFeetInches('10.5')).toStrictEqual({ ok: true, feet: 10.5, normalized: `10'-6"` });
+    expect(parseFeetInches('125.50')).toStrictEqual({ ok: true, feet: 125.5, normalized: `125'-6"` });
+    expect(parseFeetInches("125.50'")).toStrictEqual({ ok: true, feet: 125.5, normalized: `125'-6"` });
+    // 0.11 ft is 1.32 in, which is 21.12 sixteenths: 21 sixteenths, 1 5/16 in
+    expect(parseFeetInches('10.11')).toStrictEqual({ ok: true, feet: 10.11, normalized: `10'-1 5/16"` });
+  });
+
+  it('never reads the digits after the point as inches', () => {
+    expect(feetOf('10.11')).toBe(10.11);
+    expect(feetOf('10.11')).not.toBe(10 + 11 / 12);
+    expect(feetOf('40.5')).toBe(40.5);
+    expect(feetOf('40.5')).not.toBe(40 + 5 / 12);
+    expect(feetOf('10.06')).toBe(10.06);
+    expect(feetOf('10.06')).not.toBe(10.5);
+    // the same length typed the owner's way and as a decimal
+    for (const text of ['10-6', `10' 6"`, '10 6', '126"', '10.5', '10.50', "10.5'", '10.5 ft']) {
+      expect(parseFeetInches(text), text).toStrictEqual({ ok: true, feet: 10.5, normalized: `10'-6"` });
+    }
+  });
+
+  it('refuses nothing for having a decimal point, and has no code for it', () => {
+    for (const text of ['10.12', '40.99', '40.125', '40.0625', '10.0', '.25', '0.5', '1,250.75', '99999.9999']) {
+      expect(codeOf(text), text).toBe('(accepted)');
+    }
+    expect(Object.keys(PARSE_ERROR_MESSAGES)).toStrictEqual([
+      'EMPTY',
+      'NOT_A_LENGTH',
+      'NEGATIVE',
+      'ZERO',
+      'INCHES_OUT_OF_RANGE',
+      'BAD_FRACTION',
+      'MIXED_DECIMAL_FEET',
+      'AMBIGUOUS',
+      'TOO_LARGE',
+    ]);
+    // decimal feet followed by inches is still the one refusal that mentions a decimal
+    expect(codeOf(`10.5' 6"`)).toBe('MIXED_DECIMAL_FEET');
+    expect(codeOf('10.5 6')).toBe('MIXED_DECIMAL_FEET');
+  });
+
+  it('reads every decimal of up to 4 places as exactly that many feet, and shows it without a decimal point (C99)', () => {
+    // whole feet 0 to 100,000 and up to four digits after the point; above 0 and at most 100,000 ft
+    const typed = fc
+      .tuple(
+        fc.oneof(fc.integer({ min: 0, max: 100000 }), fc.integer({ min: 0, max: 12 }), fc.constantFrom(0, 999, 1000, 99999, 100000)),
+        fc.array(fc.constantFrom(...'0123456789'), { minLength: 1, maxLength: 4 }).map((digits) => digits.join('')),
+        fc.constantFrom('', "'", ' ft', 'ft', ' feet'),
+        fc.boolean(),
+        fc.boolean(),
+      )
+      .map(([whole, decimals, mark, grouped, leadingZero]) => {
+        const wholeText = grouped ? whole.toLocaleString('en-US') : String(whole);
+        const numberText = whole === 0 && !leadingZero ? `.${decimals}` : `${wholeText}.${decimals}`;
+        return { text: numberText + mark, value: Number(`${whole}.${decimals}`) };
+      });
+    fc.assert(
+      fc.property(typed, ({ text, value }) => {
+        const result = parseFeetInches(text);
+        if (value === 0) {
+          expect(result, text).toMatchObject({ ok: false, code: 'ZERO' });
+          return;
+        }
+        if (value > MAX_PARSED_FEET) {
+          expect(result, text).toMatchObject({ ok: false, code: 'TOO_LARGE' });
+          return;
+        }
+        expect(result.ok, text).toBe(true);
+        if (!result.ok) return;
+        expect(result.feet, text).toBe(value); // exactly Number(text), commas and mark removed
+        expect(result.normalized, text).not.toContain('.');
+        expect(result.normalized, text).not.toContain('ft');
+        expect(result.normalized, text).toBe(formatFeetInches(value, { precision: 1 / 16 }));
+      }),
+      { numRuns: 20000 },
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// C107: two readings that follow from the rules and stay as they are
+// ---------------------------------------------------------------------------
+
+describe('parseFeetInches: a space before the point, and a comma (C107)', () => {
+  it('"10 .5" is two numbers, 10 ft and 0.5 in; the read-back shows it', () => {
+    // C20 accepts `.5` as a number and two bare numbers are feet and inches, as `40'.6` is 40 ft 0.6 in (C21)
+    expect(parseFeetInches('10 .5')).toStrictEqual({ ok: true, feet: 10 + 0.5 / 12, normalized: `10'-0 1/2"` });
+    expect(parseFeetInches("10'.5")).toStrictEqual({ ok: true, feet: 10 + 0.5 / 12, normalized: `10'-0 1/2"` });
+    expect(feetOf('10 .5')).not.toBe(10.5);
+    // the other slips of the space bar around a point are not lengths at all
+    for (const text of ['10. 5', '10 . 5', '10..5', '10.5.']) expect(codeOf(text), text).toBe('NOT_A_LENGTH');
+    // and a decimal first number with a second number after it is refused, not guessed
+    expect(codeOf('.5 6')).toBe('MIXED_DECIMAL_FEET');
+  });
+
+  it('"10,500" is ten thousand five hundred feet: a comma only ever groups thousands', () => {
+    expect(parseFeetInches('10,500')).toStrictEqual({ ok: true, feet: 10500, normalized: `10500'-0"` });
+    expect(parseFeetInches('10,500.5')).toStrictEqual({ ok: true, feet: 10500.5, normalized: `10500'-6"` });
+    // a comma is never a decimal point
+    for (const text of ['10,5', '10,50', '10,5000', '1,0.5', ',5', '10,']) expect(codeOf(text), text).toBe('NOT_A_LENGTH');
   });
 });
 

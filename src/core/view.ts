@@ -33,8 +33,9 @@
  * - Points and other numbers: finite, else `NON_FINITE`.
  *
  * `NON_FINITE` is checked first, and is also thrown when a result would
- * overflow. No result contains `-0`. Results are new objects; arguments are
- * never modified.
+ * overflow. No result contains `-0`: a view whose rotation is `-0` is a valid
+ * view at rotation 0 (`-0 === 0`), and the result carries `0`. Results are
+ * new objects; arguments are never modified.
  */
 
 import { finiteResult, isFiniteNumber, isRotation, plusZero, requireFinite, requireFinitePoint } from './checks';
@@ -84,6 +85,14 @@ function requireFiniteSize(size: Size, functionName: string): void {
   if (!isFiniteNumber(size.width) || !isFiniteNumber(size.height)) {
     throw new CoreError('NON_FINITE', `${functionName}: a width and a height must be finite numbers`);
   }
+}
+
+/**
+ * The rotation as a result carries it: a `-0` (which is a valid rotation 0,
+ * because `-0 === 0`) becomes `0`, so no result contains `-0`.
+ */
+function rotationOut(rotation: Rotation): Rotation {
+  return rotation === 0 ? 0 : rotation;
 }
 
 /** `INVALID_ROTATION` unless `rotation` is 0, 90, 180 or 270. */
@@ -327,13 +336,13 @@ export function zoomAt(view: View, viewport: Size, screenPoint: Point, factor: n
 
   const newZoom = Math.min(Math.max(view.zoom * factor, limits.min), limits.max);
   if (newZoom === view.zoom) {
-    return { zoom: view.zoom, rotation: view.rotation, cx: plusZero(view.cx), cy: plusZero(view.cy) };
+    return { zoom: view.zoom, rotation: rotationOut(view.rotation), cx: plusZero(view.cx), cy: plusZero(view.cy) };
   }
   const s = screenToSheet(view, viewport, screenPoint); // the sheet point under the cursor; it stays there
   const k = view.zoom / newZoom;
   return {
     zoom: newZoom,
-    rotation: view.rotation,
+    rotation: rotationOut(view.rotation),
     cx: finiteResult(s.x + (view.cx - s.x) * k, 'zoomAt: cx'),
     cy: finiteResult(s.y + (view.cy - s.y) * k, 'zoomAt: cy'),
   };
@@ -401,7 +410,7 @@ export function panBy(view: View, dxScreen: number, dyScreen: number): View {
   }
   return {
     zoom: view.zoom,
-    rotation: view.rotation,
+    rotation: rotationOut(view.rotation),
     cx: finiteResult(view.cx - rx, 'panBy: cx'),
     cy: finiteResult(view.cy - ry, 'panBy: cy'),
   };
@@ -516,7 +525,7 @@ export function fitView(sheetSize: Size, viewport: Size, rotation: Rotation, pad
   const zoom = Math.min(availW / sw, availH / sh, MAX_ZOOM);
   return {
     zoom: finiteResult(zoom, 'fitView: zoom'),
-    rotation,
+    rotation: rotationOut(rotation),
     cx: finiteResult(sheetSize.width / 2, 'fitView: cx'),
     cy: finiteResult(sheetSize.height / 2, 'fitView: cy'),
   };
@@ -591,7 +600,7 @@ export function clampView(view: View, viewport: Size, sheetSize: Size): View {
 
   return {
     zoom: view.zoom,
-    rotation: view.rotation,
+    rotation: rotationOut(view.rotation),
     cx: plusZero(Math.min(Math.max(view.cx, 0), sheetSize.width)),
     cy: plusZero(Math.min(Math.max(view.cy, 0), sheetSize.height)),
   };

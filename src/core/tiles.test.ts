@@ -13,6 +13,7 @@ import {
   DEFAULT_TILE_SIZE,
   ancestorTile,
   chooseLevel,
+  levelSize,
   parseTileKey,
   pyramidInfo,
   tileKey,
@@ -156,6 +157,109 @@ describe('pyramidInfo', () => {
     expect(first).not.toBe(second);
     expect(first.levels).not.toBe(second.levels);
   });
+});
+
+describe('levelSize (C86)', () => {
+  it('gives the documented examples', () => {
+    expect(levelSize(14400, 10800, 0)).toEqual({ width: 14400, height: 10800 });
+    expect(levelSize(14400, 10800, 5)).toEqual({ width: 450, height: 338 });
+    expect(levelSize(14400, 10800, 6)).toEqual({ width: 225, height: 169 });
+    expect(levelSize(14400, 10800, 14)).toEqual({ width: 1, height: 1 });
+    expect(levelSize(14400, 10800, 5000)).toEqual({ width: 1, height: 1 });
+    expect(levelSize(1001, 700, 1)).toEqual({ width: 501, height: 350 });
+  });
+
+  it('equals the width and height of every level pyramidInfo lists', () => {
+    for (const [width, height, tileSize] of [
+      [14400, 10800, 512],
+      [1001, 700, 256],
+      [513, 100, 512],
+      [1, 1, 512],
+      [7, 99999, 64],
+      [2 ** 53 - 1, 3, 512],
+    ] as const) {
+      const info = pyramidInfo(width, height, tileSize);
+      for (const level of info.levels) {
+        expect(levelSize(width, height, level.level)).toEqual({ width: level.width, height: level.height });
+      }
+    }
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 200000 }),
+        fc.integer({ min: 1, max: 200000 }),
+        fc.constantFrom(1, 7, 256, 512),
+        (width, height, tileSize) => {
+          const info = pyramidInfo(width, height, tileSize);
+          for (const level of info.levels) {
+            expect(levelSize(width, height, level.level)).toStrictEqual({ width: level.width, height: level.height });
+          }
+        },
+      ),
+    );
+  });
+
+  it('level 0 is the raster size', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 2 ** 53 - 1 }), fc.integer({ min: 1, max: 2 ** 53 - 1 }), (width, height) => {
+        expect(levelSize(width, height, 0)).toStrictEqual({ width, height });
+        expect(levelSize(width, height, -0)).toStrictEqual({ width, height });
+      }),
+    );
+  });
+
+  it('above maxLevel each step is ceil of half the one below, down to 1 x 1', () => {
+    // the thumbnail level of a 48 x 36 in sheet at 300 dpi: the smallest k with both sides at most 256
+    const { maxLevel } = pyramidInfo(14400, 10800);
+    expect(maxLevel).toBe(5);
+    expect(levelSize(14400, 10800, maxLevel + 1)).toEqual({ width: 225, height: 169 });
+
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 2 ** 53 - 1 }),
+        fc.integer({ min: 1, max: 2 ** 53 - 1 }),
+        fc.integer({ min: 1, max: 80 }),
+        (width, height, k) => {
+          const below = levelSize(width, height, k - 1);
+          expect(levelSize(width, height, k)).toStrictEqual({
+            width: Math.ceil(below.width / 2),
+            height: Math.ceil(below.height / 2),
+          });
+        },
+      ),
+    );
+  });
+
+  it('a large level is 1 x 1, never 0, however large', () => {
+    for (const k of [53, 54, 100, 1023, 1024, 1025, 5000, 2 ** 31, 2 ** 53 - 1, 1e300, Number.MAX_VALUE]) {
+      expect(levelSize(2 ** 53 - 1, 2 ** 53 - 1, k)).toStrictEqual({ width: 1, height: 1 });
+      expect(levelSize(1, 1, k)).toStrictEqual({ width: 1, height: 1 });
+    }
+    expect(levelSize(2 ** 53 - 1, 1, 52)).toStrictEqual({ width: 2, height: 1 });
+    expect(levelSize(1, 1, 0)).toStrictEqual({ width: 1, height: 1 });
+  });
+
+  it('returns a new object every time, with whole numbers and no -0', () => {
+    const first = levelSize(1001, 700, 3);
+    expect(first).toEqual({ width: 126, height: 88 });
+    expect(levelSize(1001, 700, 3)).not.toBe(first);
+    expect(containsNegativeZero(levelSize(5, 5, 2000))).toBe(false);
+  });
+
+  it.each([0, -1, 1.5, NaN, Infinity, -Infinity, 2 ** 53, '100', null, undefined])(
+    'refuses a raster width or height of %j (INVALID_RASTER_SIZE)',
+    (size) => {
+      expect(thrownCode(() => levelSize(size as number, 100, 0))).toBe('INVALID_RASTER_SIZE');
+      expect(thrownCode(() => levelSize(100, size as number, 0))).toBe('INVALID_RASTER_SIZE');
+      expect(thrownCode(() => levelSize(size as number, 100, 3))).toBe('INVALID_RASTER_SIZE');
+    },
+  );
+
+  it.each([-1, 0.5, 1.5, -0.5, NaN, Infinity, -Infinity, '1', null, undefined])(
+    'refuses the level %j (INVALID_ARGUMENT)',
+    (k) => {
+      expect(thrownCode(() => levelSize(100, 100, k as number))).toBe('INVALID_ARGUMENT');
+    },
+  );
 });
 
 describe('tileRectLevel', () => {

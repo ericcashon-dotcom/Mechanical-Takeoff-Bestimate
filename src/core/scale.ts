@@ -1,6 +1,6 @@
 /**
- * Scale: from a sheet's calibration to feet per pixel, and the paper-scale
- * name shown as a sanity check.
+ * Scale: from a sheet's calibration to feet per pixel, how precisely the
+ * calibration was clicked, and the paper-scale name shown as a sanity check.
  *
  * Feet per pixel is the one number that converts everything on a sheet. It is
  * always computed from the calibration the user entered and is never stored.
@@ -14,7 +14,8 @@ import { finiteResult, requireFinite, requireFinitePoint } from './checks';
 import { CoreError } from './errors';
 import { distance } from './geometry';
 import type { Calibration, Sheet } from './model';
-import { MAX_FORMAT_FEET, formatDecimalFeet } from './units';
+import { MAX_FORMAT_FEET, formatFeetInches } from './units';
+import { MAX_ZOOM } from './view';
 
 /**
  * The two calibration points must be at least this many sheet pixels apart.
@@ -23,10 +24,26 @@ import { MAX_FORMAT_FEET, formatDecimalFeet } from './units';
 export const MIN_CALIBRATION_BASELINE_PX = 1;
 
 /**
- * A calibration baseline shorter than this many sheet pixels gets a warning:
- * a short baseline magnifies click error. It is still allowed.
+ * A calibration baseline shorter than this many sheet pixels gets a warning
+ * (`'short-baseline'` of {@link calibrationPrecision}): a short baseline
+ * magnifies click error. It is still allowed.
  */
 export const SHORT_BASELINE_PX = 200;
+
+/**
+ * The aim error assumed for one calibration click, in CSS pixels: how far
+ * from the intended point a careful click lands. Provisional: an engineering
+ * choice the owner has not confirmed.
+ */
+export const CLICK_AIM_ERROR_CSS_PX = 1;
+
+/**
+ * A calibration whose estimated click error is above this many percent of
+ * its distance gets the `'zoomed-out'` warning of
+ * {@link calibrationPrecision} (strictly above: exactly this much does not).
+ * Provisional: an engineering choice the owner has not confirmed.
+ */
+export const CALIBRATION_ERROR_WARN_PCT = 0.25;
 
 /**
  * A measured paper scale counts as a standard one when it is within this many
@@ -83,7 +100,7 @@ export interface PaperScaleDescription {
   readonly deviationPct: number;
   /** Whether `|deviationPct| <= 2`. */
   readonly isStandard: boolean;
-  /** The line shown to the user, e.g. `≈ 1/8" = 1'-0"` or `≈ 1" = 9.31 ft (not a standard scale)`. */
+  /** The line shown to the user, e.g. `≈ 1/8" = 1'-0"` or `≈ 1" = 9'-4" (not a standard scale)`. */
   readonly text: string;
 }
 
@@ -92,7 +109,8 @@ export interface PaperScaleDescription {
  * `cal.distanceFt / distance(cal.a, cal.b)`, where `distance` is
  * `Math.hypot(b.x - a.x, b.y - a.y)`.
  *
- * Only `a`, `b` and `distanceFt` are read. The result is always a finite
+ * Only `a`, `b` and `distanceFt` are read; in particular the result is the
+ * same whatever `aZoom` and `bZoom` are. The result is always a finite
  * number greater than 0.
  *
  * @throws CoreError `NON_FINITE` — a coordinate of `a` or `b`, or
@@ -107,6 +125,7 @@ export interface PaperScaleDescription {
  * ```ts
  * const cal = {
  *   a: { x: 100, y: 100 }, b: { x: 400, y: 500 },   // 500 px apart
+ *   aZoom: 2, bZoom: 2,
  *   distanceFt: 100, enteredText: "100'", calibratedAt: '2026-12-17T20:55:45.000Z',
  * };
  * feetPerPixel(cal);                              // 0.2
@@ -169,19 +188,44 @@ const APPROXIMATELY = '\u2248';
  * feetPerPaperInch = feetPerPx * pxPerInch
  * inchesPerFoot    = 1 / feetPerPaperInch
  * nearest          = the entry s of STANDARD_PAPER_SCALES with the smallest
- *                    Math.abs(inchesPerFoot - s.inchesPerFoot) / s.inchesPerFoot;
+ *                    Math.abs(12 / s.inchesPerFoot - feetPerPaperInch * 12);
  *                    on a tie, the entry that comes first in the table
  *                    (so architectural wins over engineering)
  * deviationPct     = (inchesPerFoot - nearest.inchesPerFoot) / nearest.inchesPerFoot * 100
  * isStandard       = Math.abs(deviationPct) <= 2
  * text             = '≈ ' + nearest.label                               when isStandard
- *                  = '≈ 1" = ' + formatDecimalFeet(feetPerPaperInch, 2)
- *                    + ' (not a standard scale)'                         otherwise
+ *                  = '≈ 1" = ' + shown + ' (not a standard scale)'      otherwise, where
+ * toTheInch        = formatFeetInches(feetPerPaperInch, { precision: 1 })
+ * standardItself   = formatFeetInches(1 / nearest.inchesPerFoot, { precision: 1 })
+ * shown            = toTheInch                                          when toTheInch !== standardItself
+ *                  = formatFeetInches(feetPerPaperInch, { precision: 1 / 16 })   otherwise
  * ```
  *
- * `≈` is U+2248, followed by one space. `formatDecimalFeet` is the one in
- * `units.ts`, so the non-standard text reads like
- * `≈ 1" = 9.31 ft (not a standard scale)`.
+ * The nearest scale is the one with the smallest relative difference
+ * `Math.abs(inchesPerFoot - s.inchesPerFoot) / s.inchesPerFoot`. That
+ * quotient equals `Math.abs(1 / s.inchesPerFoot - feetPerPaperInch) /
+ * feetPerPaperInch`, and the divisor is the same for every entry, so the
+ * comparison is made on the real inches that one paper inch stands for:
+ * `12 / s.inchesPerFoot` is an exact whole number for every entry of the
+ * table (4 to 384, and 120 to 1,200), which a relative difference is not. A
+ * scale exactly half way between two entries is therefore a tie in the
+ * arithmetic too, and the first entry of the table gets it: 9 ft, 18 ft and
+ * 36 ft to the paper inch are `1/8"`, `1/16"` and `1/32" = 1'-0"`, never an
+ * engineering scale.
+ *
+ * `≈` is U+2248, followed by one space. `formatFeetInches` is the one in
+ * `units.ts`: the feet per paper inch are written in feet and inches,
+ * rounded to the nearest inch (half an inch away from zero), so the
+ * non-standard text reads like `≈ 1" = 9'-4" (not a standard scale)`. One
+ * case is written finer. A scale that is more than 2 % off a large standard
+ * scale can still round to that scale's own whole inches (4 % off
+ * `1" = 1'-0"` is 11.54 in to the paper inch, "1'-0"" to the inch), and the
+ * text would name the very scale it says this is not. Exactly then, and only
+ * then, the value is written to the nearest 1/16 inch instead
+ * (`≈ 1" = 0'-11 9/16" (not a standard scale)`). A scale is never named in
+ * decimal feet, in metric units or as a ratio (owner decision OD2).
+ * `isStandard` and `deviationPct` are decided on the unrounded numbers; the
+ * rounding is in the text only.
  *
  * @param feetPerPx - Feet per sheet pixel (from {@link feetPerPixel}); finite, greater than 0.
  * @param pxPerInch - The raster's paper resolution in pixels per inch
@@ -207,7 +251,10 @@ const APPROXIMATELY = '\u2248';
  *
  * describePaperScale(9.31 / 300, 300);
  * // inchesPerFoot ≈ 0.107411, nearest: { label: `1" = 10'`, kind: 'engineering', inchesPerFoot: 0.1 },
- * // deviationPct ≈ 7.4114, isStandard: false, text: `≈ 1" = 9.31 ft (not a standard scale)`
+ * // deviationPct ≈ 7.4114, isStandard: false, text: `≈ 1" = 9'-4" (not a standard scale)`
+ *
+ * describePaperScale(9 / 300, 300).nearest.label;      // `1/8" = 1'-0"`  (half way to 1" = 10': the first entry)
+ * describePaperScale((1 / 1.04) / 300, 300).text;      // `≈ 1" = 0'-11 9/16" (not a standard scale)`
  *
  * describePaperScale(0, 300);                   // throws CoreError INVALID_ARGUMENT
  * ```
@@ -228,12 +275,15 @@ export function describePaperScale(feetPerPx: number, pxPerInch: number): PaperS
   }
   const inchesPerFoot = finiteResult(1 / feetPerPaperInch, 'describePaperScale: inchesPerFoot');
 
-  // The nearest standard scale by relative difference. Only a strictly smaller
-  // difference replaces the choice, so on a tie the earlier table entry stays.
+  // The nearest standard scale, compared in real inches per paper inch: 12 / inchesPerFoot is an
+  // exact whole number for every entry of the table, so a scale half way between two entries is a
+  // tie here too (a relative difference of the reciprocals is not: its rounding decided such ties).
+  // Only a strictly smaller difference replaces the choice, so on a tie the earlier entry stays.
+  const realInchesPerPaperInch = feetPerPaperInch * 12;
   let nearestEntry: StandardPaperScale | null = null;
   let smallestDifference = 0;
   for (const standard of STANDARD_PAPER_SCALES) {
-    const difference = Math.abs(inchesPerFoot - standard.inchesPerFoot) / standard.inchesPerFoot;
+    const difference = Math.abs(12 / standard.inchesPerFoot - realInchesPerPaperInch);
     if (nearestEntry === null || difference < smallestDifference) {
       nearestEntry = standard;
       smallestDifference = difference;
@@ -266,34 +316,125 @@ export function describePaperScale(feetPerPx: number, pxPerInch: number): PaperS
         'describePaperScale: the scale is not a standard one and is too small to be written out',
       );
     }
-    text = `${APPROXIMATELY} 1" = ${formatDecimalFeet(feetPerPaperInch, 2)} (not a standard scale)`;
+    // To the nearest inch, unless that would read exactly like the standard scale this is not.
+    const toTheInch = formatFeetInches(feetPerPaperInch, { precision: 1 });
+    const standardItself = formatFeetInches(1 / nearest.inchesPerFoot, { precision: 1 });
+    const shown =
+      toTheInch === standardItself ? formatFeetInches(feetPerPaperInch, { precision: 1 / 16 }) : toTheInch;
+    text = `${APPROXIMATELY} 1" = ${shown} (not a standard scale)`;
   }
   return { inchesPerFoot, nearest, deviationPct, isStandard, text };
 }
 
+/** The result of {@link calibrationPrecision}. */
+export interface CalibrationPrecision {
+  /**
+   * The share of the calibration distance that the assumed aim error of the
+   * two clicks amounts to, in percent. Every length on the sheet may be off
+   * by about this much because of how closely the two ends were clicked.
+   */
+  readonly estimatedErrorPct: number;
+  /**
+   * `'zoomed-out'` — the estimated error is above
+   * {@link CALIBRATION_ERROR_WARN_PCT} and zooming in can bring it down to
+   * it: the ends were clicked from too far out for this baseline.
+   * `'short-baseline'` — the baseline is shorter than
+   * {@link SHORT_BASELINE_PX}, and either the estimate is not above the line
+   * or no zoom could bring it there. `null` — neither. A warning never
+   * blocks.
+   */
+  readonly warning: 'zoomed-out' | 'short-baseline' | null;
+}
+
 /**
- * Whether a calibration's baseline is short enough to warn about: true when
- * `distance(cal.a, cal.b) < SHORT_BASELINE_PX` (200 sheet pixels). Exactly
- * 200 px gives false. Only `a` and `b` are read; a degenerate calibration
- * (points closer than 1 px) simply gives true.
+ * How precisely a calibration was clicked: an estimate of the error the two
+ * clicks put into the scale, and whether to warn about it.
  *
- * The warning never blocks: a short baseline magnifies click error, but the
- * user may have no longer dimension to calibrate from.
+ * Evaluated exactly as:
  *
- * @throws CoreError `NON_FINITE` — a coordinate of `a` or `b` is not finite.
+ * ```
+ * baselinePx        = Math.hypot(b.x - a.x, b.y - a.y)
+ * estimatedErrorPct = 100 * CLICK_AIM_ERROR_CSS_PX * (1 / aZoom + 1 / bZoom) / baselinePx
+ * bestPossiblePct   = 100 * CLICK_AIM_ERROR_CSS_PX * (1 / MAX_ZOOM + 1 / MAX_ZOOM) / baselinePx
+ * warning           = 'short-baseline'  when baselinePx < SHORT_BASELINE_PX
+ *                                       and bestPossiblePct > CALIBRATION_ERROR_WARN_PCT
+ *                   = 'zoomed-out'      otherwise, when estimatedErrorPct > CALIBRATION_ERROR_WARN_PCT
+ *                   = 'short-baseline'  otherwise, when baselinePx < SHORT_BASELINE_PX
+ *                   = null              otherwise
+ * ```
+ *
+ * A click is assumed to miss its mark by {@link CLICK_AIM_ERROR_CSS_PX} CSS
+ * pixels. At zoom `z` (CSS pixels per sheet pixel) that is `1 / z` sheet
+ * pixels, so the two ends together may be off by `1 / aZoom + 1 / bZoom`
+ * sheet pixels, which is that share of the baseline.
+ *
+ * All comparisons are strict: an estimate of exactly 0.25 % gives no
+ * `'zoomed-out'`, and a baseline of exactly 200 px gives no
+ * `'short-baseline'`. When both reasons apply, the warning names the cure
+ * that works. `MAX_ZOOM` (`view.ts`) is the largest zoom there is, so
+ * `bestPossiblePct` is the estimate this baseline would get with both ends
+ * clicked as closely as the program allows. Where even that is above the
+ * line (a baseline under 50 px, with the constants as they are), "zoom in"
+ * is advice that cannot be followed to the end and the warning is
+ * `'short-baseline'`: use a longer dimension. Otherwise `'zoomed-out'` wins,
+ * because zooming in is the cheaper cure. Neither warning blocks: the user
+ * may have no longer dimension to calibrate from.
+ *
+ * Only `a`, `b`, `aZoom` and `bZoom` are read. The zooms never feed a
+ * length: `feetPerPixel` does not read them, and nothing here changes a
+ * scale.
+ *
+ * @param cal - A calibration as rule V5 of `model.ts` defines it.
+ * @throws CoreError `NON_FINITE` — a coordinate of `a` or `b`, `aZoom` or
+ *   `bZoom` is not finite (checked first); or the distance between the
+ *   points, or the estimate, overflows.
+ * @throws CoreError `INVALID_ARGUMENT` — `aZoom` or `bZoom` is not greater
+ *   than 0.
+ * @throws CoreError `DEGENERATE_CALIBRATION` — the points are closer than
+ *   {@link MIN_CALIBRATION_BASELINE_PX} (`baselinePx < 1`; exactly 1 px is
+ *   allowed), as {@link feetPerPixel}. So the function never divides by 0.
  *
  * @example
  * ```ts
- * calibrationBaselineWarning({ ...cal, a: { x: 0, y: 0 }, b: { x: 199.9, y: 0 } }); // true
- * calibrationBaselineWarning({ ...cal, a: { x: 0, y: 0 }, b: { x: 200, y: 0 } });   // false
- * calibrationBaselineWarning({ ...cal, a: { x: 0, y: 0 }, b: { x: 120, y: 160 } }); // false (exactly 200 px)
+ * const at = (zoom: number, px: number) => ({ ...cal, a: { x: 0, y: 0 }, b: { x: px, y: 0 }, aZoom: zoom, bZoom: zoom });
+ * calibrationPrecision(at(0.125, 1875)); // { estimatedErrorPct: 0.8533333333333334, warning: 'zoomed-out' }
+ * calibrationPrecision(at(1, 1875));     // { estimatedErrorPct: 0.10666666666666667, warning: null }
+ * calibrationPrecision(at(16, 150));     // { estimatedErrorPct: 0.08333333333333333, warning: 'short-baseline' }
+ * calibrationPrecision(at(1, 800));      // { estimatedErrorPct: 0.25, warning: null }       exactly 0.25 %
+ * calibrationPrecision(at(16, 200));     // { estimatedErrorPct: 0.0625, warning: null }     exactly 200 px
+ * calibrationPrecision(at(1, 100));      // { estimatedErrorPct: 2, warning: 'zoomed-out' }  both apply; zoom 16 would give 0.125 %
+ * calibrationPrecision(at(16, 40));      // { estimatedErrorPct: 0.3125, warning: 'short-baseline' }  no zoom is enough
+ * calibrationPrecision(at(1, 0.5));      // throws CoreError DEGENERATE_CALIBRATION
+ * calibrationPrecision(at(0, 1875));     // throws CoreError INVALID_ARGUMENT
  * ```
  */
-export function calibrationBaselineWarning(cal: Calibration): boolean {
-  requireFinitePoint(cal.a, 'calibrationBaselineWarning: calibration point a');
-  requireFinitePoint(cal.b, 'calibrationBaselineWarning: calibration point b');
-  // Math.hypot directly rather than distance(): for finite coordinates this
-  // function always answers. A baseline too long for a double gives Infinity
-  // here, which is "not short".
-  return Math.hypot(cal.b.x - cal.a.x, cal.b.y - cal.a.y) < SHORT_BASELINE_PX;
+export function calibrationPrecision(cal: Calibration): CalibrationPrecision {
+  requireFinitePoint(cal.a, 'calibrationPrecision: calibration point a');
+  requireFinitePoint(cal.b, 'calibrationPrecision: calibration point b');
+  requireFinite(cal.aZoom, 'calibrationPrecision: aZoom');
+  requireFinite(cal.bZoom, 'calibrationPrecision: bZoom');
+  if (!(cal.aZoom > 0) || !(cal.bZoom > 0)) {
+    throw new CoreError('INVALID_ARGUMENT', 'calibrationPrecision: aZoom and bZoom must be greater than 0');
+  }
+  // distance() is Math.hypot(b.x - a.x, b.y - a.y), and NON_FINITE if that overflows.
+  const baselinePx = distance(cal.a, cal.b);
+  if (baselinePx < MIN_CALIBRATION_BASELINE_PX) {
+    throw new CoreError(
+      'DEGENERATE_CALIBRATION',
+      `calibrationPrecision: the calibration points are ${baselinePx} px apart; they must be at least ${MIN_CALIBRATION_BASELINE_PX} px apart`,
+    );
+  }
+
+  const estimatedErrorPct = finiteResult(
+    (100 * CLICK_AIM_ERROR_CSS_PX * (1 / cal.aZoom + 1 / cal.bZoom)) / baselinePx,
+    'calibrationPrecision: estimatedErrorPct',
+  );
+  // What this baseline would get with both ends clicked at the largest zoom there is.
+  const bestPossiblePct = (100 * CLICK_AIM_ERROR_CSS_PX * (1 / MAX_ZOOM + 1 / MAX_ZOOM)) / baselinePx;
+  const short = baselinePx < SHORT_BASELINE_PX;
+  let warning: CalibrationPrecision['warning'] = null;
+  if (short && bestPossiblePct > CALIBRATION_ERROR_WARN_PCT) warning = 'short-baseline';
+  else if (estimatedErrorPct > CALIBRATION_ERROR_WARN_PCT) warning = 'zoomed-out';
+  else if (short) warning = 'short-baseline';
+  return { estimatedErrorPct, warning };
 }

@@ -106,7 +106,8 @@ export function polylineLength(points: readonly Point[]): number {
  * Evaluated exactly as:
  *
  * ```
- * deg = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+ * dx = b.x - a.x;  dy = b.y - a.y          // NON_FINITE if one of them overflows
+ * deg = Math.atan2(dy, dx) * 180 / Math.PI
  * if (deg < 0)    deg += 360
  * if (deg >= 360) deg = 0      // a tiny negative angle can round up to 360
  * ```
@@ -116,7 +117,10 @@ export function polylineLength(points: readonly Point[]): number {
  * 30.000000000000004), so compare with a tolerance. Due east is `0`, never
  * `-0` (`Math.atan2(-0, 1)` is `-0`; a zero result is returned as `+0`).
  *
- * @throws CoreError `NON_FINITE` — a coordinate is not finite.
+ * @throws CoreError `NON_FINITE` — a coordinate is not finite; or the points
+ *   are so far apart that `b.x - a.x` or `b.y - a.y` overflows (`distance`
+ *   throws for the same pair): `atan2` of an infinite difference would be a
+ *   finite but wrong direction.
  * @throws CoreError `ZERO_LENGTH` — `a` equals `b` (`a.x === b.x` and
  *   `a.y === b.y`): there is no direction.
  *
@@ -139,7 +143,9 @@ export function bearingDeg(a: Point, b: Point): number {
   if (a.x === b.x && a.y === b.y) {
     throw new CoreError('ZERO_LENGTH', 'bearingDeg: the two points are the same, so there is no direction');
   }
-  let degrees = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  const dx = finiteResult(b.x - a.x, 'bearingDeg: b.x - a.x');
+  const dy = finiteResult(b.y - a.y, 'bearingDeg: b.y - a.y');
+  let degrees = (Math.atan2(dy, dx) * 180) / Math.PI;
   if (degrees < 0) degrees += 360;
   if (degrees >= 360) degrees = 0; // a tiny negative angle can round up to 360
   return plusZero(degrees);
@@ -151,19 +157,43 @@ export function bearingDeg(a: Point, b: Point): number {
  *
  * 0 means straight on. Positive is a turn to the **right as seen on screen**
  * (clockwise); negative is a turn to the left. A full reversal is exactly 180
- * (never -180).
+ * (never -180, and never a hair to either side of it).
  *
- * Evaluated exactly as the difference of the two bearings, brought into range:
+ * The turn is worked out from the two direction vectors, not from two
+ * bearings (a difference of two rounded bearings lands a hair on either side
+ * of 180 for a reversal, and the sign then flips). Evaluated exactly as:
  *
  * ```
- * d = bearingDeg(b, c) - bearingDeg(a, b)
- * if (d > 180)        d -= 360
- * else if (d <= -180) d += 360
+ * u = (b.x - a.x, b.y - a.y);  v = (c.x - b.x, c.y - b.y)   // NON_FINITE if a difference overflows
+ * u = u / pow2(u);  v = v / pow2(v)                         // see below; changes no direction
+ * cross = u.x * v.y - u.y * v.x                             // a zero cross product counts as +0
+ * dot   = u.x * v.x + u.y * v.y
+ * d = Math.atan2(cross, dot) * 180 / Math.PI
+ * if (d <= -180) d = 180       // a left turn that rounds to a full reversal
  * ```
  *
- * Turns between compass directions come out exact (±45, ±90, ±135, 180).
+ * `pow2(w)` is the power of two
+ * `2 ** clamp(Math.floor(Math.log2(Math.max(|w.x|, |w.y|))), -1022, 1023)`.
+ * Dividing by a power of two is exact, so it changes neither direction; it
+ * only keeps the two products from overflowing or vanishing for very long
+ * or very short legs. The turn therefore depends on the two directions
+ * alone, not on how long the legs are.
  *
- * @throws CoreError `NON_FINITE` — a coordinate is not finite.
+ * What is exact:
+ * - a full reversal (`c` back on the line through `a` and `b`, behind `b`;
+ *   in particular `c` equal to `a`) is exactly 180 whenever the cross
+ *   product is exactly 0 — always for `turnDeg(a, b, a)`, and always for
+ *   whole-pixel points;
+ * - straight on is exactly 0 under the same condition (whole-pixel points in
+ *   a line give exactly 0);
+ * - turns between compass directions are exact (±45, ±90, ±135, 180).
+ *
+ * Other turns carry ordinary rounding; compare them with a tolerance. The
+ * sign is always that of the cross product: a turn just short of a reversal
+ * keeps its side.
+ *
+ * @throws CoreError `NON_FINITE` — a coordinate is not finite; or two
+ *   consecutive points are so far apart that their difference overflows.
  * @throws CoreError `ZERO_LENGTH` — `a` equals `b`, or `b` equals `c`: one of
  *   the two directions does not exist.
  *
@@ -177,6 +207,10 @@ export function bearingDeg(a: Point, b: Point): number {
  * turnDeg({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 0 });   // 180  back the way it came
  * // travelling west, then back east: also 180, not -180
  * turnDeg({ x: 10, y: 0 }, { x: 0, y: 0 }, { x: 10, y: 0 });  // 180
+ * // out and straight back in any direction: exactly 180
+ * turnDeg({ x: 6037, y: 4629 }, { x: 11804, y: 1865 }, { x: 6037, y: 4629 }); // 180
+ * // three whole-pixel points in a line: exactly 0
+ * turnDeg({ x: 0, y: 0 }, { x: 3, y: 4 }, { x: 9, y: 12 });   // 0
  * turnDeg({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 1 });    // throws CoreError ZERO_LENGTH
  * ```
  */
@@ -186,10 +220,42 @@ export function turnDeg(a: Point, b: Point, c: Point): number {
   requireFinitePoint(a, 'turnDeg: a');
   requireFinitePoint(b, 'turnDeg: b');
   requireFinitePoint(c, 'turnDeg: c');
-  let degrees = bearingDeg(b, c) - bearingDeg(a, b); // each throws ZERO_LENGTH for coinciding points
-  if (degrees > 180) degrees -= 360;
-  else if (degrees <= -180) degrees += 360;
+  if ((a.x === b.x && a.y === b.y) || (b.x === c.x && b.y === c.y)) {
+    throw new CoreError('ZERO_LENGTH', 'turnDeg: two consecutive points are the same, so there is no direction');
+  }
+  // The two legs. Two different finite numbers never have a difference of 0,
+  // so neither vector is (0, 0) here.
+  let ux = finiteResult(b.x - a.x, 'turnDeg: b.x - a.x');
+  let uy = finiteResult(b.y - a.y, 'turnDeg: b.y - a.y');
+  let vx = finiteResult(c.x - b.x, 'turnDeg: c.x - b.x');
+  let vy = finiteResult(c.y - b.y, 'turnDeg: c.y - b.y');
+  // Each leg is brought near length 1 by an exact division, so that the
+  // products below neither overflow nor vanish.
+  const uScale = powerOfTwoNear(ux, uy);
+  const vScale = powerOfTwoNear(vx, vy);
+  ux /= uScale;
+  uy /= uScale;
+  vx /= vScale;
+  vy /= vScale;
+
+  // plusZero: atan2(-0, negative) is -180 degrees, and a reversal is +180.
+  const cross = plusZero(ux * vy - uy * vx);
+  const dot = ux * vx + uy * vy;
+  let degrees = (Math.atan2(cross, dot) * 180) / Math.PI;
+  if (degrees <= -180) degrees = 180; // a left turn so close to a reversal that it rounds to one
   return plusZero(degrees);
+}
+
+/**
+ * A power of two near the larger of `|x|` and `|y|`, which must not both be
+ * 0: `2 ** e` with `e = Math.floor(Math.log2(max))` kept within the
+ * exponents of normal numbers, -1022 to 1023. Dividing a vector by it is
+ * exact and brings its larger component near 1.
+ */
+function powerOfTwoNear(x: number, y: number): number {
+  const largest = Math.max(Math.abs(x), Math.abs(y));
+  const exponent = Math.min(1023, Math.max(-1022, Math.floor(Math.log2(largest))));
+  return 2 ** exponent;
 }
 
 /**

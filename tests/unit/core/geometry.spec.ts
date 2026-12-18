@@ -386,10 +386,188 @@ describe('turnDeg', () => {
         if (cross > 0) expect(turn).toBeGreaterThan(0);
         if (cross < 0) expect(turn).toBeLessThan(0);
         if (cross === 0 && dot < 0) expect(turn).toBe(180);
-        if (cross === 0 && dot > 0) expectClose(turn, 0, 0, 1e-9);
+        if (cross === 0 && dot > 0) expect(Object.is(turn, 0)).toBe(true); // exactly straight on (C108)
       }),
       RUNS,
     );
+  });
+
+  // -------------------------------------------------------------------------
+  // C108: the turn is worked out from the two direction vectors
+  // -------------------------------------------------------------------------
+
+  /** The documented formula of turnDeg (C108), written out a second time. */
+  function referenceTurn(a: Point, b: Point, c: Point): number {
+    const powerOfTwoNear = (x: number, y: number): number => {
+      const m = Math.max(Math.abs(x), Math.abs(y));
+      return 2 ** Math.min(1023, Math.max(-1022, Math.floor(Math.log2(m))));
+    };
+    let ux = b.x - a.x;
+    let uy = b.y - a.y;
+    let vx = c.x - b.x;
+    let vy = c.y - b.y;
+    const su = powerOfTwoNear(ux, uy);
+    const sv = powerOfTwoNear(vx, vy);
+    ux /= su;
+    uy /= su;
+    vx /= sv;
+    vy /= sv;
+    let cross = ux * vy - uy * vx;
+    if (cross === 0) cross = 0; // a zero cross product counts as +0
+    const dot = ux * vx + uy * vy;
+    let d = (Math.atan2(cross, dot) * 180) / Math.PI;
+    if (d <= -180) d = 180;
+    return d === 0 ? 0 : d;
+  }
+
+  it('is exactly 180 for a full reversal in any direction, never a hair less and never negative', () => {
+    // The two cases of the review: with the difference of two bearings these gave -179.99999999999997
+    // (a reversal read as an extreme left turn) and 179.99999999999997.
+    expect(turnDeg(pt(6037, 4629), pt(11804, 1865), pt(6037, 4629))).toBe(180);
+    expect(turnDeg(pt(9784, 7270), pt(2487, 9538), pt(9784, 7270))).toBe(180);
+    expect(turnDeg(pt(0, 0), pt(-3, 4), pt(0, 0))).toBe(180);
+    expect(turnDeg(pt(0, 0), pt(1, 100), pt(0, 0))).toBe(180);
+    expect(turnDeg(pt(0.1, 0.2), pt(0.3, 0.7), pt(0.1, 0.2))).toBe(180);
+  });
+
+  it('is exactly 180 for every whole-pixel reversal on a 14400 x 10800 sheet (200,000 pairs)', () => {
+    let state = 12345;
+    const next = (): number => {
+      state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
+      return state / 0x7fffffff;
+    };
+    let tried = 0;
+    let not180 = 0;
+    for (let i = 0; i < 200000; i += 1) {
+      const a = pt(Math.round(next() * 14400), Math.round(next() * 10800));
+      const b = pt(Math.round(next() * 14400), Math.round(next() * 10800));
+      if (a.x === b.x && a.y === b.y) continue;
+      tried += 1;
+      if (turnDeg(a, b, a) !== 180) not180 += 1;
+    }
+    expect(tried).toBeGreaterThan(199000);
+    expect(not180).toBe(0);
+  });
+
+  it('is exactly 180 for a reversal between any two points, whole pixels or not (property)', () => {
+    const coord = fc.double({ min: -20000, max: 20000, noNaN: true });
+    fc.assert(
+      fc.property(coord, coord, coord, coord, (ax, ay, bx, by) => {
+        fc.pre(ax !== bx || ay !== by);
+        expect(turnDeg(pt(ax, ay), pt(bx, by), pt(ax, ay))).toBe(180);
+      }),
+      RUNS,
+    );
+  });
+
+  it('is exactly 0 for whole-pixel points in a straight line, whatever the direction and the two lengths', () => {
+    expect(Object.is(turnDeg(pt(0, 0), pt(3, 4), pt(9, 12)), 0)).toBe(true);
+    expect(Object.is(turnDeg(pt(6037, 4629), pt(6037 + 5767, 4629 - 2764), pt(6037 + 3 * 5767, 4629 - 3 * 2764)), 0)).toBe(true);
+    expect(Object.is(turnDeg(pt(100, 100), pt(93, 117), pt(100 - 7 * 40, 100 + 17 * 40)), 0)).toBe(true);
+    const step = fc.integer({ min: -3000, max: 3000 });
+    const times = fc.integer({ min: 1, max: 50 });
+    fc.assert(
+      fc.property(step, step, times, times, (dx, dy, m, n) => {
+        fc.pre(dx !== 0 || dy !== 0);
+        const a = pt(5000, 5000);
+        const b = pt(a.x + m * dx, a.y + m * dy);
+        const c = pt(b.x + n * dx, b.y + n * dy);
+        expect(Object.is(turnDeg(a, b, c), 0)).toBe(true);
+        // and straight back along the same line is a reversal
+        expect(turnDeg(a, b, pt(b.x - n * dx, b.y - n * dy))).toBe(180);
+      }),
+      RUNS,
+    );
+  });
+
+  it('gives a turn just short of a reversal the right sign', () => {
+    // Out 10,000 px to the east and back, ending one pixel off the start. Heading east, a turn to
+    // the right goes through south (down the screen) towards west. A return leg that points west
+    // and one pixel down, bearing 180 - atan(1/10000), is a right turn just short of a reversal;
+    // one that points west and one pixel up is the same turn to the left.
+    const right = turnDeg(pt(0, 0), pt(10000, 0), pt(0, 1));
+    const left = turnDeg(pt(0, 0), pt(10000, 0), pt(0, -1));
+    expect(right).toBeGreaterThan(179.99);
+    expect(right).toBeLessThan(180);
+    expect(left).toBeLessThan(-179.99);
+    expect(left).toBeGreaterThan(-180);
+    expectClose(right, 180 - Math.atan(1 / 10000) * (180 / Math.PI));
+    expectClose(left, -right);
+  });
+
+  it('is the documented formula, bit for bit, and agrees with the difference of the two bearings (property)', () => {
+    const coord = fc.double({ min: -20000, max: 20000, noNaN: true });
+    fc.assert(
+      fc.property(coord, coord, coord, coord, coord, coord, (ax, ay, bx, by, cx, cy) => {
+        fc.pre((ax !== bx || ay !== by) && (bx !== cx || by !== cy));
+        const a = pt(ax, ay);
+        const b = pt(bx, by);
+        const c = pt(cx, cy);
+        const turn = turnDeg(a, b, c);
+        expect(Object.is(turn, referenceTurn(a, b, c))).toBe(true);
+        expect(turn).toBeGreaterThan(-180);
+        expect(turn).toBeLessThanOrEqual(180);
+        // the same angle as bearing(b -> c) - bearing(a -> b), up to whole turns and rounding
+        const difference = bearingDeg(b, c) - bearingDeg(a, b);
+        const off = Math.abs(turn - difference) % 360;
+        expect(Math.min(off, 360 - off)).toBeLessThan(1e-9);
+      }),
+      RUNS,
+    );
+  });
+
+  it('does not depend on how long the legs are, from the smallest numbers there are to the largest', () => {
+    // u = (3, 4) scaled, then v = (-4, 3) scaled: v is u turned clockwise on screen, a right turn of 90.
+    for (const [su, sv] of [
+      [1, 1],
+      [1e-300, 1e300],
+      [1e300, 1e-300],
+      [1e150, 1e150],
+      [1e-160, 1e-160],
+      [2 ** -1074, 2 ** -1074],
+      [1e305, 1e305],
+    ] as const) {
+      const b = pt(3 * su, 4 * su);
+      const c = pt(b.x - 4 * sv, b.y + 3 * sv);
+      // when sv is far below su, c rounds to b: skip what cannot be represented
+      if (c.x === b.x && c.y === b.y) continue;
+      const vx = c.x - b.x;
+      const vy = c.y - b.y;
+      const expected = (Math.atan2(vy, vx) - Math.atan2(4, 3)) * (180 / Math.PI);
+      expectClose(turnDeg(pt(0, 0), b, c), expected, 1e-9);
+    }
+    expectClose(turnDeg(pt(0, 0), pt(3e300, 4e300), pt(3e300 - 4e300, 4e300 + 3e300)), 90, 1e-12);
+    expectClose(turnDeg(pt(0, 0), pt(3e-300, 4e-300), pt(3e-300 - 4e-300, 4e-300 + 3e-300)), 90, 1e-12);
+    expect(turnDeg(pt(0, 0), pt(5e-324, 0), pt(5e-324, 5e-324))).toBe(90);
+    expect(turnDeg(pt(0, 0), pt(1e300, 0), pt(1e300, -1e300))).toBe(-90);
+    expect(turnDeg(pt(0, 0), pt(1e300, 1e300), pt(0, 0))).toBe(180);
+  });
+
+  it('throws NON_FINITE when a leg is too long to be represented, instead of a wrong turn (C8)', () => {
+    // b - a overflows although every coordinate is finite
+    const a = pt(-1e308, -1e308);
+    const b = pt(1e308, 1.7e308);
+    expectCoreError(() => turnDeg(a, b, pt(1e308, -1.7e308)), 'NON_FINITE');
+    expectCoreError(() => turnDeg(pt(1.7e308, 0), pt(-1.7e308, 0), pt(0, 0)), 'NON_FINITE');
+  });
+});
+
+describe('bearingDeg: a direction too long to be represented (C8, C108)', () => {
+  it('throws NON_FINITE when b - a overflows, where distance does too', () => {
+    const a = pt(-1e308, -1e308);
+    const b = pt(1e308, 1.7e308);
+    expectCoreError(() => distance(a, b), 'NON_FINITE');
+    expectCoreError(() => bearingDeg(a, b), 'NON_FINITE');
+    expectCoreError(() => bearingDeg(pt(-1.7e308, 0), pt(1.7e308, 5)), 'NON_FINITE');
+    expectCoreError(() => bearingDeg(pt(0, 1.7e308), pt(0, -1.7e308)), 'NON_FINITE');
+  });
+
+  it('still gives the direction of very long and very short legs that can be represented', () => {
+    // the same direction as the overflowing pair above, scaled down: atan2(2.7, 2) in degrees
+    expectClose(bearingDeg(pt(-1e200, -1e200), pt(1e200, 1.7e200)), 53.47114463301484, 1e-12);
+    expect(bearingDeg(pt(-8e307, 0), pt(8e307, 0))).toBe(0);
+    expect(bearingDeg(pt(0, 8e307), pt(0, -8e307))).toBe(270);
+    expect(bearingDeg(pt(0, 0), pt(1.7e308, 1.7e308))).toBe(45);
   });
 });
 

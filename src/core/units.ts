@@ -147,8 +147,9 @@ type Token =
 const NUMBER_FORMS: ReadonlyArray<readonly [form: NumberForm, pattern: RegExp]> = [
   ['whole', /^[0-9]+$/], // 40, 007
   ['decimal', /^[0-9]*\.[0-9]+$/], // 40.5, .5 (but not "40.")
-  ['grouped', /^[0-9]{1,3}(,[0-9]{3})+$/], // 1,250 and 12,000,000 (but not 1,25 or 1,2500)
-  ['groupedDecimal', /^[0-9]{1,3}(,[0-9]{3})+\.[0-9]+$/], // 1,250.5
+  // The first group does not start with 0: "0,500" is a decimal comma (half a foot), not 500 ft.
+  ['grouped', /^[1-9][0-9]{0,2}(,[0-9]{3})+$/], // 1,250 and 12,000,000 (but not 1,25, 1,2500 or 0,250)
+  ['groupedDecimal', /^[1-9][0-9]{0,2}(,[0-9]{3})+\.[0-9]+$/], // 1,250.5
   ['fraction', /^[0-9]+\/[0-9]+$/], // 1/2, 15/16
 ];
 
@@ -424,9 +425,12 @@ function refuse(code: ParseErrorCode): ParseResult {
  *   It must have one of these forms, otherwise `NOT_A_LENGTH`:
  *   - whole `[0-9]+` — `40`, `007`
  *   - decimal `[0-9]+\.[0-9]+` or `\.[0-9]+` — `40.5`, `.5` (but not `40.`)
- *   - grouped `[0-9]{1,3}(,[0-9]{3})+` — `1,250`, `12,000,000` (but not
- *     `1,25` or `1,2500`)
- *   - grouped decimal `[0-9]{1,3}(,[0-9]{3})+\.[0-9]+` — `1,250.5`
+ *   - grouped `[1-9][0-9]{0,2}(,[0-9]{3})+` — `1,250`, `12,000,000` (but not
+ *     `1,25` or `1,2500`). The first group is 1 to 999 without a leading
+ *     zero, so `0,500`, `00,500` and `01,250` are not numbers: `0,500` is
+ *     how half a foot is written with a decimal comma, and it must not be
+ *     read as 500 ft
+ *   - grouped decimal `[1-9][0-9]{0,2}(,[0-9]{3})+\.[0-9]+` — `1,250.5`
  *   - fraction `[0-9]+/[0-9]+` — `1/2`, `15/16`
  * - A *feet mark*: `'`, or one of the words `ft`, `ft.`, `feet`, `foot`.
  * - An *inch mark*: `"`, or one of the words `in`, `in.`, `inch`, `inches`.
@@ -762,6 +766,11 @@ function addOneToDigits(digits: string): string {
 
 /**
  * Writes a length in feet as decimal feet, e.g. `"12.50 ft"`.
+ *
+ * **Not for the screen** (owner decision OD1 in `docs/core-notes.md`): every
+ * length the program shows is in feet and inches, through
+ * {@link formatFeetInches}. Nothing on screen calls this function, and
+ * nothing else in the core does; it is kept for a later export only.
  *
  * ## Rounding
  *
