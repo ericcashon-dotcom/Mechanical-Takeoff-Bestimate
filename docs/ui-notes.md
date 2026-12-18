@@ -3,12 +3,20 @@
 Companion to `ARCHITECTURE.md` sections 10 and 11. The user is an estimator,
 not a software person, working fast on a Windows desktop with a mouse (wheel +
 middle button) and usually a large monitor. The program should feel like a
-calm, sturdy desktop tool: nothing decorative, nothing that moves unless he
+calm, sturdy desktop tool: nothing decorative, nothing that moves unless they
 moved it, every state visible at a glance.
 
 Words on screen follow the spec's vocabulary: project, sheet, scale,
 calibrate, run, segment. No development terms ("Phase 1", "tile", "raster")
-anywhere in the interface.
+anywhere in the interface. One vocabulary for scale: the state is always
+"Scale" or "No scale"; the action is always "Calibrate".
+
+This brief describes Phase 1 as a whole. What the bare slice contains is the
+list in `PLAN.md` stage 1b, and nothing else goes in. A piece marked "bare
+slice" below is in the slice, and a piece marked "later in Phase 1" is not.
+A piece with no mark belongs to Phase 1 as a whole and is in the slice only
+if the `PLAN.md` list names it. What is left out of Phase 1 on purpose is
+listed in "Not in Phase 1" near the end.
 
 ## Look
 
@@ -30,21 +38,50 @@ anywhere in the interface.
 
 ## Home screen
 
-- Header: app name; primary button **New project**; search box (filters by
-  name and job number as you type); sort: last opened / name / job number.
-- Project cards in a grid, each a large button: thumbnail of the first sheet
-  (placeholder icon if none), project name, job number, "Opened 3 days ago",
-  sheet count. Click opens straight into the drawing on the sheet it was left
-  on. Right-click or the ⋯ button: Open, Rename, Duplicate, Show in folder,
-  Delete… (confirm; goes to the Recycle Bin).
-- Footer: "Projects are stored in <path>" with **Open folder**.
+The bare slice has the list, **New project** and click to open. The menu,
+the greyed cards and the footer are later in Phase 1. In the slice the list
+is ordered by when each project was last saved, newest first; the order by
+last opened comes later in Phase 1 (`ARCHITECTURE.md` section 11).
+
+- Header: app name; primary button **New project**.
+- Project cards in a grid, most recently opened first (the spec's "recently
+  opened projects on the start screen"). Each card is a large button:
+  thumbnail of the first sheet (placeholder icon if none), project name, job
+  number, "Opened 3 days ago", sheet count. Click opens straight into the
+  drawing on the sheet it was left on. The thumbnail is shown turned the way
+  the sheet is rotated (later in Phase 1, with Rotate).
+- Right-click or the ⋯ button: Open, Show in folder. (Rename from Home,
+  Duplicate and Archive come in Phase 2; there is no Delete on Home, so
+  nothing on Home moves or deletes a project folder.)
+- A project that cannot be opened stays on the list as a greyed card with one
+  sentence, in the words of `ARCHITECTURE.md` section 7 (Opening): "This
+  project was saved by Pipe Takeoff 1.4.0. This is 1.2.0. Install that
+  version or newer to open it." or "This project cannot be opened:
+  <problem>. Nothing has been deleted.", and Show in folder. Home shows two
+  states only, "opens" and "cannot open: <reason>", worked out from
+  `project.json` alone. A greyed card can still be clicked, and its menu
+  still has Open: the program then tries the previous save, so a project
+  whose previous save is good opens. A project that opens from its previous
+  save says so in a notice when it is opened, not on its card. (Later in Phase 1. In the bare slice a project
+  whose file is not in order is refused with a plain message and nothing on
+  disk is changed.)
+- Saving: there is no Save button. Every change is saved within seconds,
+  Ctrl+S saves at once, and the top bar always shows the save state. This is
+  the spec's "Save". Opening a project is clicking its card (the spec's
+  "Open").
+- Footer: "Projects are stored in <path>" with **Open folder**. If the folder
+  cannot be reached, the list area shows that message with **Retry** instead
+  of the empty state (later in Phase 1). Marking a projects folder that is
+  inside OneDrive waits on the owner; until they say where their files live,
+  no such label is shown.
 - Empty state (never a blank window): one sentence on what to do —
   "Create a project, then add your drawing PDFs" — and the same New project
   button, large.
 
 **New project dialog**: Name (required), Job number (optional). Create opens
 the workspace with a large drop zone in the canvas area: "Drop PDF or image
-files here" plus **Add files…** and **Add folder…**.
+files here" plus **Add files…**. (Bare slice: **Add files…** only, and PDF
+files only; the drop wording and image files are later in Phase 1.)
 
 ## Workspace
 
@@ -69,33 +106,76 @@ files here" plus **Add files…** and **Add folder…**.
 ```
 
 **Top bar**
-- "← Projects" returns to Home (the project is already saved).
-- Project name; clicking it opens Project info (name, job number, taken off
-  by, notes).
+- "← Projects" returns to Home once the save has finished; if it cannot
+  finish, it asks first. (The question is later in Phase 1; the bare slice
+  flushes the save before it leaves.)
+- Project name (click to rename). The name is edited in place; Enter applies
+  it and Esc leaves it as it was. It is an ordinary change to the project
+  (the `updateProjectInfo` command): undoable and saved like any other.
+  Renaming changes the name shown, never the folder on disk. (Renaming is
+  later in Phase 1; the bare slice only shows the name.) The Project info
+  dialog (taken off by, notes) is not in Phase 1.
 - Save state, always visible: `✓ Saved`, `Saving…`, or a red `Not saved —
-  retrying` that stays until a save succeeds.
+  <short cause>` (e.g. "disk full", "file in use by another program,
+  retrying") that stays until a save succeeds; clicking it shows the full
+  reason, where the rescue copy is, and Try again. (The bare slice already
+  shows the red `Not saved — <short cause>`. Retrying on a timer, the rescue
+  copy and Try again are later in Phase 1.)
 - Tools as one segmented control, each with icon + label + shortcut in the
   tooltip. Draw is visibly disabled on an uncalibrated sheet and its tooltip
   says why: "Calibrate this sheet first (C)". Pressing `D` on an uncalibrated
   sheet shows the same message in the status bar and flashes the scale chip.
+  (Bare slice: Calibrate and Draw, with Draw disabled until the sheet has a
+  scale. Select, Pan and Measure are later in Phase 1.)
+- Keys: the tool letters and Delete, Backspace, F, R, + and − do nothing
+  while the cursor is in a text box or a dialog is open. In a text box,
+  Ctrl+Z undoes typing, not drawing. (Bare slice.)
 - Rotate (90° clockwise; Shift = counter-clockwise), Fit, zoom − / % / +.
-- Undo / Redo with the action name in the tooltip ("Undo Draw run").
-- Scale chip, right-aligned: `Scale ≈ 1/8" = 1'-0"` when calibrated (click to
-  recalibrate), or an amber `Not calibrated` (click starts the Calibrate
-  tool).
+  (These buttons are later in Phase 1; the bare slice zooms with the wheel.)
+- Undo / Redo with the action name in the tooltip ("Undo Draw run"). (The
+  buttons are later in Phase 1.)
+- Scale chip, right-aligned. When calibrated: `Scale ≈ 1/8" = 1'-0"`,
+  followed by the muted detail when there is one (`1.9 % off`; the detail is
+  optional and is dropped if Phase 1 runs long), or `Scale set (paper scale
+  unknown)` when the file gives no reliable paper size. Tooltip: what was
+  typed and when ("Calibrated from 40' 6" on 17 Dec 2026") and where the
+  paper scale comes from ("at this PDF's page size" or "from the 300 dpi
+  stated in the image file"). When not calibrated: an amber `No scale`.
+  Click: starts the Calibrate tool. (Bare slice: the chip reads `Scale set`
+  on a calibrated sheet and the amber `No scale` on one that is not, and a
+  click starts the Calibrate tool. The scale name `≈ 1/8" = 1'-0"`, the
+  detail, the tooltip and the "paper scale unknown" wording are later in
+  Phase 1, with the paper-scale check.)
 
 **Sheet rail (left)**
-- "Sheets (12)" and **+ Add** (Files…, Folder…). Dropping files anywhere on
-  the window also imports them.
+- "Sheets (12)" and **+ Add** (opens the file picker; several files can be
+  picked at once). Dropping files anywhere on the window also imports them.
+  A dropped folder is not opened; the import results say "Select the files
+  inside the folder and add those." (Later in Phase 1; the bare slice adds
+  its PDF from the empty workspace.)
 - One item per sheet: thumbnail, name, and a state mark — green tick when
   calibrated, amber "No scale" when not — plus the run count when it has any.
-  Current sheet highlighted with the accent colour.
-- Rename: double-click the name or F2. Reorder: drag. Select several with
-  Ctrl/Shift-click. Right-click: Rename, Rotate, Delete….
-- Delete confirms and states what goes with it: "Delete 2 sheets? 14 runs
-  (612 ft) drawn on them will be deleted too. Ctrl+Z brings them back."
+  Current sheet highlighted with the accent colour. The thumbnail is shown
+  turned by the sheet's rotation (a quarter-turn of the stored image; the
+  stored file is never rewritten; later in Phase 1, with Rotate). (Bare
+  slice: thumbnail, name, the scale mark and click to switch; a PDF of
+  several pages gives one item per page. The run count is later in
+  Phase 1.)
+- Rename: double-click the name or F2. Right-click: Rename, Rotate, Delete….
+  (Later in Phase 1, like the Delete confirm below.)
+- Delete confirms and states what goes with it: "Delete P-102? 6 runs
+  (212 ft) drawn on it will be deleted too. Ctrl+Z brings them back."
 - While a newly imported sheet has no thumbnail yet it shows a neutral
-  placeholder with the sheet name — never an empty box.
+  placeholder with the sheet name — never an empty box. (Bare slice.)
+- While drawings are being added: a line at the top of the rail, "Adding Bid
+  Set.pdf: page 23 of 60" (plus "file 2 of 5" when several), a thin progress
+  bar and **Stop**. The status bar shows the same words. A file's sheets
+  appear when that file is finished. Stop keeps the sheets of files already
+  added and adds nothing from the unfinished file. Going back to Projects or
+  closing the window meanwhile asks first: "Adding drawings is not finished
+  (12 of 40 files added). Stop now? Sheets already added are kept." (The bare
+  slice shows only the progress line; Stop, progress over several files and
+  the question are later in Phase 1.)
 
 **Canvas**
 - Wheel zooms about the cursor; middle-drag and Space+drag pan; these work in
@@ -103,27 +183,47 @@ files here" plus **Add files…** and **Add folder…**.
 - Cursor: crosshair in Calibrate, Draw and Measure; arrow in Select; hand in
   Pan (closed hand while dragging).
 - A small readout next to the cursor while drawing/measuring/calibrating:
-  length in feet-and-inches and the angle, e.g. `24'-6"  90°`.
+  length in feet-and-inches and the angle, e.g. `24'-6"  90°`. While drawing
+  a run the angle is the turn off the previous segment (0° is straight on);
+  for a first segment, and for Measure and Calibrate, it is the angle from
+  the horizontal of the sheet as it is shown (`ARCHITECTURE.md` section 10,
+  Draw run step 2).
 - When a sheet is still sharpening, it is shown at the best quality available
   and the status bar says so. It is never blank and never blocks clicking.
-- A sheet whose source file is missing shows a centred message naming the
-  file; its runs still draw.
+- A sheet whose source file is not found shows a centred message naming the
+  file. One whose file exists but cannot be read says so, with the reason
+  and the OneDrive hint (`ARCHITECTURE.md` section 13); it is never called
+  missing. Runs still draw in both cases. (Later in Phase 1.)
 
-**Lengths panel (right)**
+**Lengths panel (right)** (later in Phase 1)
 - Toggle: This sheet | Whole project.
-- This sheet: one row per run — "Run 3", segment count, length as
-  `42'-6"` and `42.50 ft`. Hover highlights the run on the canvas; click
-  selects it. Footer: total length and run count.
+- This sheet: one row per run — "Run 3" (the run's stored number: it never
+  changes and is never reused on that sheet, so deleting Run 2 leaves Run 3
+  as Run 3; stored ids are never shown), segment count, length as `42'-6"`
+  and `42.50 ft`. Clicking a row highlights the run on the canvas, whatever
+  tool is active, and the highlight stays until another row is clicked, the
+  same row is clicked again or the sheet changes; it does not change the
+  selection or the tool. Hovering a row highlights its run only while the
+  pointer is on the row. (How long a click's highlight stays is the default
+  assumed; no review decision gives it.)
+  Footer: total length and run count. Under the total, a muted line: "Rows
+  are rounded to the inch; the total is the exact sum."
 - Whole project: one group per sheet with its subtotal, then the project
   total. Sheets with runs but no scale cannot exist (the Draw tool is
   disabled), so every row has a length.
+- A sheet whose takeoff is hidden because its drawing changed
+  (`ARCHITECTURE.md` 8.5) keeps its rows and stays in every total. Its
+  subtotal and the project total are marked: "includes 6 runs on P-102 that
+  are not shown because the drawing changed". Nothing is dropped and nothing
+  is counted silently.
 - Empty: "Nothing drawn on this sheet yet."
 
 **Status bar**
 - Left: one plain sentence for what the active tool expects next, e.g.
-  Calibrate: "Click one end of a dimension you can read" → "Click the other
-  end" ; Draw: "Click to start a run" → "Click to add a segment ·
-  double-click or Enter to finish · Esc to stop".
+  Calibrate: "Click one end of a long dimension you can read (one running
+  straight across or straight up and down is best)" → "Click the other end" ;
+  Draw: "Click to start a run" → "Click to add a segment · double-click or
+  Enter to finish · Esc to stop".
 - Cursor position in feet from the sheet's top-left once calibrated.
 - Zoom percent. Sharpening progress for the open sheet when in progress.
 
@@ -132,22 +232,97 @@ files here" plus **Add files…** and **Add folder…**.
 - **Calibrate distance**: opens after the second click, near the line without
   covering it. Field label "Real distance between the two points"; placeholder
   `e.g. 40' 6"  or  40-6  or  40.5`; below it the live reading
-  `= 40'-6"  (40.50 ft)` or the reason it cannot be read. If the sheet has
-  runs: "14 runs on this sheet total 612'-4" now. With this scale they total
-  598'-10" (−2.2 %)." If the two points are close together: an amber note
-  "Short baseline — small click errors are magnified. A longer dimension
-  gives a better scale." Buttons: **Set scale** (default, Enter) and Cancel
-  (Esc).
-- After setting the scale: a notice "Scale set: ≈ 1/8" = 1'-0". Check it:
-  measure another dimension you know." with an Undo link; the Measure tool
-  becomes active.
-- **Import results**: shown only if something did not import; one line per
-  file with the reason in plain words (password-protected, damaged, not a
-  drawing file).
+  `= 40'-6"  (40.500 ft)` (decimal feet to three places here, as in
+  `ARCHITECTURE.md` section 5) or the reason it cannot be read. The live reading is
+  in larger type than the input. In order below it:
+  - When `parseHint` gives a hint, a muted line (`cal-parse-hint`): "Read as
+    10.11 ft (10'-1 5/16"). If you meant 10 ft 11 in, type 10-11." Enter still
+    applies what the live reading shows. (Later in Phase 1.)
+  - A muted line: "This scale applies to everything on this sheet. For an
+    enlarged plan drawn at another scale, add the page again as its own sheet
+    and calibrate that sheet."
+  - If the sheet has runs: "14 runs on this sheet total 612'-4" now. With
+    this scale they total 598'-10" (−2.2 %)." (Bare slice.)
+  - If `calibrationPrecision` warns, an amber note. Zoomed out: "Zoom in
+    closer on each end: at this zoom a one-pixel slip at each end can change
+    every length by about 0.9 %." (`cal-zoom-warning`; the estimate is filled
+    in, one decimal). Short baseline: "Short baseline — small click errors
+    are magnified. A longer dimension gives a better scale."
+    (`cal-short-baseline`). Neither blocks. (Bare slice.)
+
+  Buttons: **Set scale** (default, Enter) and Cancel (Esc).
+- After setting the scale, a notice: "Scale set: ≈ 1/8" = 1'-0" at this
+  file's page size (1.9 % off). If the sheet says a different scale, the set
+  may have been printed at another size, which is fine because your
+  calibration is what counts, or the dimension or a click may be wrong. Check
+  it: measure another dimension you know that runs the other way from the one
+  you used." The deviation part is omitted when there is no detail. Without a
+  reliable paper size: "Scale set. This file does not give a reliable paper
+  size, so the scale cannot be named. Check it: measure another dimension you
+  know that runs the other way from the one you used." The closing sentence
+  is fixed text; it is not worked out from the direction of the calibration
+  line. The notice has an Undo link, stays until closed or until the next
+  click on the sheet (not the six-second fade), and the Measure tool becomes
+  active. (Bare slice: there is no Measure tool and no paper-scale check
+  yet, so the notice text and the tool that becomes active are as `PLAN.md`
+  stage 1b says; the Undo link and how long the notice stays are as here.
+  The wording above is later in Phase 1, with the paper-scale check and
+  Measure.)
+- **After undo or redo**: one notice format, "Undid <action> on <sheet name>"
+  or "Redid <action> on <sheet name>", for example "Undid Draw run on P-102".
+  <action> is the command's label, the same words as in the Undo tooltip.
+  When several sheets were touched, the sheet named is the first of them in
+  sheet order. When no sheet was involved, or none of the sheets it touched
+  exists any more, the notice is "Undid <action>". It is shown whenever the
+  change was not on the sheet that was open, including when the view switched
+  to that sheet (`ARCHITECTURE.md` section 6, "Keeping the session in step").
+  (Later in Phase 1.)
+- **Import results**: shown when something did not import, or was added with
+  a remark or a note (`ARCHITECTURE.md` 8.9, Notes on imported sheets); one
+  line per file with the reason in plain words
+  (password-protected, damaged, not a drawing file). Further lines:
+  - A dropped folder: "Select the files inside the folder and add those."
+  - A dropped file on a network location: "This file is on a network
+    location. Use Add files… to add it."
+  - A file that is already in the project is added again, with a remark:
+    "This file was already in the project (sheets M-101 to M-104). Its pages
+    were added again as new sheets. Undo if that was a mistake." Each file is
+    its own undo step, so Ctrl+Z removes it. The workspace adds this remark,
+    because it holds the document; the import itself only reports the file's
+    result (`ARCHITECTURE.md` 8.9).
+  - Any other error: "This file could not be added: <message>." with Copy
+    details.
+
+  A batch in which every file was added with no remark and no note shows
+  only the notice "12 sheets added."
+
+  (Drops and the already-added remark are later in Phase 1. The bare slice
+  has no results list: a file that is not added shows its message in a
+  notice, `PLAN.md` stage 1b.)
 - Unexpected error: "Something went wrong" with the message, **Copy
   details**, and where the log file is. The app keeps running if it can.
 - Notices appear bottom-centre and fade after about six seconds unless they
-  carry an error.
+  carry an error or say otherwise above.
+
+## Not in Phase 1
+
+Left out of Phase 1 on purpose. Each can be added later without changing
+project files:
+
+- Home: search and sort, Duplicate (which the design reads as the spec's
+  Save As; what Save As is for waits on the owner), Rename from Home, Archive,
+  Delete, Open from another folder (see Home screen). Their rules are in
+  `ARCHITECTURE.md` section 16.
+- Sheet rail: drag to reorder, selecting several sheets, adding a whole
+  folder, a larger preview on hover, and choosing pages at import.
+- The Project info dialog.
+- Drawing the stored calibration line while the Calibrate tool is active on a
+  calibrated sheet: deferred until the owner asks for it.
+- A command to bring back a backup: in Phase 1 this is a by-hand step
+  explained in the install note.
+
+The test ids `home-search` and `add-folder` are reserved for these; they are
+not on screen in Phase 1.
 
 ## Test ids
 
@@ -162,11 +337,24 @@ Stable `data-testid` attributes (tests depend on these; do not rename):
 `sheet-item` (+ `data-sheet-id`, `data-sheet-name`, `data-calibrated`),
 `add-sheets`, `add-files`, `add-folder`, `drop-zone`, `canvas-host`,
 `lengths-panel`, `lengths-scope-sheet`, `lengths-scope-project`,
-`lengths-row` (+ `data-run-id`, `data-length-ft`), `lengths-total`
-(+ `data-total-ft`), `status-hint`, `status-cursor`, `status-raster`,
-`cal-dialog`, `cal-distance-input`, `cal-parse-echo`, `cal-impact`,
-`cal-short-baseline`, `cal-apply`, `cal-cancel`, `confirm-dialog`,
-`confirm-ok`, `confirm-cancel`, `notice`, `import-results`, `error-dialog`.
+`lengths-row` (+ `data-run-id`, `data-run-number`, `data-length-ft`),
+`lengths-total` (+ `data-total-ft`), `status-hint`, `status-cursor`,
+`status-raster`, `cal-dialog`, `cal-distance-input`, `cal-parse-echo`,
+`cal-parse-hint`, `cal-impact`, `cal-zoom-warning`, `cal-short-baseline`,
+`cal-apply`, `cal-cancel`, `confirm-dialog`, `confirm-ok`, `confirm-cancel`,
+`notice`, `import-results`, `import-progress`, `import-stop`, `error-dialog`.
+
+`project-name` is the project name in the top bar, which is also the control
+that renames the project in place. `home-search` and `add-folder` are
+reserved (see "Not in Phase 1").
+
+Added at the architecture lock for the Home pieces that are later in Phase 1
+(no review decision named them; they are named here so that the tests of
+those pieces have something stable to use): `project-card` also carries
+`data-status` (`opens` or `cannot-open`); `project-menu`,
+`project-menu-open`, `project-menu-show-in-folder`; `home-library-path`,
+`home-open-folder`, `home-retry`. `lengths-hidden-note` is the mark on a
+total that includes runs of a sheet whose takeoff is hidden.
 
 Numeric `data-*` attributes carry the **unrounded** value so tests can check
 accuracy without parsing display text.

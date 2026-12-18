@@ -9,6 +9,13 @@ independently written test suite must agree. Where this file and
 no randomness except through injected functions. Runtime dependency allowed:
 `immer`. Nothing else.
 
+**State of this file (2026-12-18).** Everything down to clause C79 describes
+the core as it is coded and tested today, except the few passages marked
+**[lock]**. Those, and the last section, "Decided at the architecture lock
+(2026-12-18), not yet coded", describe changes the design review decided and
+the code does not have yet. The last section lists every such change, with
+when it must be in and the tests that prove it.
+
 ## Conventions
 
 - Sheet coordinates: pixels of the sheet's unrotated level-0 raster, origin
@@ -53,6 +60,11 @@ no randomness except through injected functions. Runtime dependency allowed:
   `AMBIGUOUS`, `TOO_LARGE` (> 100,000 ft).
 - Thousands separators are accepted in the feet part only when well-formed:
   `1,250'` → 1250. `1,25` → `NOT_A_LENGTH`.
+
+`parseHint(text: string): ParseHint | null` **[lock: later in Phase 1, C93]**
+- A hint for the calibrate box when a bare number that was read as feet could
+  have been meant as inches. It never changes what `parseFeetInches` returns
+  and never blocks. The rules and examples are in C93.
 
 `formatFeetInches(feet: number, opts?: { precision?: number; zeroFeet?: boolean }): string`
 - `precision` is in inches and must be one of 1, 1/2, 1/4, 1/8, 1/16
@@ -106,8 +118,17 @@ binary-float `2.67`); never prints `-0.00`.
   `≈ 1" = 9.31 ft (not a standard scale)` (feet per paper inch, 2 decimals).
   Labels: architectural `1/8" = 1'-0"`, `1-1/2" = 1'-0"`; engineering
   `1" = 20'`.
-- `calibrationBaselineWarning(cal)`: true when the baseline is shorter than
-  200 sheet pixels.
+- `calibrationPrecision(cal: Calibration): { estimatedErrorPct: number; warning: 'zoomed-out' | 'short-baseline' | null }`
+  **[lock: bare slice, C89; it replaces `calibrationBaselineWarning(cal)`,
+  which is what the code has today: true when the baseline is shorter than
+  200 sheet pixels]**. With `baselinePx = Math.hypot(b.x - a.x, b.y - a.y)`:
+  `estimatedErrorPct = 100 * CLICK_AIM_ERROR_CSS_PX * (1 / aZoom + 1 / bZoom) / baselinePx`.
+  `warning` is `'zoomed-out'` when `estimatedErrorPct > CALIBRATION_ERROR_WARN_PCT`
+  (strictly greater), else `'short-baseline'` when
+  `baselinePx < SHORT_BASELINE_PX`, else `null`. Constants:
+  `CLICK_AIM_ERROR_CSS_PX = 1` (the assumed aim error per click, provisional),
+  `CALIBRATION_ERROR_WARN_PCT = 0.25` (provisional), `SHORT_BASELINE_PX = 200`
+  (unchanged). The zooms never feed a length.
 
 ## `view.ts`
 
@@ -177,6 +198,11 @@ returns a function producing 12-character ids from `[0-9A-Za-z]`; `random` is
 an injected `() => number` in [0, 1) for tests; the default uses
 `crypto.getRandomValues` (available in browsers, workers and Node 22).
 
+**[lock]** Section 4 of `ARCHITECTURE.md` now also shows the stored fields
+decided at the lock (`Source.sha256`, `Calibration.aZoom` and `bZoom`, three
+more `SheetRaster` fields, `Sheet.nextRunNumber`, `Run.number`). The code
+does not have them yet: C80, C83, C84 and C85 in the last section.
+
 ## `commands.ts` and `store.ts`
 
 A command is `{ type, label, apply(draft: Draft<ProjectDoc>): void }` built by
@@ -225,6 +251,9 @@ calibration points are range-checked.
 
 - `runLengthPx(run)`, `runLengthFt(doc, runId)` (throws if the sheet is not
   calibrated), `segmentLengthsFt(doc, runId)`.
+- `distanceFt(sheet, a, b)` = `distance(a, b) * feetPerPixel(sheet.calibration)`;
+  throws `SHEET_NOT_CALIBRATED` when the sheet has no calibration.
+  **[lock: bare slice, C90]**
 - `sheetTotalFt(doc, sheetId)` → `{ runCount, segmentCount, totalFt }`
   (`totalFt` null when uncalibrated and the sheet has runs; 0 runs → 0).
 - `projectTotalFt(doc)` → `{ runCount, totalFt, uncalibratedSheetsWithRuns }`.
@@ -255,7 +284,8 @@ calibration points are range-checked.
 ## Clarifications
 
 Added with the `src/core` API skeleton; nothing above this heading was
-edited. Each item settles something the sections above leave open, say in two
+edited then (the passages marked **[lock]** were added on 2026-12-18). Each
+item settles something the sections above leave open, say in two
 ways, or say differently from `ARCHITECTURE.md`. The reading taken is always
 the one that is safest for measurement: refuse rather than guess, and never
 let two layers disagree about what is valid. The TSDoc in `src/core/*.ts`
@@ -265,10 +295,12 @@ are the contract.
 
 ### Differences from `ARCHITECTURE.md` (reported, as the introduction asks)
 
-- **C1. File layout.** `ARCHITECTURE.md` section 3 lists ten files in
-  `src/core`. There are three more: `ids.ts` (named above), `errors.ts`
-  (`CoreError` and its codes) and `index.ts` (the public API; other folders
-  import the core only through it). Section 3 should list them.
+- **C1. File layout.** Besides the files named above, `src/core` has
+  `ids.ts`, `errors.ts` (`CoreError` and its codes), `index.ts` (the public
+  API; other folders import the core only through it) and `checks.ts`
+  (internal checks shared by `commands.ts` and `projectFile.ts`; `index.ts`
+  exports nothing from it). `ARCHITECTURE.md` section 3 lists all four since
+  the architecture lock, so this is no longer a difference.
 - **C2. Read-only types.** The types are those of section 4 with every
   property declared `readonly`, deeply. The document is immutable and
   deep-frozen, so the types say what is true at run time; a command receives a
@@ -281,12 +313,13 @@ are the contract.
   `model.ts`). A command throws `DUPLICATE_ID` for an id that is in use
   anywhere in the document, or that it is given twice; a file that breaks the
   rule is `INVALID`.
-- **C4. Saved view state.** Section 4 says the saved view includes "panel
-  states"; the `ProjectFile.view` interface in section 6 has only
-  `currentSheetId` and `sheets`, and this file rejects unknown properties. The
-  skeleton follows the interface of section 6. Panel states are therefore not
-  in the project file at schema version 1; putting them there later needs a
-  schema version bump.
+- **C4. Saved view state.** The `ProjectFile.view` interface in section 6
+  has only `currentSheetId` and `sheets`, and this file rejects unknown
+  properties. Panel states are therefore not in the project file at schema
+  version 1; putting them there later needs a schema version bump. (Section
+  4 used to say the saved view includes "panel states"; since the
+  architecture lock it says they are not saved in Phase 1, so this is no
+  longer a difference.)
 - **C5. Three signatures differ from the ones above**, because the function
   cannot do its job otherwise:
   - `pyramidInfo` also returns the tile size: `{ tileSize, maxLevel, levels }`.
@@ -304,7 +337,8 @@ are the contract.
 
 - **C7. Errors.** One class, `CoreError extends Error`, with a `code` from a
   closed list of 28 strings (`CORE_ERROR_CODES` in `errors.ts`, which has the
-  table of what each means and who throws it). Tests identify an error by its
+  table of what each means and who throws it; **[lock]** 29 once C87 adds
+  `INVALID_DOCUMENT`). Tests identify an error by its
   `code`; the wording of `message` is free. `parseFeetInches` and
   `parseProjectFile` report bad user data by returning a result with their own
   small code unions instead of throwing.
@@ -340,7 +374,8 @@ are the contract.
   (1e-6), `CALIBRATION_EDGE_SLACK_PX` (1), `MIN_CALIBRATION_BASELINE_PX` (1),
   `SHORT_BASELINE_PX` (200), `STANDARD_SCALE_TOLERANCE_PCT` (2), `MAX_ZOOM`
   (16), `DEFAULT_TILE_SIZE` (512), `MAX_PARSED_FEET` (100,000),
-  `MAX_FORMAT_FEET` (1e12), `ID_LENGTH` (12).
+  `MAX_FORMAT_FEET` (1e12), `ID_LENGTH` (12). **[lock]** More constants come
+  with C82, C89 and C92.
 
 ### `units.ts`
 
@@ -433,9 +468,15 @@ are the contract.
   text is `'≈ 1" = ' + formatDecimalFeet(feetPerPx * pxPerInch, 2) + ' (not a
   standard scale)'`. Both arguments must be greater than 0
   (`INVALID_ARGUMENT`). A sheet whose `pxPerInch` is `null` has no paper scale
-  to describe; the function is not called for it.
+  to describe; the function is not called for it. **[lock: later in
+  Phase 1]** It is called only with the `pxPerInch` that `paperScaleBasis`
+  returns (C92).
 - **C34. `calibrationBaselineWarning`** is `distance < 200`; exactly 200 px
-  gives `false`.
+  gives `false`. **[lock: bare slice]** This function is removed and
+  `calibrationPrecision` takes its place (the `scale.ts` bullet above and
+  C89). The 200 px rule lives on as its second reason to warn:
+  `baselinePx < SHORT_BASELINE_PX`, so exactly 200 px still gives no
+  `'short-baseline'`.
 
 ### `view.ts`
 
@@ -517,7 +558,8 @@ are the contract.
   command and `INVALID` in a file.
 - **C49. `Source.file` is a bare file name**: not empty, no `/` or `\`, not
   `.` or `..`. A project file must not be able to point outside the project's
-  `sources` folder.
+  `sources` folder. **[lock: core pass before the slice]** Replaced by the
+  tighter rule of C81: `file` is exactly `<id>.<ext>`.
 - **C50. Ids.** The alphabet order is `0-9A-Za-z`. With an injected `random`,
   each id takes exactly 12 calls and character `i` is
   `ID_ALPHABET[Math.floor(r * 62)]` for the `i`-th value; a value outside
@@ -557,7 +599,9 @@ are the contract.
   `UNKNOWN_RUN`) and nothing is deleted.
 - **C57. `rotateSheet`** throws `NON_INTEGER_TURNS` for anything that is not
   an integer.
-- **C58. `setCalibration`** copies the five fields. It throws
+- **C58. `setCalibration`** copies the five fields (**[lock: core pass before
+  the slice, C83]** the seven fields: `a`, `b`, `aZoom`, `bZoom`,
+  `distanceFt`, `enteredText`, `calibratedAt`). It throws
   `DEGENERATE_CALIBRATION` exactly when `feetPerPixel` would. The bounds test
   is `-1 <= x <= widthPx + 1` and `-1 <= y <= heightPx + 1` for both points
   (exactly 1 px outside is allowed), else `CALIBRATION_OUT_OF_BOUNDS`.
@@ -611,7 +655,8 @@ are the contract.
   test agree to the last bit: each segment's pixel length times feet per
   pixel, summed in vertex order, is a run; runs summed in `runOrder` order are
   a sheet; sheet totals summed in `sheetOrder` order are the project. (Not:
-  pixels summed first and converted once.)
+  pixels summed first and converted once.) **[lock: bare slice, C90]**
+  Segment `i` of a run is `distanceFt(sheet, v[i], v[i+1])`, bit for bit.
 - **C69. `projectTotalFt`.** `runCount` counts all runs. `totalFt` covers the
   calibrated sheets. `uncalibratedSheetsWithRuns` is the list of sheet ids, in
   `sheetOrder` order, whose runs could not be included; it is empty for every
@@ -646,7 +691,9 @@ are the contract.
   looking at anything else in the file; migrate step by step (a missing step,
   a step that throws, or a wrong resulting version is `INVALID`, path
   `schemaVersion`); validate everything; success. `migratedFrom` is present
-  only when a migration ran.
+  only when a migration ran. **[lock: later in Phase 1]** The
+  `NEWER_VERSION` result also carries the file's `appVersion` when that is a
+  string (C95).
 - **C75. Deterministic means canonical key order.** Plain `JSON.stringify`
   follows insertion order, and that changes when undo brings a deleted entry
   back. The writer therefore orders every object: fields in the order of
@@ -671,3 +718,474 @@ are the contract.
 - **C79. The file that is returned** is made of plain objects and arrays with
   exactly the listed properties, and is not frozen. `parseProjectFile` throws
   only when its argument is not a string (`INVALID_ARGUMENT`).
+
+## Decided at the architecture lock (2026-12-18), not yet coded
+
+The design review of the architecture decided the changes below. **None of
+them is in `src/core` yet.** This section is the work list for the next build
+session: what changes in the core contract or in the project file, when it
+must be in, and the tests that prove it. Where an entry and the text above
+differ, the entry is the decision and the text above is what the code does
+today. When an entry has been coded and its tests pass, move its wording into
+the sections above, remove the matching **[lock]** mark, and delete the
+entry. If an entry disagrees with `ARCHITECTURE.md`, stop and report it, as
+for the rest of this file.
+
+Rules for all entries:
+
+- **The file format stays at `CURRENT_SCHEMA_VERSION = 1`.** No project file
+  has been released, so new stored fields are added to version 1 with no
+  migration. The validator stays strict (C47): a file without a new field is
+  `INVALID`. Every stored-field change is therefore in the first group, so
+  that the first build that writes a project file already writes the final
+  version-1 shape. The bare slice is the first release of the project file:
+  from the day it is handed to the owner, version 1 is frozen, and any later
+  change to a stored field needs a schema bump and a migration
+  (`ARCHITECTURE.md` section 4).
+- Every new export is re-exported from `index.ts` and added to the export
+  list in `index.test.ts`. Every new threshold is an exported constant (C16).
+- Existing tests and helpers that build a document or a project file by hand
+  need the new required fields.
+- A constant marked provisional is an engineering choice the owner has not
+  confirmed. It is never a reason to loosen a test.
+- "When" is one of: **core pass before the slice**, **bare slice**, **later
+  in Phase 1**, **Phase 2** (the placements `ARCHITECTURE.md` uses).
+
+### Core pass before the slice
+
+Coded and tested in `src/core` before the bare slice is built.
+
+- **C80. `Source.sha256`.** `model.ts`: `Source` gains
+  `readonly sha256: string`, the SHA-256 of the file's bytes, computed while
+  the file is copied in. Rule V3 adds: `sha256` is a string of exactly 64
+  characters from `[0-9a-f]`; a violation has the path
+  `doc.sources.<id>.sha256`. `projectFile.ts`: the canonical order of a
+  source (C75) becomes `id, kind, file, originalName, byteLength, sha256,
+  pageCount, importedAt`. `commands.ts`: `importSheets` reads and checks the
+  property (`INVALID_ARGUMENT`); its TSDoc "a copy of its seven properties"
+  becomes eight.
+  Tests: V3 accepts 64 lower-case hex digits and refuses 63 or 65
+  characters, upper case, a non-hex character and a missing property
+  (`INVALID`, path `doc.sources.<id>.sha256`); a serialize and parse round
+  trip keeps the property in its canonical place; `importSheets` refuses a
+  bad value with `INVALID_ARGUMENT`.
+  Outside the core, for orientation only (`ARCHITECTURE.md` 8.5, 8.9 and
+  section 12): `sources.add` returns the hash; a file whose hash matches a
+  source that still has sheets is **imported again as new sheets, with a
+  remark** — it is never refused; and the hash is compared when a source is
+  rendered again. None of that needs more from the core than this field.
+  Outside the core (platform, bare slice): `sources.add` returns the known
+  SHA-256 of a fixture; a kill during the copy leaves only a temp file and
+  never a partial `<sourceId>.<ext>`; an open that finds the temp file older
+  than 60 s removes it (the test sets the file's time back), and a younger
+  one is left alone (`ARCHITECTURE.md` 8.9 step 1).
+- **C81. Source file names.** Rule V3 is tightened: `file` is exactly
+  `<id>.<ext>`, where `<id>` is the source's own id and `<ext>` is the
+  lower-case `pdf` for kind `pdf`, `png` or `jpg` for kind `image`, and `tif`
+  for kind `tiff`. `isBareFileName` is replaced by
+  `isSourceFileName(file, id, kind)`, and the TSDoc of `Source.file` no
+  longer claims more than the check does. `importSheets` enforces the same
+  rule (`INVALID_ARGUMENT`). C49 is replaced by this rule.
+  Tests: `D:x.pdf`, `a.pdf:evil`, `CON`, `x.pdf.`, another source's id with
+  the right extension, and the wrong extension for the kind are each
+  `INVALID` with path `doc.sources.<id>.file`; `<id>.pdf`, `<id>.png`,
+  `<id>.jpg` and `<id>.tif` are accepted for their kinds only;
+  `importSheets` refuses each bad name.
+- **C82. `names.ts` (new module): project folder names and the one
+  device-name test.**
+  - `isWindowsDeviceName(name: string): boolean` (`ARCHITECTURE.md`
+    section 7 gives the rule and uses this name). It takes the
+    part of `name` before the first dot, removes trailing spaces and dots,
+    and compares it, ignoring case, with `CON`, `PRN`, `AUX`, `NUL`,
+    `COM0`-`COM9` and `LPT0`-`LPT9`, where the superscript digits `¹ ² ³`
+    count as digits. So `NUL .txt`, `con.backup`, `COM0` and `LPT¹` are
+    device names; `CONSOLE` and `COM10` are not. This is the only
+    device-name test in the program: `projectFolderName` uses it and so does
+    the path guard in the main process.
+  - `projectFolderName(name: string, taken: readonly string[]): string`,
+    pure. Steps, in order: (1) each of `< > : " / \ | ? *` and every control
+    character becomes `-`; (2) runs of white space become one space;
+    (3) leading and trailing dots and spaces are removed, and an empty
+    result becomes `Project`; (4) if the result is a device name by the test
+    above, a `_` is put in front; (5) the name is cut to
+    `PROJECT_FOLDER_NAME_MAX_CHARS` and trailing dots and spaces are removed
+    again; (6) it is made unique, ignoring case, against every entry of
+    `taken` and the reserved name `Archive`, by adding ` (2)`, ` (3)`, ...,
+    first shortening the name, and removing trailing dots and spaces once
+    more, so that the result with its suffix stays within the cap. It throws
+    `INVALID_ARGUMENT` when `name` is not a string or `taken` is not an
+    array of strings.
+  - `PROJECT_FOLDER_NAME_MAX_CHARS = 40` (provisional; it keeps paths well
+    under 260 characters).
+  - Tests, as a table: `North Wing Bid 2/14` gives `North Wing Bid 2-14`;
+    `Boiler Room Rev.` gives `Boiler Room Rev`; `AUX` gives `_AUX`;
+    `con.backup` gives `_con.backup`; `NUL .txt` gives `_NUL .txt`; `COM0`
+    gives `_COM0`; three spaces give `Project`; `Archive` gives
+    `Archive (2)`; `Annex` with taken `['annex']` gives `Annex (2)`; a
+    60-character name is cut to at most 40 with no trailing dot or space,
+    also after a suffix. Property tests: the result never holds a forbidden
+    character, never ends in a dot or a space, is never longer than 40, is
+    never equal, ignoring case, to a taken name, and
+    `isWindowsDeviceName(result)` is always false. One more property test
+    belongs with the path guard (main process): every name
+    `projectFolderName` returns passes the path guard.
+  - Outside the core (platform, bare slice): creating a project named
+    `Bid 2/14` makes exactly one direct sub-folder of the library root, and
+    Home lists it.
+- **C83. `Calibration.aZoom` and `bZoom`.** `model.ts`: `Calibration` gains
+  `readonly aZoom: number` and `readonly bZoom: number`, the view zoom (CSS
+  pixels per sheet pixel) when `a` and when `b` was clicked. They record how
+  closely each end was clicked and never feed a length: `feetPerPixel` and
+  `calibrationImpact` still read only `a`, `b` and `distanceFt`. Rule V5
+  adds: both are finite and greater than 0. `projectFile.ts` validates them
+  (paths `doc.sheets.<id>.calibration.aZoom` and `.bZoom`) and writes a
+  calibration in the order `a, b, aZoom, bZoom, distanceFt, enteredText,
+  calibratedAt`. `commands.ts`: `setCalibration` copies the seven fields
+  (C58) and throws for a zoom that is not finite (`NON_FINITE`) or not
+  greater than 0 (`INVALID_ARGUMENT`); two calibrations that differ only in
+  a zoom are different, so setting the second is a change (C53).
+  Tests: the validator and `setCalibration` refuse `aZoom` or `bZoom` equal
+  to 0, negative, `NaN` or `Infinity`; a project file round trip keeps both
+  zooms; `feetPerPixel` gives the same result whatever the zooms are.
+- **C84. `SheetRaster`: orientation tag and PDF page record**
+  (`ARCHITECTURE.md` sections 4 and 8.4). `SheetRaster` gains, after
+  `pxPerPoint`:
+  - `readonly orientationTag: number | null` — image: the EXIF/TIFF
+    orientation value found in the header; recorded, never applied; `null`
+    if none, and for PDF pages.
+  - `readonly orientationApplied: false` — always `false`: no render recipe
+    applies a tag.
+  - `readonly pdfPage: { view: [number, number, number, number]; rotate: 0 | 90 | 180 | 270; userUnit: number } | null`
+    — PDF: `page.view`, `page.rotate` and `page.userUnit` as read at import;
+    image: `null`.
+
+  Rule V4 adds: `orientationTag` is `null` or an integer from 0 to 65535
+  (what was found is recorded, also when it is not one of 1 to 8);
+  `orientationApplied` is exactly `false`; `pdfPage` is `null` or an object
+  with exactly those three properties, `view` an array of four finite
+  numbers, `rotate` one of 0, 90, 180, 270 and `userUnit` finite and greater
+  than 0; `pdfPage` is `null` exactly when `pxPerPoint` is `null`; and
+  `orientationTag` is `null` when `pdfPage` is not. (`ARCHITECTURE.md` 8.4,
+  "Value rules for the new fields", states the same ranges and ties.)
+  `importSheets` validates the same
+  (`NewSheet.raster` carries the new fields). The writer's order for a
+  raster is `widthPx, heightPx, pxPerInch, pxPerPoint, orientationTag,
+  orientationApplied, pdfPage`.
+  The TSDoc of `SheetRaster.pxPerPoint` becomes: "PDF only: the `scale`
+  passed to `page.getViewport` for level 0, which includes `UserUnit` and
+  `/Rotate`. That is pixels per 1/72 in of paper as displayed, not per
+  default user-space unit when `UserUnit` ≠ 1; `pxPerInch = 72 × pxPerPoint`.
+  Otherwise `null`." (As `ARCHITECTURE.md` 8.4 already says.)
+  Tests: a file is `INVALID`, with the path of the offending value, for
+  `orientationApplied: true`, a missing field, a fractional or negative
+  `orientationTag`, a `view` of three numbers or with `NaN`, `rotate` 45,
+  `userUnit` 0, `pdfPage` set while `pxPerPoint` is `null` and the reverse;
+  a round trip keeps an image raster (tag 6, `pdfPage` null) and a PDF
+  raster (`userUnit` 2, `rotate` 90) unchanged; `importSheets` refuses the
+  same bad rasters.
+- **C85. Run numbers.** `model.ts`: `Sheet` gains
+  `readonly nextRunNumber: number` and `Run` gains
+  `readonly number: number` (after `sheetId`). Rule V4 adds: `nextRunNumber`
+  is a positive safe integer. Rule V7 adds: each run's `number` is a
+  positive safe integer less than its sheet's `nextRunNumber`, and no two
+  runs on one sheet share a number. `commands.ts`: `createRun` sets
+  `run.number = sheet.nextRunNumber` and increments `nextRunNumber` in the
+  same command; its argument type is unchanged, so numbers are never passed
+  in by the caller. `importSheets` sets `nextRunNumber` to 1 (`NewSheet` has
+  no such field). Deleting runs never lowers the counter, and neither does
+  a `removeLastVertex` that deletes its run; undo restores run and counter
+  together. `projectFile.ts` reads and writes both fields in interface
+  order. The number is what the user sees ("Run 3"); stored ids are never
+  shown. The Lengths panel that shows it is later in Phase 1; the fields are
+  in now because they are stored.
+  Tests: `createRun` three times on a sheet gives 1, 2, 3; deleting run 2
+  leaves run 3 numbered 3, and the next run gets 4; undoing a `createRun`
+  restores both the run set and `nextRunNumber`, and redo gives the same
+  number again; two sheets each start at 1; a `removeLastVertex` that
+  deletes a one-segment run does not lower the counter. `parseProjectFile`
+  refuses two runs of one sheet with the same number, a number at or above
+  `nextRunNumber`, and a missing or non-integer `number` or
+  `nextRunNumber`.
+  Outside the core (behaviour, later in Phase 1): the Lengths row shows
+  "Run N" and `data-run-number`, and both are unchanged for the other runs
+  after a run is deleted.
+- **C86. `levelSize` in `tiles.ts`** (`ARCHITECTURE.md` 8.6 relies on it for
+  the thumbnail level, which may lie above `maxLevel`).
+  `levelSize(widthPx: number, heightPx: number, k: number): Size` returns
+  `{ width: ceil(widthPx / 2^k), height: ceil(heightPx / 2^k) }` for **any**
+  integer `k >= 0`, also above `maxLevel` (the existing level functions
+  refuse `k > maxLevel`, C42). A width or height that is not a positive safe
+  integer throws `INVALID_RASTER_SIZE`; a `k` that is not a non-negative
+  integer throws `INVALID_ARGUMENT`. (The return shape and the codes are
+  chosen here to match C42; 8.6 gives the signature.)
+  Tests: for every level of `pyramidInfo` the result equals that level's
+  `width` and `height`; `k = 0` is the raster size; above `maxLevel` each
+  step is `ceil` of half the one below; a large `k` gives 1 × 1; the bad
+  inputs throw.
+- **C87. The store checks every result** (`ARCHITECTURE.md` section 6 puts
+  the core part here; the app passes the check later in Phase 1).
+  - `projectFile.ts` exports
+    `validateProjectDoc(doc: unknown): { ok: true } | { ok: false; path: string; problem: string }`:
+    exactly the document part (V1-V10) of what `parseProjectFile` and
+    `serializeProjectFile` already check, with C77 paths.
+  - `errors.ts` gains the code `INVALID_DOCUMENT` (the closed list of C7
+    grows from 28 to 29).
+  - `store.ts`:
+    `createDocStore(initialDoc, options?: { validate?: (doc: ProjectDoc) => { ok: true } | { ok: false; path: string; problem: string } })`.
+    Store check: `validate` runs on every document a dispatch produces,
+    before commit, merged (coalesced) dispatches included. On failure
+    nothing changes, as for a command that throws (document, history, redo
+    stack and revision unchanged, no listener called), and `dispatch` throws
+    `INVALID_DOCUMENT` with the message
+    `<command type>: <path>: <problem>`. Undo and redo are not checked.
+    From later in Phase 1 on, the app always passes `validateProjectDoc`;
+    the bare slice creates its store without the option, and
+    `serializeProjectFile` (C73) still refuses an invalid document at save.
+    Without the option (the bare slice, and core unit tests of the store)
+    nothing is checked. C67 still holds for the initial
+    document: `createDocStore` does not validate it.
+  - `commands.ts`, header, rule 3 becomes: "A valid document stays valid.
+    Applied to a valid document, a command either throws or produces a
+    valid document. Commands are written to keep it so, and the store
+    enforces it: a result that fails `validateProjectDoc` is refused with
+    `INVALID_DOCUMENT` and never reaches the saved file." Rule 2 is
+    unchanged.
+  - `model.ts`, header, "Valid document", after V10, add: "Later phases.
+    References between objects of the document become V-rules in the phase
+    that adds them, and the store's check (store.ts) enforces them on every
+    command. A catalog key is never a V-rule: a key the catalog does not
+    know is kept and reported, never a reason to refuse a document."
+
+  Tests: a test-defined command (`Command.type` is a plain string) that
+  writes an invalid document — a run left with one vertex, a vertex id used
+  twice — is refused with `INVALID_DOCUMENT`; document, history, redo stack
+  and revision are unchanged and no listener is called. `validateProjectDoc`
+  agrees with `parseProjectFile` on the document part for every existing
+  invalid-file case. Property test with fast-check (installed, 4.11.1):
+  random sequences of the eleven Phase 1 commands, with good and bad
+  arguments, on a store with the check; after every dispatch, undo and redo
+  `validateProjectDoc` passes and `serializeProjectFile` does not throw, and
+  undoing everything gives a document deep-equal to the initial one. A
+  recorded benchmark (not a gate) of one dispatch with the check at 5,000
+  runs of 6 vertices.
+- **C88. TSDoc wording only (no behaviour changes, no core tests).**
+  Outside the core (persistence, later in Phase 1), for the first item:
+  delete a sheet, close, reopen twice; the source file is still in
+  `sources\` and its `doc.sources` entry is unchanged; a backup taken before
+  the deletion, restored by hand, shows the sheet with its drawing and no
+  missing-source placeholder.
+  - `model.ts`, `ProjectDoc.sources`: replace "(they are swept when a
+    project is opened)" with "(after its sheets were deleted; it stays, with
+    its file, so undo and older backups can still use it)". Phase 1 never
+    deletes a source file by itself and never removes a `doc.sources` entry
+    outside a command.
+  - `model.ts`, TSDoc of `interface Vertex`, append: "Phase 2 adds an
+    optional connection on a run's first or last vertex that names another
+    run's vertex by id (architecture section 16). Code outside the core
+    refers to vertices and segments by id, never by array position."
+  - `store.ts`, `DocStore.dispatch` TSDoc, paragraph "Coalescing", append:
+    "A merged entry holds the patches of every dispatch in the chain, so its
+    size grows with the chain. Coalescing is meant for short bursts
+    (repeated rotate clicks, a burst of nudges), not for one dispatch per
+    mouse move."
+
+### Bare slice
+
+- **C89. `calibrationPrecision` replaces `calibrationBaselineWarning`**
+  (`scale.ts`; needs C83). Remove
+  `calibrationBaselineWarning(cal): boolean`. Add
+  `calibrationPrecision(cal: Calibration): { estimatedErrorPct: number; warning: 'zoomed-out' | 'short-baseline' | null }`
+  with `baselinePx = Math.hypot(b.x - a.x, b.y - a.y)` and
+  `estimatedErrorPct = 100 * CLICK_AIM_ERROR_CSS_PX * (1 / aZoom + 1 / bZoom) / baselinePx`.
+  `warning` is `'zoomed-out'` when
+  `estimatedErrorPct > CALIBRATION_ERROR_WARN_PCT` (strictly greater), else
+  `'short-baseline'` when `baselinePx < SHORT_BASELINE_PX`, else `null`.
+  New exported constants: `CLICK_AIM_ERROR_CSS_PX = 1` (assumed aim error
+  per click, provisional) and `CALIBRATION_ERROR_WARN_PCT = 0.25`
+  (provisional); `SHORT_BASELINE_PX = 200` stays. Neither warning blocks.
+  The argument is a calibration as rule V5 defines it; as in the other math
+  modules a non-finite number throws `NON_FINITE` first (C8), and a baseline
+  under 1 px throws `DEGENERATE_CALIBRATION`, as `feetPerPixel` does (C32),
+  so the function never divides by zero. (These two error cases are not in
+  the decision; they follow the module's existing rules.) It may be coded
+  in the core pass together with C83.
+  Tests: zoom 0.125 at both ends with a 1,875 px baseline gives about
+  0.853 % and `'zoomed-out'`; zoom 1 at both ends, 1,875 px gives 0.107 %
+  and `null`; zoom 16 at both ends, 150 px gives 0.083 % and
+  `'short-baseline'`; exactly 0.25 % (zoom 1 at both ends, 800 px) gives no
+  `'zoomed-out'`; exactly 200 px gives no `'short-baseline'`. Outside the
+  core (end-to-end): calibrating the 48x36 in fixture's long dimension at
+  fit zoom shows `cal-zoom-warning`, and at 400 % zoom on each end shows
+  none; a click at a fractional CSS position stores a vertex equal to
+  `screenToSheet` of the unrounded position.
+- **C90. `distanceFt` in `derive.ts`.**
+  `distanceFt(sheet: Sheet, a: Point, b: Point): number`, evaluated exactly
+  as `distance(a, b) * feetPerPixel(sheet.calibration)`. It throws
+  `SHEET_NOT_CALIBRATED` when `sheet.calibration` is `null`, and
+  `NON_FINITE` / `DEGENERATE_CALIBRATION` as `feetPerPixel` does. Element
+  `i` of `segmentLengthsFt` equals `distanceFt(sheet, v[i], v[i+1])` bit for
+  bit (C68 is otherwise unchanged). Every conversion from pixels to feet
+  outside the core goes through this function: the Measure tool, the live
+  preview, the labels. It is the one place a scale that differs by
+  direction would land if the owner ever needs one.
+  Tests: `distanceFt` equals `segmentLengthsFt` element by element on
+  random runs, compared bitwise; it throws `SHEET_NOT_CALIBRATED` on an
+  uncalibrated sheet and `NON_FINITE` on a non-finite point. Optional and
+  cheap: a step in the verify script that fails if `src/engine` or `src/ui`
+  imports `feetPerPixel` or `sheetFeetPerPixel`.
+
+### Later in Phase 1
+
+- **C91. History targets** (`store.ts`). New exported type
+  `HistoryTarget = { readonly label: string; readonly sheetIds: readonly Id[] }`
+  (sheet ids in order of first appearance, no duplicates). `DocStore` gains
+  the live read-only properties `undoTarget: HistoryTarget | null` and
+  `redoTarget: HistoryTarget | null`; `undoLabel` and `redoLabel` stay and
+  equal `target?.label ?? null`. Each history entry records the ids of the
+  sheets it changed, worked out once when the entry is pushed or merged
+  (merging takes the union). A patch under `sheets/<id>` touches that sheet.
+  A patch under `runs/<runId>` touches the run's `sheetId`, read from the
+  document after the change, or from the document before it when the run
+  was removed. Order lists, `info` and `sources` touch no sheet. A later
+  phase that adds a top-level map of drawn objects extends this rule; the
+  unit test fails for any command type without a case. A pure helper
+  `sheetsTouchedBy(before: ProjectDoc, after: ProjectDoc, patches: readonly Patch[]): Id[]`
+  may be exported for tests. `Command`'s shape is unchanged: no command
+  names its sheets. What the workspace does with the targets (which sheet
+  becomes current, the one notice format) is `ARCHITECTURE.md` section 6,
+  "Keeping the session in step".
+  Tests, one case per Phase 1 command type: `createRun`, `appendVertex`,
+  `removeLastVertex`, `deleteRuns`, `rotateSheet` and `setCalibration`
+  touch their sheet; `importSheets` the new sheets; `deleteSheets` the
+  deleted sheets; `renameSheet` its sheet; `reorderSheets` and
+  `updateProjectInfo` none. A coalesced chain over one sheet gives that
+  sheet once. `undoTarget` and `redoTarget` move correctly through
+  dispatch, undo and redo.
+  Outside the core (end-to-end, both backends, later in Phase 1): (a) draw
+  a run on sheet A, switch to B, press Ctrl+Z: A is current, the run is
+  gone and the notice names A ("Undid Draw run on A"). (b) Delete the
+  current sheet, press Ctrl+Z: the sheet is back and current; press Ctrl+Y:
+  the sheet now at its old position, else the one before, is current and
+  nothing errors. (c) Undo an import while another sheet is open: the
+  imported sheets disappear, the current sheet stays and the notice is
+  "Undid Add sheets" (the command's fixed label, never a file name).
+- **C92. Paper-scale basis and deviation detail** (`scale.ts`). One function
+  and one constant decide whether a paper scale can be named:
+  ```ts
+  paperScaleBasis(raster: SheetRaster):
+    | { pxPerInch: number; from: 'pdf-page' | 'image-header' }
+    | { reason: 'no-resolution' | 'implausible-page-size' }
+  ```
+  It is worked out from the raster alone. `pxPerInch` `null` gives
+  `'no-resolution'`. Otherwise, when `widthPx / pxPerInch` or
+  `heightPx / pxPerInch` is greater than `MAX_PLAUSIBLE_PAPER_IN`, it gives
+  `'implausible-page-size'`. Otherwise it gives the stored `pxPerInch` with
+  `from: 'pdf-page'` when `pxPerPoint` is not `null` and `'image-header'`
+  when it is. `MAX_PLAUSIBLE_PAPER_IN = 60` (provisional; an engineering
+  bound, not a rule about drawings; exactly 60 in is accepted). The stored
+  `pxPerInch` is never changed. `describePaperScale` is called only with
+  the `pxPerInch` of a basis (this replaces the last sentence of C33).
+  `PaperScaleDescription` gains `detail: string | null`:
+  `` `${Math.abs(deviationPct).toFixed(1)} % off` `` when `isStandard` and
+  `|deviationPct| > DEVIATION_SHOWN_ABOVE_PCT`, else `null` (also `null`
+  when not standard). `DEVIATION_SHOWN_ABOVE_PCT = 0.5` (provisional).
+  `text` and `STANDARD_SCALE_TOLERANCE_PCT = 2` are unchanged. The `detail`
+  part is optional and is dropped if Phase 1 runs long; the basis is not.
+  Nothing here feeds a length.
+  Tests: basis — `pxPerInch` `null` gives `'no-resolution'`; 14,400 x
+  10,800 px at 72 dpi (200 x 150 in) and at 96 dpi give
+  `'implausible-page-size'`; the same raster at 300 dpi gives 300 from
+  `'image-header'`; a 36 x 48 in PDF page (`pxPerPoint` set) gives
+  `'pdf-page'`; a side of exactly 60 in is accepted and 60.01 in is not.
+  Detail — `null` at exactly 0.5 % deviation; `0.6 % off` at +0.6 %;
+  `1.9 % off` at −1.9 %; `null` for a non-standard result.
+  Outside the core (end-to-end, later in Phase 1): on the half-size fixture
+  calibrated on a truth dimension the chip shows half the printed scale and
+  the notice carries the page-size wording; a generated large PNG whose
+  header says 72 dpi shows "Scale set (paper scale unknown)" and no scale
+  name; the chip tooltip contains the typed text.
+- **C93. `parseHint` in `units.ts`.**
+  `parseHint(text: string): ParseHint | null` with
+  `ParseHint = { code: 'DECIMAL_MAY_BE_INCHES' | 'WHOLE_MAY_BE_INCHES'; alternativeFeet: number; type: string }`.
+  It returns non-null only when `parseFeetInches(text)` is ok and the
+  tidied text is one number with no feet or inch marker.
+  `DECIMAL_MAY_BE_INCHES`: the number has a decimal point followed by
+  exactly 1 or 2 digits whose whole-number value is 1 to 11;
+  `alternativeFeet` = whole part + that value / 12; `type` is
+  `<whole>-<value>`, or `<value>"` when the whole part is 0.
+  `WHOLE_MAY_BE_INCHES`: a whole number from 1 to 11;
+  `alternativeFeet = n / 12`; `type` is `<n>"`. `type` is what the user
+  could have typed instead; the dialog builds its sentence from it.
+  `parseFeetInches` is unchanged, and a bare number is still feet.
+  Examples (the unit-test table): `10.11` → DECIMAL, 10 + 11/12, `10-11`.
+  `40.5` → DECIMAL, 40 + 5/12, `40-5`. `10.06` → DECIMAL, 10 + 6/12,
+  `10-6`. `.5` → DECIMAL, 5/12, `5"`. `40.25`, `40.12` and `40.125` →
+  `null`. `6` → WHOLE, 0.5, `6"`. `12`, `40` and `0.0` → `null`. `40'`,
+  `40-6`, `6"`, `40 ft` and an unparseable string → `null`.
+  Outside the core (end-to-end, later in Phase 1): typing `10.11` shows
+  `cal-parse-hint`, and Enter applies 10.11 ft.
+- **C94. `tidyFileView` in `projectFile.ts`.**
+  `tidyFileView(view: unknown): { view: ProjectFileView; dropped: string[] }`
+  returns a view that satisfies rule F5, so the saved view can never block
+  a save. `currentSheetId` is kept if it is `null` or a well-formed id, and
+  is `null` otherwise. Each `sheets` entry is kept when its key is a
+  well-formed id and its value has finite `cx` and `cy` and a finite
+  `zoom > 0`; only those three properties are copied. `dropped` lists the
+  removed paths (`view.sheets.<key>`, `view.currentSheetId`,
+  `view.<unknown>`). It never throws. F5, `parseProjectFile` and
+  `serializeProjectFile` are unchanged: reading stays strict. The autosave
+  calls it before serializing and logs what was dropped.
+  Tests: `NaN` `cx`, `zoom` 0, a negative `zoom`, `Infinity`, an extra
+  property, a malformed key, a view that is not an object and an entry that
+  is not an object are each tidied into a view that `serializeProjectFile`
+  accepts, with the dropped paths listed; a valid view comes back
+  deep-equal with `dropped` `[]`.
+- **C95. `NEWER_VERSION` names the version that wrote the file.**
+  `parseProjectFile`: the `NEWER_VERSION` failure result gains an optional
+  `appVersion: string`, present when the file's top-level `appVersion` is a
+  string. Nothing else in a newer file is looked at, as now (C74). The
+  message names that version. The change is additive. Update the
+  `ParseProjectFileResult` TSDoc and C74.
+  Tests: `NEWER_VERSION` carries `appVersion` when it is a string and omits
+  it when it is a number or missing.
+- **C96. Deep nesting never throws (a test; a fix only if the test fails).**
+  `parseProjectFile` on a 100,000-deep nested array and on an equally deep
+  object returns a refusal (`NOT_JSON`, `NOT_A_PROJECT` or `INVALID`) and
+  never throws. This is C79 held to its word: a stack overflow inside
+  `JSON.parse` or inside the validator is caught and reported as a refusal.
+
+### Phase 2
+
+Nothing in this list is coded in Phase 1, with the one exception its second
+item names. It is written now so that Phase 2 does not have to change
+Phase 1 rules:
+
+- References between objects (a connection from a run's end vertex to
+  another run's vertex, anything attached to pipe) point at vertex ids, and
+  become V-rules in the phase that adds them (C87, C88). A catalog key is
+  never a V-rule.
+- The `migrate` signature (C76) stays as it is until a migration step needs
+  ids. The first real migration brings its own test outside the core, the
+  pre-upgrade copy. It is coded in Phase 2, or sooner if a stored field has
+  to change after the bare-slice hand-over (`ARCHITECTURE.md` section 4).
+  The golden-file test is not part of this list: it starts with the bare
+  slice (`PLAN.md` Stage 5, Golden files), and every later version opens
+  its files.
+- Rule V7 requires `Run.props` to be `null` today. Phase 2 gives `props` a
+  shape and widens V7, with a schema bump and a migration that keeps `null`
+  as "unassigned" (`ARCHITECTURE.md` 16.2).
+
+### Decided and not changing the core
+
+Recorded so that nobody "fixes" these:
+
+- `reorderSheets` and its unit tests stay, although Phase 1 has no control
+  on screen that reorders sheets.
+- `parseFeetInches` is unchanged: a bare number is feet (C93 only adds a
+  hint).
+- One scale per sheet. There is no calibration in two directions; C90 is
+  the place it would land.
+- Lengths are summed unrounded (C68). The Lengths panel only adds a line of
+  text about rounding.
+- The source-changed check on re-render needs nothing from the core beyond
+  C80.

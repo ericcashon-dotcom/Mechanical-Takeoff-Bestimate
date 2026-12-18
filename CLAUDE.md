@@ -3,8 +3,9 @@
 A Windows desktop program for doing piping takeoff by hand on scanned
 drawings. Single user (an estimator at a mechanical contractor), local files,
 no cloud. The product spec is `docs/SPEC.md`; read it before changing
-behaviour. Architecture is in `docs/ARCHITECTURE.md` once it exists
-(`docs/DIRECTION.md` until then).
+behaviour. The architecture is `docs/ARCHITECTURE.md` (locked 2026-12-18);
+the order of work is `docs/PLAN.md`; core contract changes that are decided
+but not yet coded are at the end of `docs/core-notes.md`.
 
 ## This repository is public
 

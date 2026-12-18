@@ -1,9 +1,15 @@
 # Direction — provisional decisions, and what the spikes must verify
 
-Status: **provisional**. This file states where the build is heading so the
-technical spikes test the right things. It is replaced by `docs/ARCHITECTURE.md`
-once the spikes have reported. Anything marked **[VERIFY]** is a belief, not a
-fact, until a spike has measured it on this machine.
+Status: **superseded by `docs/ARCHITECTURE.md`** (locked 2026-12-18). This
+file stated where the build was heading so the technical spikes tested the
+right things. The spikes have reported (`docs/spikes/`: `fixtures.md`,
+`electron-toolchain.md`, `pdf-raster.md`, `canvas-viewer.md`), and what they
+measured is in the reports and in `ARCHITECTURE.md`, which wins wherever the
+two differ. This file is kept for the reasons behind the platform choice and
+for the Phase 1 acceptance list below, which `ARCHITECTURE.md` section 17
+repeats with how each item is proven. A **[VERIFY]** mark below is the
+question as it was asked before the spikes; read the answer in the reports,
+not here.
 
 The product spec is `docs/SPEC.md`. Read it first. It wins over this file.
 
@@ -106,8 +112,9 @@ ships; the browser backend must never grow features the Electron one lacks.
 
 - A1  Starts into a home screen listing projects (never a blank window).
 - A2  Create a project; import a multi-page PDF (every page a sheet) and
-      images, singly or in batches; add more later; rename, reorder, delete
-      (with a confirm stating how many items go with it).
+      images, singly or several at once; add more later; rename and delete
+      sheets (with a confirm stating how many items go with it). Reordering
+      sheets comes after Phase 1.
 - A3  Pan and zoom stay smooth on a 36x48 in sheet scanned at 300 DPI; no
       blank flashes; memory stays bounded.
 - A4  Rotate a sheet in 90° steps; geometry stays registered to the image.
@@ -125,10 +132,38 @@ ships; the browser backend must never grow features the Electron one lacks.
 - A10 A project reopens exactly as left; the project file is readable JSON;
       a crash mid-save cannot destroy it.
 - A11 Undo / redo (Ctrl+Z / Ctrl+Y) covers every change to the document.
-- A12 A Windows installer is produced and the installed app starts.
+- A12 A Windows installer is produced. On a Windows CI runner it installs,
+      and the installed program starts and passes the packaged smoke tests.
+      On the owner's own PC it installs without an administrator, and they
+      can add one of their real drawings, calibrate, draw a run, end the
+      program from Task Manager and reopen it as left. What was checked on
+      the runner and what only on the owner's PC are reported separately.
+- A13 Real sheets: on at least three of the owner's own scanned sheets (from
+      different sources where they have them), each calibrated on a long
+      written dimension, at least two other written dimensions running across
+      the sheet and two running up and down measure within the owner's
+      tolerance. On each sheet at least one dimension across and one up and
+      down are taken by drawing a run along them with the Draw tool and
+      reading the run's length in the Lengths panel; at least one of those
+      runs has more than one segment and follows a chain of written
+      dimensions whose sum is known. The others may be taken with the
+      Measure tool. The note records which tool gave each value. A13 is run
+      with the installed Windows build on the owner's PC. The tolerance
+      waits on the owner; until they give one the
+      design assumes 0.25 % or 1 inch, whichever is larger (provisional).
+      Measure between the dimension's own marks on the sheet; a miss is first
+      checked against the drawing itself, since not every drawing is drawn
+      exactly to its written dimensions. The sheet, dimension, written value,
+      measured value and difference are recorded in a note kept with the
+      sheets outside the repository (never committed), and the owner accepts
+      the results before Phase 2 starts.
 
 Angle snapping, fittings, materials, the catalog, the tally by material, and
-export are **Phase 2+** and are not built now.
+export are **Phase 2+** and are not built now. Where this list goes beyond
+the spec's Phase 1 sentence (saving and reopening, runs of several segments,
+several sheets, the Measure tool, Select with Delete, undo, the Lengths
+list), the header of `ARCHITECTURE.md` names each item and says why it is
+built in Phase 1.
 
 ## Forward compatibility (must not be blocked)
 
