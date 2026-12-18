@@ -1,0 +1,1219 @@
+{
+ "where": "main",
+ "scenarios": {
+  "full": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 565,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f"
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 994,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308"
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 1147,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947"
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 323,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce"
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 709,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4"
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 81,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 446087,
+     "hash": "55b30ed504"
+    }
+   ],
+   "ms": 5631,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 200",
+    "/pdfjs/wasm/openjpeg.wasm 200",
+    "/pdfjs/wasm/qcms_bg.wasm 200",
+    "/pdfjs/iccs/CGATS001Compat-v2-micro.icc 200",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+   ]
+  },
+  "denyCmaps": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 565,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1007,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 1205,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 328,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 717,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 48,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 422499,
+     "hash": "ba79017ac5",
+     "vsFull": {
+      "diffPixels": 25203,
+      "maxDiff": 255
+     }
+    }
+   ],
+   "ms": 5679,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 200",
+    "/pdfjs/wasm/openjpeg.wasm 200",
+    "/pdfjs/wasm/qcms_bg.wasm 200",
+    "/pdfjs/iccs/CGATS001Compat-v2-micro.icc 200",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 404"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: loadFont - translateFont failed: \"Error: Failed to fetch file \"http://127.0.0.1:43469/pdfjs/cmaps/UniJIS-UCS2-H.bcmap\" with \"Not Found\".\".",
+    "warning: Warning: Error during font loading: Failed to fetch file \"http://127.0.0.1:43469/pdfjs/cmaps/UniJIS-UCS2-H.bcmap\" with \"Not Found\"."
+   ]
+  },
+  "denyStandardFonts": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 503,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1042,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 1160,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 324,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 710,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 77,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 446087,
+     "hash": "55b30ed504",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    }
+   ],
+   "ms": 5656,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 200",
+    "/pdfjs/wasm/openjpeg.wasm 200",
+    "/pdfjs/wasm/qcms_bg.wasm 200",
+    "/pdfjs/iccs/CGATS001Compat-v2-micro.icc 200",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+   ]
+  },
+  "denyWasm": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 560,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 149,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 0,
+     "hash": "4c57dcfc1a",
+     "vsFull": {
+      "diffPixels": 219563,
+      "maxDiff": 255
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 132,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 0,
+     "hash": "33b0d4db6e",
+     "vsFull": {
+      "diffPixels": 4580550,
+      "maxDiff": 232
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 336,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 155,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 0,
+     "hash": "8a75792f67",
+     "vsFull": {
+      "diffPixels": 237823,
+      "maxDiff": 255
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 54,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 436245,
+     "hash": "92cf4b31e9",
+     "vsFull": {
+      "diffPixels": 650290,
+      "maxDiff": 20
+     }
+    }
+   ],
+   "ms": 3110,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 404",
+    "/pdfjs/wasm/jbig2_nowasm_fallback.js 404",
+    "/pdfjs/wasm/openjpeg.wasm 404",
+    "/pdfjs/wasm/openjpeg_nowasm_fallback.js 404",
+    "/pdfjs/wasm/qcms_bg.wasm 404",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: #getWasmInstance: Error: Failed to fetch file \"http://127.0.0.1:42755/pdfjs/wasm/jbig2.wasm\" with \"Not Found\".",
+    "warning: Warning: #getJsInstance: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:42755/pdfjs/wasm/jbig2_nowasm_fallback.js",
+    "warning: Warning: Unable to decode image \"img_p0_1\": \"Jbig2Error: JBig2 failed to initialize\".",
+    "warning: Warning: Dependent image isn't ready yet",
+    "warning: Warning: #getWasmInstance: Error: Failed to fetch file \"http://127.0.0.1:42755/pdfjs/wasm/openjpeg.wasm\" with \"Not Found\".",
+    "warning: Warning: #getJsInstance: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:42755/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+    "warning: Warning: Unable to decode image \"img_p0_1\": \"JpxError: OpenJPEG failed to initialize\".",
+    "warning: Warning: ICCBased color space: \"CompileError: WebAssembly.Module(): expected magic word 00 61 73 6d, found 77 69 74 68 @+0\".",
+    "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+   ]
+  },
+  "denyWasmBinariesOnly": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 572,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1781,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 6515,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 345,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 774,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 59,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 436245,
+     "hash": "92cf4b31e9",
+     "vsFull": {
+      "diffPixels": 650290,
+      "maxDiff": 20
+     }
+    }
+   ],
+   "ms": 11982,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 404",
+    "/pdfjs/wasm/jbig2_nowasm_fallback.js 200",
+    "/pdfjs/wasm/openjpeg.wasm 404",
+    "/pdfjs/wasm/openjpeg_nowasm_fallback.js 200",
+    "/pdfjs/wasm/qcms_bg.wasm 404",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: #getWasmInstance: Error: Failed to fetch file \"http://127.0.0.1:46575/pdfjs/wasm/jbig2.wasm\" with \"Not Found\".",
+    "warning: Warning: #getWasmInstance: Error: Failed to fetch file \"http://127.0.0.1:46575/pdfjs/wasm/openjpeg.wasm\" with \"Not Found\".",
+    "warning: Warning: ICCBased color space: \"CompileError: WebAssembly.Module(): expected magic word 00 61 73 6d, found 77 69 74 68 @+0\".",
+    "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+   ]
+  },
+  "denyIccs": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 573,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1061,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 1150,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 334,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 736,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 49,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 436245,
+     "hash": "92cf4b31e9",
+     "vsFull": {
+      "diffPixels": 650290,
+      "maxDiff": 20
+     }
+    }
+   ],
+   "ms": 5823,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 200",
+    "/pdfjs/wasm/openjpeg.wasm 200",
+    "/pdfjs/wasm/qcms_bg.wasm 200",
+    "/pdfjs/iccs/CGATS001Compat-v2-micro.icc 404",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: CMYK fallback: DeviceCMYK",
+    "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+   ]
+  },
+  "denyAllFour": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 578,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 154,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 0,
+     "hash": "4c57dcfc1a",
+     "vsFull": {
+      "diffPixels": 219563,
+      "maxDiff": 255
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 140,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 0,
+     "hash": "33b0d4db6e",
+     "vsFull": {
+      "diffPixels": 4580550,
+      "maxDiff": 232
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 345,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 163,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 0,
+     "hash": "8a75792f67",
+     "vsFull": {
+      "diffPixels": 237823,
+      "maxDiff": 255
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 33,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 412657,
+     "hash": "074682c52b",
+     "vsFull": {
+      "diffPixels": 675493,
+      "maxDiff": 255
+     }
+    }
+   ],
+   "ms": 3085,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2.wasm 404",
+    "/pdfjs/wasm/jbig2_nowasm_fallback.js 404",
+    "/pdfjs/wasm/openjpeg.wasm 404",
+    "/pdfjs/wasm/openjpeg_nowasm_fallback.js 404",
+    "/pdfjs/wasm/qcms_bg.wasm 404",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 404"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: #getWasmInstance: Error: Failed to fetch file \"http://127.0.0.1:34993/pdfjs/wasm/jbig2.wasm\" with \"Not Found\".",
+    "warning: Warning: #getJsInstance: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34993/pdfjs/wasm/jbig2_nowasm_fallback.js",
+    "warning: Warning: Unable to decode image \"img_p0_1\": \"Jbig2Error: JBig2 failed to initialize\".",
+    "warning: Warning: Dependent image isn't ready yet",
+    "warning: Warning: #getWasmInstance: Error: Failed to fetch file \"http://127.0.0.1:34993/pdfjs/wasm/openjpeg.wasm\" with \"Not Found\".",
+    "warning: Warning: #getJsInstance: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:34993/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+    "warning: Warning: Unable to decode image \"img_p0_1\": \"JpxError: OpenJPEG failed to initialize\".",
+    "warning: Warning: ICCBased color space: \"CompileError: WebAssembly.Module(): expected magic word 00 61 73 6d, found 77 69 74 68 @+0\".",
+    "warning: Warning: loadFont - translateFont failed: \"Error: Failed to fetch file \"http://127.0.0.1:34993/pdfjs/cmaps/UniJIS-UCS2-H.bcmap\" with \"Not Found\".\".",
+    "warning: Warning: Error during font loading: Failed to fetch file \"http://127.0.0.1:34993/pdfjs/cmaps/UniJIS-UCS2-H.bcmap\" with \"Not Found\"."
+   ]
+  },
+  "omitAllUrls": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 596,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 163,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 0,
+     "hash": "4c57dcfc1a",
+     "vsFull": {
+      "diffPixels": 219563,
+      "maxDiff": 255
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 129,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 0,
+     "hash": "33b0d4db6e",
+     "vsFull": {
+      "diffPixels": 4580550,
+      "maxDiff": 232
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 340,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 157,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 0,
+     "hash": "8a75792f67",
+     "vsFull": {
+      "diffPixels": 237823,
+      "maxDiff": 255
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 38,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 412657,
+     "hash": "074682c52b",
+     "vsFull": {
+      "diffPixels": 675493,
+      "maxDiff": 255
+     }
+    }
+   ],
+   "ms": 3150,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: #getWasmInstance: UnknownErrorException: Ensure that the `wasmUrl` API parameter is provided.",
+    "warning: Warning: #getJsInstance: TypeError: Failed to resolve module specifier 'nulljbig2_nowasm_fallback.js'",
+    "warning: Warning: Unable to decode image \"img_p0_1\": \"Jbig2Error: JBig2 failed to initialize\".",
+    "warning: Warning: Dependent image isn't ready yet",
+    "warning: Warning: #getJsInstance: TypeError: Failed to resolve module specifier 'nullopenjpeg_nowasm_fallback.js'",
+    "warning: Warning: Unable to decode image \"img_p0_1\": \"JpxError: OpenJPEG failed to initialize\".",
+    "warning: Warning: loadFont - translateFont failed: \"UnknownErrorException: Ensure that the `cMapUrl` API parameter is provided.\".",
+    "warning: Warning: Error during font loading: Ensure that the `cMapUrl` API parameter is provided."
+   ]
+  },
+  "useWasmFalse": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 540,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1819,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 6474,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 340,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 801,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 52,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 436245,
+     "hash": "92cf4b31e9",
+     "vsFull": {
+      "diffPixels": 650290,
+      "maxDiff": 20
+     }
+    }
+   ],
+   "ms": 11957,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/wasm/jbig2_nowasm_fallback.js 200",
+    "/pdfjs/wasm/openjpeg_nowasm_fallback.js 200",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+   ]
+  },
+  "noSystemFonts": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 575,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141587,
+     "hash": "e64d1c17c6",
+     "vsFull": {
+      "diffPixels": 7127,
+      "maxDiff": 73
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1058,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 1212,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 318,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 722,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 75,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 455086,
+     "hash": "4842dd3ee0",
+     "vsFull": {
+      "diffPixels": 33638,
+      "maxDiff": 255
+     }
+    }
+   ],
+   "ms": 5857,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/standard_fonts/LiberationSans-Regular.ttf 200",
+    "/pdfjs/standard_fonts/LiberationSans-Bold.ttf 200",
+    "/pdfjs/wasm/jbig2.wasm 200",
+    "/pdfjs/wasm/openjpeg.wasm 200",
+    "/pdfjs/wasm/qcms_bg.wasm 200",
+    "/pdfjs/iccs/CGATS001Compat-v2-micro.icc 200",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  "noSystemFontsDenyStd": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "ms": 586,
+     "size": [
+      2592,
+      1728
+     ],
+     "dark": 141538,
+     "hash": "f8882f334f",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "ms": 1034,
+     "size": [
+      2607,
+      1751
+     ],
+     "dark": 94577,
+     "hash": "b19bdf6308",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "ms": 1177,
+     "size": [
+      2610,
+      1755
+     ],
+     "dark": 89841,
+     "hash": "36538be947",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "ms": 350,
+     "size": [
+      2631,
+      1787
+     ],
+     "dark": 86989,
+     "hash": "7f608d76ce",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "ms": 721,
+     "size": [
+      2616,
+      1764
+     ],
+     "dark": 92992,
+     "hash": "d10e569da4",
+     "vsFull": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "ms": 70,
+     "size": [
+      2550,
+      2083
+     ],
+     "dark": 455090,
+     "hash": "0d46a3c8b5",
+     "vsFull": {
+      "diffPixels": 31492,
+      "maxDiff": 255
+     }
+    }
+   ],
+   "ms": 5890,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 200",
+    "/pdfjs/standard_fonts/LiberationSans-Regular.ttf 404",
+    "/pdfjs/standard_fonts/LiberationSans-Bold.ttf 404",
+    "/pdfjs/wasm/jbig2.wasm 200",
+    "/pdfjs/wasm/openjpeg.wasm 200",
+    "/pdfjs/wasm/qcms_bg.wasm 200",
+    "/pdfjs/iccs/CGATS001Compat-v2-micro.icc 200",
+    "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap 200",
+    "/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap 200"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: Error: Failed to fetch file \"http://127.0.0.1:40785/pdfjs/standard_fonts/LiberationSans-Regular.ttf\" with \"Not Found\".",
+    "warning: Warning: Error: Failed to fetch file \"http://127.0.0.1:40785/pdfjs/standard_fonts/LiberationSans-Bold.ttf\" with \"Not Found\"."
+   ]
+  },
+  "denyParseWorkerScript": {
+   "fixtures": [
+    {
+     "url": "/fx/vector-cad.pdf",
+     "error": {
+      "name": "Error",
+      "message": "Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:37995/pdfjs/build/pdf.worker.mjs\".",
+      "ctor": "Error",
+      "isPassword": false,
+      "isInvalid": false,
+      "isResponse": false
+     }
+    },
+    {
+     "url": "/fx/plan-jbig2.pdf",
+     "error": {
+      "name": "Error",
+      "message": "Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:37995/pdfjs/build/pdf.worker.mjs\".",
+      "ctor": "Error",
+      "isPassword": false,
+      "isInvalid": false,
+      "isResponse": false
+     }
+    },
+    {
+     "url": "/fx/plan-jpx.pdf",
+     "error": {
+      "name": "Error",
+      "message": "Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:37995/pdfjs/build/pdf.worker.mjs\".",
+      "ctor": "Error",
+      "isPassword": false,
+      "isInvalid": false,
+      "isResponse": false
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-jpeg.pdf",
+     "error": {
+      "name": "Error",
+      "message": "Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:37995/pdfjs/build/pdf.worker.mjs\".",
+      "ctor": "Error",
+      "isPassword": false,
+      "isInvalid": false,
+      "isResponse": false
+     }
+    },
+    {
+     "url": "/fx/plan-arch-d-g4.pdf",
+     "error": {
+      "name": "Error",
+      "message": "Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:37995/pdfjs/build/pdf.worker.mjs\".",
+      "ctor": "Error",
+      "isPassword": false,
+      "isInvalid": false,
+      "isResponse": false
+     }
+    },
+    {
+     "url": "/tmp/gen/asset-probe.pdf",
+     "error": {
+      "name": "Error",
+      "message": "Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:37995/pdfjs/build/pdf.worker.mjs\".",
+      "ctor": "Error",
+      "isPassword": false,
+      "isInvalid": false,
+      "isResponse": false
+     }
+    }
+   ],
+   "ms": 31,
+   "assetRequests": [
+    "/pdfjs/build/pdf.mjs 200",
+    "/pdfjs/build/pdf.worker.mjs 404"
+   ],
+   "console": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "warning: Warning: Setting up fake worker."
+   ]
+  }
+ }
+}

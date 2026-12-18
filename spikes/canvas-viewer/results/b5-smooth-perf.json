@@ -1,0 +1,1190 @@
+[
+ {
+  "name": "in-z4-off",
+  "q": "smooth=off",
+  "view": {
+   "zoom": 4,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.16
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z4-off.png"
+ },
+ {
+  "name": "in-z4-low",
+  "q": "smooth=low",
+  "view": {
+   "zoom": 4,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.16
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z4-low.png"
+ },
+ {
+  "name": "in-z4-medium",
+  "q": "smooth=medium",
+  "view": {
+   "zoom": 4,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.4,
+   "mean": 0.16
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z4-medium.png"
+ },
+ {
+  "name": "in-z4-high",
+  "q": "smooth=high",
+  "view": {
+   "zoom": 4,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.17
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z4-high.png"
+ },
+ {
+  "name": "in-z16-off",
+  "q": "smooth=off",
+  "view": {
+   "zoom": 16,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.2,
+   "max": 0.6,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z16-off.png"
+ },
+ {
+  "name": "in-z16-low",
+  "q": "smooth=low",
+  "view": {
+   "zoom": 16,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z16-low.png"
+ },
+ {
+  "name": "in-z16-medium",
+  "q": "smooth=medium",
+  "view": {
+   "zoom": 16,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z16-medium.png"
+ },
+ {
+  "name": "in-z16-high",
+  "q": "smooth=high",
+  "view": {
+   "zoom": 16,
+   "rotation": 0,
+   "cx": 13310.3,
+   "cy": 9302.7
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.3,
+   "max": 0.3,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/in-z16-high.png"
+ },
+ {
+  "name": "out-fit-box-low-bias0",
+  "q": "tiles=e-box&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.17
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-box-low-bias0.png"
+ },
+ {
+  "name": "out-fit-box-low-bias-1",
+  "q": "tiles=e-box&smooth=low&levelBias=-1",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 5.6,
+   "median": 6.3,
+   "p95": 7.4,
+   "max": 14.9,
+   "mean": 6.46
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-box-low-bias-1.png"
+ },
+ {
+  "name": "out-fit-box-medium-bias0",
+  "q": "tiles=e-box&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.17
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-box-medium-bias0.png"
+ },
+ {
+  "name": "out-fit-box-medium-bias-1",
+  "q": "tiles=e-box&smooth=medium&levelBias=-1",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 5.6,
+   "median": 7.2,
+   "p95": 8.3,
+   "max": 10.2,
+   "mean": 7.31
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-box-medium-bias-1.png"
+ },
+ {
+  "name": "out-fit-box-high-bias0",
+  "q": "tiles=e-box&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 1.7,
+   "mean": 0.19
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-box-high-bias0.png"
+ },
+ {
+  "name": "out-fit-box-high-bias-1",
+  "q": "tiles=e-box&smooth=high&levelBias=-1",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 5.7,
+   "median": 7.7,
+   "p95": 9.9,
+   "max": 14.7,
+   "mean": 8.09
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-box-high-bias-1.png"
+ },
+ {
+  "name": "out-fit-min-low-bias0",
+  "q": "tiles=e-min&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.4,
+   "mean": 0.18
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-min-low-bias0.png"
+ },
+ {
+  "name": "out-fit-min-medium-bias0",
+  "q": "tiles=e-min&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.4,
+   "mean": 0.18
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-min-medium-bias0.png"
+ },
+ {
+  "name": "out-fit-min-high-bias0",
+  "q": "tiles=e-min&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.4,
+   "mean": 0.17
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-min-high-bias0.png"
+ },
+ {
+  "name": "out-fit-pmean-low-bias0",
+  "q": "tiles=e-pmean&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.6,
+   "mean": 0.18
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-pmean-low-bias0.png"
+ },
+ {
+  "name": "out-fit-pmean-medium-bias0",
+  "q": "tiles=e-pmean&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 1.3,
+   "mean": 0.19
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-pmean-medium-bias0.png"
+ },
+ {
+  "name": "out-fit-pmean-high-bias0",
+  "q": "tiles=e-pmean&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.07037037037037036,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.1,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.18
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-fit-pmean-high-bias0.png"
+ },
+ {
+  "name": "out-z03-box-low-bias0",
+  "q": "tiles=e-box&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 1.2,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-box-low-bias0.png"
+ },
+ {
+  "name": "out-z03-box-low-bias-1",
+  "q": "tiles=e-box&smooth=low&levelBias=-1",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-box-low-bias-1.png"
+ },
+ {
+  "name": "out-z03-box-medium-bias0",
+  "q": "tiles=e-box&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-box-medium-bias0.png"
+ },
+ {
+  "name": "out-z03-box-medium-bias-1",
+  "q": "tiles=e-box&smooth=medium&levelBias=-1",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-box-medium-bias-1.png"
+ },
+ {
+  "name": "out-z03-box-high-bias0",
+  "q": "tiles=e-box&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.12
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-box-high-bias0.png"
+ },
+ {
+  "name": "out-z03-box-high-bias-1",
+  "q": "tiles=e-box&smooth=high&levelBias=-1",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-box-high-bias-1.png"
+ },
+ {
+  "name": "out-z03-min-low-bias0",
+  "q": "tiles=e-min&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-min-low-bias0.png"
+ },
+ {
+  "name": "out-z03-min-medium-bias0",
+  "q": "tiles=e-min&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-min-medium-bias0.png"
+ },
+ {
+  "name": "out-z03-min-high-bias0",
+  "q": "tiles=e-min&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.5,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-min-high-bias0.png"
+ },
+ {
+  "name": "out-z03-pmean-low-bias0",
+  "q": "tiles=e-pmean&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 1.6,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-pmean-low-bias0.png"
+ },
+ {
+  "name": "out-z03-pmean-medium-bias0",
+  "q": "tiles=e-pmean&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.13
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-pmean-medium-bias0.png"
+ },
+ {
+  "name": "out-z03-pmean-high-bias0",
+  "q": "tiles=e-pmean&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.03,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 3.5,
+   "mean": 0.16
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z03-pmean-high-bias0.png"
+ },
+ {
+  "name": "out-z02-box-low-bias0",
+  "q": "tiles=e-box&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.5,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-box-low-bias0.png"
+ },
+ {
+  "name": "out-z02-box-low-bias-1",
+  "q": "tiles=e-box&smooth=low&levelBias=-1",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.13
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-box-low-bias-1.png"
+ },
+ {
+  "name": "out-z02-box-medium-bias0",
+  "q": "tiles=e-box&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-box-medium-bias0.png"
+ },
+ {
+  "name": "out-z02-box-medium-bias-1",
+  "q": "tiles=e-box&smooth=medium&levelBias=-1",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 1.1,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-box-medium-bias-1.png"
+ },
+ {
+  "name": "out-z02-box-high-bias0",
+  "q": "tiles=e-box&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-box-high-bias0.png"
+ },
+ {
+  "name": "out-z02-box-high-bias-1",
+  "q": "tiles=e-box&smooth=high&levelBias=-1",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-box-high-bias-1.png"
+ },
+ {
+  "name": "out-z02-min-low-bias0",
+  "q": "tiles=e-min&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.5,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-min-low-bias0.png"
+ },
+ {
+  "name": "out-z02-min-medium-bias0",
+  "q": "tiles=e-min&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 1,
+   "mean": 0.16
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-min-medium-bias0.png"
+ },
+ {
+  "name": "out-z02-min-high-bias0",
+  "q": "tiles=e-min&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.4,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-min-high-bias0.png"
+ },
+ {
+  "name": "out-z02-pmean-low-bias0",
+  "q": "tiles=e-pmean&smooth=low&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.5,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-pmean-low-bias0.png"
+ },
+ {
+  "name": "out-z02-pmean-medium-bias0",
+  "q": "tiles=e-pmean&smooth=medium&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 2.4,
+   "mean": 0.15
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-pmean-medium-bias0.png"
+ },
+ {
+  "name": "out-z02-pmean-high-bias0",
+  "q": "tiles=e-pmean&smooth=high&levelBias=0",
+  "view": {
+   "zoom": 0.02,
+   "rotation": 0,
+   "cx": 7200,
+   "cy": 5400
+  },
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.7,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.14
+  },
+  "file": "/home/user/pipe-takeoff/spikes/canvas-viewer/tmp/smooth/out-z02-pmean-high-bias0.png"
+ }
+]

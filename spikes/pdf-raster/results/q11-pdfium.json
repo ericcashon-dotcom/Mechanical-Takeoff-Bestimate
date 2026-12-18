@@ -1,0 +1,205 @@
+{
+ "plan-arch-d-g4.pdf": [
+  {
+   "openMs": 3,
+   "renderMs": 595,
+   "w": 10900,
+   "h": 7350,
+   "darkShareSampled": 0.0224,
+   "err": null,
+   "rssMB": 311
+  },
+  {
+   "openMs": 0,
+   "renderMs": 360,
+   "w": 10900,
+   "h": 7350,
+   "darkShareSampled": 0.0224,
+   "err": null,
+   "rssMB": 387
+  },
+  {
+   "openMs": 0,
+   "renderMs": 352,
+   "w": 10900,
+   "h": 7350,
+   "darkShareSampled": 0.0224,
+   "err": null,
+   "rssMB": 313
+  }
+ ],
+ "plan-arch-d-jpeg.pdf": [
+  {
+   "openMs": 1,
+   "renderMs": 835,
+   "w": 10958,
+   "h": 7441,
+   "darkShareSampled": 0.0205,
+   "err": null,
+   "rssMB": 458
+  },
+  {
+   "openMs": 1,
+   "renderMs": 796,
+   "w": 10958,
+   "h": 7441,
+   "darkShareSampled": 0.0205,
+   "err": null,
+   "rssMB": 537
+  },
+  {
+   "openMs": 1,
+   "renderMs": 799,
+   "w": 10958,
+   "h": 7441,
+   "darkShareSampled": 0.0205,
+   "err": null,
+   "rssMB": 460
+  }
+ ],
+ "plan-jbig2.pdf": [
+  {
+   "openMs": 0,
+   "renderMs": 828,
+   "w": 10862,
+   "h": 7291,
+   "darkShareSampled": 0.0224,
+   "err": null,
+   "rssMB": 536
+  },
+  {
+   "openMs": 0,
+   "renderMs": 801,
+   "w": 10862,
+   "h": 7291,
+   "darkShareSampled": 0.0224,
+   "err": null,
+   "rssMB": 458
+  },
+  {
+   "openMs": 0,
+   "renderMs": 769,
+   "w": 10862,
+   "h": 7291,
+   "darkShareSampled": 0.0224,
+   "err": null,
+   "rssMB": 534
+  }
+ ],
+ "plan-jpx.pdf": [
+  {
+   "openMs": 1,
+   "renderMs": 1510,
+   "w": 10875,
+   "h": 7312,
+   "darkShareSampled": 0.0216,
+   "err": null,
+   "rssMB": 529
+  },
+  {
+   "openMs": 1,
+   "renderMs": 1388,
+   "w": 10875,
+   "h": 7312,
+   "darkShareSampled": 0.0216,
+   "err": null,
+   "rssMB": 605
+  },
+  {
+   "openMs": 1,
+   "renderMs": 1412,
+   "w": 10875,
+   "h": 7312,
+   "darkShareSampled": 0.0216,
+   "err": null,
+   "rssMB": 530
+  }
+ ],
+ "vector-cad.pdf": [
+  {
+   "openMs": 75,
+   "renderMs": 288,
+   "w": 10800,
+   "h": 7200,
+   "darkShareSampled": 0.04,
+   "err": null,
+   "rssMB": 617
+  },
+  {
+   "openMs": 50,
+   "renderMs": 276,
+   "w": 10800,
+   "h": 7200,
+   "darkShareSampled": 0.04,
+   "err": null,
+   "rssMB": 617
+  },
+  {
+   "openMs": 50,
+   "renderMs": 276,
+   "w": 10800,
+   "h": 7200,
+   "darkShareSampled": 0.04,
+   "err": null,
+   "rssMB": 541
+  }
+ ],
+ "plan-arch-e-g4.pdf": [
+  {
+   "openMs": 0,
+   "renderMs": 660,
+   "w": 14400,
+   "h": 10800,
+   "darkShareSampled": 0.0152,
+   "err": null,
+   "rssMB": 689
+  },
+  {
+   "openMs": 0,
+   "renderMs": 660,
+   "w": 14400,
+   "h": 10800,
+   "darkShareSampled": 0.0152,
+   "err": null,
+   "rssMB": 615
+  },
+  {
+   "openMs": 0,
+   "renderMs": 657,
+   "w": 14400,
+   "h": 10800,
+   "darkShareSampled": 0.0152,
+   "err": null,
+   "rssMB": 763
+  }
+ ],
+ "plan-arch-e-400dpi-jpeg.pdf": [
+  {
+   "openMs": 3,
+   "renderMs": 2721,
+   "w": 14400,
+   "h": 10800,
+   "darkShareSampled": 0.0151,
+   "err": null,
+   "rssMB": 1290
+  },
+  {
+   "openMs": 3,
+   "renderMs": 2552,
+   "w": 14400,
+   "h": 10800,
+   "darkShareSampled": 0.0151,
+   "err": null,
+   "rssMB": 1438
+  },
+  {
+   "openMs": 3,
+   "renderMs": 2563,
+   "w": 14400,
+   "h": 10800,
+   "darkShareSampled": 0.0151,
+   "err": null,
+   "rssMB": 1290
+  }
+ ]
+}

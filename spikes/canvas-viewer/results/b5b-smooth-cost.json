@@ -1,0 +1,758 @@
+[
+ {
+  "rep": 0,
+  "s": 16,
+  "sm": "off",
+  "tiles": 4,
+  "min": 0.8,
+  "median": 1,
+  "max": 4.3
+ },
+ {
+  "rep": 0,
+  "s": 16,
+  "sm": "low",
+  "tiles": 4,
+  "min": 4.6,
+  "median": 4.7,
+  "max": 4.8
+ },
+ {
+  "rep": 0,
+  "s": 16,
+  "sm": "medium",
+  "tiles": 4,
+  "min": 6.2,
+  "median": 6.4,
+  "max": 6.7
+ },
+ {
+  "rep": 0,
+  "s": 16,
+  "sm": "high",
+  "tiles": 4,
+  "min": 12.1,
+  "median": 12.3,
+  "max": 13.1
+ },
+ {
+  "rep": 0,
+  "s": 4,
+  "sm": "off",
+  "tiles": 4,
+  "min": 0.8,
+  "median": 1,
+  "max": 1.3
+ },
+ {
+  "rep": 0,
+  "s": 4,
+  "sm": "low",
+  "tiles": 4,
+  "min": 4.5,
+  "median": 4.7,
+  "max": 5.5
+ },
+ {
+  "rep": 0,
+  "s": 4,
+  "sm": "medium",
+  "tiles": 4,
+  "min": 6.1,
+  "median": 6.3,
+  "max": 6.6
+ },
+ {
+  "rep": 0,
+  "s": 4,
+  "sm": "high",
+  "tiles": 4,
+  "min": 12.3,
+  "median": 12.8,
+  "max": 13.9
+ },
+ {
+  "rep": 0,
+  "s": 1,
+  "sm": "off",
+  "tiles": 15,
+  "min": 0.9,
+  "median": 1.1,
+  "max": 2.8
+ },
+ {
+  "rep": 0,
+  "s": 1,
+  "sm": "low",
+  "tiles": 15,
+  "min": 1,
+  "median": 1.1,
+  "max": 1.6
+ },
+ {
+  "rep": 0,
+  "s": 1,
+  "sm": "medium",
+  "tiles": 15,
+  "min": 1,
+  "median": 1.2,
+  "max": 3.4
+ },
+ {
+  "rep": 0,
+  "s": 1,
+  "sm": "high",
+  "tiles": 15,
+  "min": 1,
+  "median": 1.1,
+  "max": 1.3
+ },
+ {
+  "rep": 0,
+  "s": 0.75,
+  "sm": "off",
+  "tiles": 24,
+  "min": 1.4,
+  "median": 1.7,
+  "max": 2.4
+ },
+ {
+  "rep": 0,
+  "s": 0.75,
+  "sm": "low",
+  "tiles": 24,
+  "min": 5.5,
+  "median": 5.7,
+  "max": 6.6
+ },
+ {
+  "rep": 0,
+  "s": 0.75,
+  "sm": "medium",
+  "tiles": 24,
+  "min": 7.3,
+  "median": 7.6,
+  "max": 9.9
+ },
+ {
+  "rep": 0,
+  "s": 0.75,
+  "sm": "high",
+  "tiles": 24,
+  "min": 6.1,
+  "median": 6.9,
+  "max": 7.5
+ },
+ {
+  "rep": 0,
+  "s": 0.51,
+  "sm": "off",
+  "tiles": 40,
+  "min": 1.8,
+  "median": 2.5,
+  "max": 3.3
+ },
+ {
+  "rep": 0,
+  "s": 0.51,
+  "sm": "low",
+  "tiles": 40,
+  "min": 7.3,
+  "median": 7.7,
+  "max": 8.8
+ },
+ {
+  "rep": 0,
+  "s": 0.51,
+  "sm": "medium",
+  "tiles": 40,
+  "min": 14.5,
+  "median": 14.8,
+  "max": 25.3
+ },
+ {
+  "rep": 0,
+  "s": 0.51,
+  "sm": "high",
+  "tiles": 40,
+  "min": 15.6,
+  "median": 18.7,
+  "max": 24.5
+ },
+ {
+  "rep": 0,
+  "s": 0.25,
+  "sm": "off",
+  "tiles": 126,
+  "min": 2.5,
+  "median": 2.7,
+  "max": 5.3
+ },
+ {
+  "rep": 0,
+  "s": 0.25,
+  "sm": "low",
+  "tiles": 126,
+  "min": 6.6,
+  "median": 6.7,
+  "max": 8.4
+ },
+ {
+  "rep": 0,
+  "s": 0.25,
+  "sm": "medium",
+  "tiles": 126,
+  "min": 13,
+  "median": 13.5,
+  "max": 16.3
+ },
+ {
+  "rep": 0,
+  "s": 0.25,
+  "sm": "high",
+  "tiles": 126,
+  "min": 13.7,
+  "median": 16.6,
+  "max": 21
+ },
+ {
+  "rep": 0,
+  "s": 0.125,
+  "sm": "off",
+  "tiles": 416,
+  "min": 4.1,
+  "median": 4.4,
+  "max": 6.1
+ },
+ {
+  "rep": 0,
+  "s": 0.125,
+  "sm": "low",
+  "tiles": 416,
+  "min": 10.2,
+  "median": 10.7,
+  "max": 11.8
+ },
+ {
+  "rep": 0,
+  "s": 0.125,
+  "sm": "medium",
+  "tiles": 416,
+  "min": 14.9,
+  "median": 15.6,
+  "max": 20.2
+ },
+ {
+  "rep": 0,
+  "s": 0.125,
+  "sm": "high",
+  "tiles": 416,
+  "min": 14.9,
+  "median": 16.2,
+  "max": 17
+ },
+ {
+  "rep": 1,
+  "s": 16,
+  "sm": "off",
+  "tiles": 4,
+  "min": 0.8,
+  "median": 0.8,
+  "max": 4.2
+ },
+ {
+  "rep": 1,
+  "s": 16,
+  "sm": "low",
+  "tiles": 4,
+  "min": 4.4,
+  "median": 4.6,
+  "max": 4.7
+ },
+ {
+  "rep": 1,
+  "s": 16,
+  "sm": "medium",
+  "tiles": 4,
+  "min": 6,
+  "median": 6.3,
+  "max": 7
+ },
+ {
+  "rep": 1,
+  "s": 16,
+  "sm": "high",
+  "tiles": 4,
+  "min": 12.1,
+  "median": 12.5,
+  "max": 12.6
+ },
+ {
+  "rep": 1,
+  "s": 4,
+  "sm": "off",
+  "tiles": 4,
+  "min": 0.8,
+  "median": 0.9,
+  "max": 1.1
+ },
+ {
+  "rep": 1,
+  "s": 4,
+  "sm": "low",
+  "tiles": 4,
+  "min": 3.6,
+  "median": 3.8,
+  "max": 4.5
+ },
+ {
+  "rep": 1,
+  "s": 4,
+  "sm": "medium",
+  "tiles": 4,
+  "min": 4.6,
+  "median": 4.8,
+  "max": 5
+ },
+ {
+  "rep": 1,
+  "s": 4,
+  "sm": "high",
+  "tiles": 4,
+  "min": 12,
+  "median": 12.4,
+  "max": 14.4
+ },
+ {
+  "rep": 1,
+  "s": 1,
+  "sm": "off",
+  "tiles": 15,
+  "min": 0.8,
+  "median": 1,
+  "max": 1.4
+ },
+ {
+  "rep": 1,
+  "s": 1,
+  "sm": "low",
+  "tiles": 15,
+  "min": 0.9,
+  "median": 1,
+  "max": 1.1
+ },
+ {
+  "rep": 1,
+  "s": 1,
+  "sm": "medium",
+  "tiles": 15,
+  "min": 1,
+  "median": 1.1,
+  "max": 1.2
+ },
+ {
+  "rep": 1,
+  "s": 1,
+  "sm": "high",
+  "tiles": 15,
+  "min": 0.9,
+  "median": 1,
+  "max": 1.1
+ },
+ {
+  "rep": 1,
+  "s": 0.75,
+  "sm": "off",
+  "tiles": 24,
+  "min": 1.4,
+  "median": 1.6,
+  "max": 2.6
+ },
+ {
+  "rep": 1,
+  "s": 0.75,
+  "sm": "low",
+  "tiles": 24,
+  "min": 5.4,
+  "median": 5.7,
+  "max": 5.9
+ },
+ {
+  "rep": 1,
+  "s": 0.75,
+  "sm": "medium",
+  "tiles": 24,
+  "min": 6.4,
+  "median": 7.3,
+  "max": 7.9
+ },
+ {
+  "rep": 1,
+  "s": 0.75,
+  "sm": "high",
+  "tiles": 24,
+  "min": 7.7,
+  "median": 8.5,
+  "max": 9.5
+ },
+ {
+  "rep": 1,
+  "s": 0.51,
+  "sm": "off",
+  "tiles": 40,
+  "min": 2,
+  "median": 2.4,
+  "max": 4.4
+ },
+ {
+  "rep": 1,
+  "s": 0.51,
+  "sm": "low",
+  "tiles": 40,
+  "min": 6.6,
+  "median": 6.8,
+  "max": 7.2
+ },
+ {
+  "rep": 1,
+  "s": 0.51,
+  "sm": "medium",
+  "tiles": 40,
+  "min": 12.9,
+  "median": 15.1,
+  "max": 25.1
+ },
+ {
+  "rep": 1,
+  "s": 0.51,
+  "sm": "high",
+  "tiles": 40,
+  "min": 12.2,
+  "median": 13,
+  "max": 13.9
+ },
+ {
+  "rep": 1,
+  "s": 0.25,
+  "sm": "off",
+  "tiles": 126,
+  "min": 2.3,
+  "median": 2.5,
+  "max": 4.7
+ },
+ {
+  "rep": 1,
+  "s": 0.25,
+  "sm": "low",
+  "tiles": 126,
+  "min": 6.7,
+  "median": 6.9,
+  "max": 8.5
+ },
+ {
+  "rep": 1,
+  "s": 0.25,
+  "sm": "medium",
+  "tiles": 126,
+  "min": 13.5,
+  "median": 13.9,
+  "max": 18.1
+ },
+ {
+  "rep": 1,
+  "s": 0.25,
+  "sm": "high",
+  "tiles": 126,
+  "min": 13.2,
+  "median": 13.9,
+  "max": 15.3
+ },
+ {
+  "rep": 1,
+  "s": 0.125,
+  "sm": "off",
+  "tiles": 416,
+  "min": 4.6,
+  "median": 4.8,
+  "max": 5.8
+ },
+ {
+  "rep": 1,
+  "s": 0.125,
+  "sm": "low",
+  "tiles": 416,
+  "min": 10.3,
+  "median": 10.7,
+  "max": 11.8
+ },
+ {
+  "rep": 1,
+  "s": 0.125,
+  "sm": "medium",
+  "tiles": 416,
+  "min": 14.6,
+  "median": 14.7,
+  "max": 15.6
+ },
+ {
+  "rep": 1,
+  "s": 0.125,
+  "sm": "high",
+  "tiles": 416,
+  "min": 14.7,
+  "median": 15.1,
+  "max": 16
+ },
+ {
+  "rep": 2,
+  "s": 16,
+  "sm": "off",
+  "tiles": 4,
+  "min": 0.9,
+  "median": 1,
+  "max": 4.5
+ },
+ {
+  "rep": 2,
+  "s": 16,
+  "sm": "low",
+  "tiles": 4,
+  "min": 4.6,
+  "median": 4.7,
+  "max": 4.9
+ },
+ {
+  "rep": 2,
+  "s": 16,
+  "sm": "medium",
+  "tiles": 4,
+  "min": 5.9,
+  "median": 6.3,
+  "max": 6.9
+ },
+ {
+  "rep": 2,
+  "s": 16,
+  "sm": "high",
+  "tiles": 4,
+  "min": 12.4,
+  "median": 12.5,
+  "max": 12.9
+ },
+ {
+  "rep": 2,
+  "s": 4,
+  "sm": "off",
+  "tiles": 4,
+  "min": 0.8,
+  "median": 0.8,
+  "max": 1.1
+ },
+ {
+  "rep": 2,
+  "s": 4,
+  "sm": "low",
+  "tiles": 4,
+  "min": 4.4,
+  "median": 4.7,
+  "max": 4.8
+ },
+ {
+  "rep": 2,
+  "s": 4,
+  "sm": "medium",
+  "tiles": 4,
+  "min": 6,
+  "median": 6.1,
+  "max": 7.3
+ },
+ {
+  "rep": 2,
+  "s": 4,
+  "sm": "high",
+  "tiles": 4,
+  "min": 9.2,
+  "median": 9.7,
+  "max": 11.9
+ },
+ {
+  "rep": 2,
+  "s": 1,
+  "sm": "off",
+  "tiles": 15,
+  "min": 1,
+  "median": 1.1,
+  "max": 1.5
+ },
+ {
+  "rep": 2,
+  "s": 1,
+  "sm": "low",
+  "tiles": 15,
+  "min": 0.9,
+  "median": 1.1,
+  "max": 1.8
+ },
+ {
+  "rep": 2,
+  "s": 1,
+  "sm": "medium",
+  "tiles": 15,
+  "min": 0.9,
+  "median": 1.1,
+  "max": 1.2
+ },
+ {
+  "rep": 2,
+  "s": 1,
+  "sm": "high",
+  "tiles": 15,
+  "min": 0.9,
+  "median": 1,
+  "max": 1.3
+ },
+ {
+  "rep": 2,
+  "s": 0.75,
+  "sm": "off",
+  "tiles": 24,
+  "min": 1.5,
+  "median": 1.6,
+  "max": 2.2
+ },
+ {
+  "rep": 2,
+  "s": 0.75,
+  "sm": "low",
+  "tiles": 24,
+  "min": 5.3,
+  "median": 5.5,
+  "max": 5.8
+ },
+ {
+  "rep": 2,
+  "s": 0.75,
+  "sm": "medium",
+  "tiles": 24,
+  "min": 7,
+  "median": 7.2,
+  "max": 7.9
+ },
+ {
+  "rep": 2,
+  "s": 0.75,
+  "sm": "high",
+  "tiles": 24,
+  "min": 7.2,
+  "median": 7.6,
+  "max": 7.7
+ },
+ {
+  "rep": 2,
+  "s": 0.51,
+  "sm": "off",
+  "tiles": 40,
+  "min": 1.8,
+  "median": 2,
+  "max": 3.2
+ },
+ {
+  "rep": 2,
+  "s": 0.51,
+  "sm": "low",
+  "tiles": 40,
+  "min": 5.8,
+  "median": 6.3,
+  "max": 7.5
+ },
+ {
+  "rep": 2,
+  "s": 0.51,
+  "sm": "medium",
+  "tiles": 40,
+  "min": 14,
+  "median": 14.9,
+  "max": 25.1
+ },
+ {
+  "rep": 2,
+  "s": 0.51,
+  "sm": "high",
+  "tiles": 40,
+  "min": 14.5,
+  "median": 15.4,
+  "max": 16.4
+ },
+ {
+  "rep": 2,
+  "s": 0.25,
+  "sm": "off",
+  "tiles": 126,
+  "min": 2.3,
+  "median": 2.5,
+  "max": 4.5
+ },
+ {
+  "rep": 2,
+  "s": 0.25,
+  "sm": "low",
+  "tiles": 126,
+  "min": 6.7,
+  "median": 7.1,
+  "max": 9
+ },
+ {
+  "rep": 2,
+  "s": 0.25,
+  "sm": "medium",
+  "tiles": 126,
+  "min": 13.2,
+  "median": 13.9,
+  "max": 17.3
+ },
+ {
+  "rep": 2,
+  "s": 0.25,
+  "sm": "high",
+  "tiles": 126,
+  "min": 13.1,
+  "median": 14.1,
+  "max": 14.9
+ },
+ {
+  "rep": 2,
+  "s": 0.125,
+  "sm": "off",
+  "tiles": 416,
+  "min": 4.3,
+  "median": 4.8,
+  "max": 7.1
+ },
+ {
+  "rep": 2,
+  "s": 0.125,
+  "sm": "low",
+  "tiles": 416,
+  "min": 9.3,
+  "median": 9.9,
+  "max": 11.4
+ },
+ {
+  "rep": 2,
+  "s": 0.125,
+  "sm": "medium",
+  "tiles": 416,
+  "min": 14.9,
+  "median": 15,
+  "max": 16.5
+ },
+ {
+  "rep": 2,
+  "s": 0.125,
+  "sm": "high",
+  "tiles": 416,
+  "min": 14.7,
+  "median": 15.1,
+  "max": 15.6
+ }
+]

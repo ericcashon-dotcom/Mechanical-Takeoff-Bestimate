@@ -1,0 +1,1056 @@
+[
+ {
+  "q": "n=500&cull=0&batch=0&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.2,
+   "median": 0.4,
+   "p95": 0.5,
+   "max": 0.8,
+   "mean": 0.41
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=0&batch=0&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.2,
+   "median": 0.4,
+   "p95": 0.4,
+   "max": 0.6,
+   "mean": 0.35
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=0&batch=0&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.2,
+   "median": 0.3,
+   "p95": 0.4,
+   "max": 0.6,
+   "mean": 0.33
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=0&batch=1&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.6,
+   "mean": 0.14
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=0&batch=1&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.7,
+   "mean": 0.14
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=0&batch=1&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.7,
+   "mean": 0.13
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=1&batch=0&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.3,
+   "median": 0.4,
+   "p95": 0.6,
+   "max": 0.8,
+   "mean": 0.42
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=1&batch=0&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.12
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=1&batch=0&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0,
+   "p95": 0.1,
+   "max": 0.2,
+   "mean": 0.04
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=1&batch=1&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.19
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=1&batch=1&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.3,
+   "mean": 0.1
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=500&cull=1&batch=1&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0,
+   "p95": 0.1,
+   "max": 0.2,
+   "mean": 0.05
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=5000&cull=0&batch=0&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   50.1,
+   50.1,
+   50
+  ],
+  "frames": {
+   "n": 117,
+   "min": 49.9,
+   "median": 50.1,
+   "p95": 66.7,
+   "max": 66.8,
+   "mean": 56.69
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 3.6,
+   "median": 3.8,
+   "p95": 4.3,
+   "max": 4.4,
+   "mean": 3.86
+  },
+  "longtasks": {
+   "n": 116,
+   "total": 6553,
+   "max": 64
+  }
+ },
+ {
+  "q": "n=5000&cull=0&batch=0&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   33.3,
+   33.3,
+   33.3
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.5,
+   "median": 33.3,
+   "p95": 33.4,
+   "max": 33.4,
+   "mean": 25.78
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 3,
+   "median": 3.1,
+   "p95": 3.6,
+   "max": 3.7,
+   "mean": 3.18
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=5000&cull=0&batch=0&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.8,
+   "max": 16.8,
+   "mean": 16.67
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 2.7,
+   "median": 2.9,
+   "p95": 3.3,
+   "max": 3.8,
+   "mean": 2.95
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=5000&cull=0&batch=1&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   66.6,
+   66.6,
+   66.6
+  ],
+  "frames": {
+   "n": 117,
+   "min": 49.9,
+   "median": 66.6,
+   "p95": 66.7,
+   "max": 66.8,
+   "mean": 60.11
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.7,
+   "median": 1.1,
+   "p95": 1.3,
+   "max": 1.6,
+   "mean": 1.06
+  },
+  "longtasks": {
+   "n": 116,
+   "total": 6938,
+   "max": 66
+  }
+ },
+ {
+  "q": "n=5000&cull=0&batch=1&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   50,
+   50,
+   50
+  ],
+  "frames": {
+   "n": 117,
+   "min": 33.2,
+   "median": 50,
+   "p95": 50.1,
+   "max": 50.1,
+   "mean": 46.58
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.7,
+   "median": 1,
+   "p95": 1.3,
+   "max": 1.8,
+   "mean": 1.02
+  },
+  "longtasks": {
+   "n": 2,
+   "total": 109,
+   "max": 55
+  }
+ },
+ {
+  "q": "n=5000&cull=0&batch=1&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   83.3,
+   83.3,
+   83.3
+  ],
+  "frames": {
+   "n": 117,
+   "min": 66.6,
+   "median": 83.3,
+   "p95": 83.4,
+   "max": 100,
+   "mean": 82.9
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.8,
+   "median": 1.1,
+   "p95": 1.3,
+   "max": 1.7,
+   "mean": 1.08
+  },
+  "longtasks": {
+   "n": 114,
+   "total": 9404,
+   "max": 90
+  }
+ },
+ {
+  "q": "n=5000&cull=1&batch=0&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   50,
+   50,
+   50
+  ],
+  "frames": {
+   "n": 117,
+   "min": 33.3,
+   "median": 50,
+   "p95": 50.1,
+   "max": 66.7,
+   "mean": 49.29
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 4.3,
+   "median": 4.5,
+   "p95": 5.1,
+   "max": 5.8,
+   "mean": 4.61
+  },
+  "longtasks": {
+   "n": 17,
+   "total": 863,
+   "max": 56
+  }
+ },
+ {
+  "q": "n=5000&cull=1&batch=0&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 33.4,
+   "max": 33.4,
+   "mean": 20.51
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.5,
+   "median": 0.8,
+   "p95": 0.9,
+   "max": 1.6,
+   "mean": 0.81
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=5000&cull=1&batch=0&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.1,
+   "median": 0.2,
+   "p95": 0.3,
+   "max": 0.5,
+   "mean": 0.22
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=5000&cull=1&batch=1&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   66.6,
+   66.6,
+   66.6
+  ],
+  "frames": {
+   "n": 117,
+   "min": 49.9,
+   "median": 66.6,
+   "p95": 66.7,
+   "max": 66.8,
+   "mean": 60.97
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 1.2,
+   "median": 1.5,
+   "p95": 2.1,
+   "max": 3.1,
+   "mean": 1.61
+  },
+  "longtasks": {
+   "n": 115,
+   "total": 6973,
+   "max": 69
+  }
+ },
+ {
+  "q": "n=5000&cull=1&batch=1&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   33.3,
+   33.3,
+   33.3
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 33.3,
+   "p95": 33.4,
+   "max": 33.4,
+   "mean": 27.35
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.2,
+   "median": 0.4,
+   "p95": 0.5,
+   "max": 1.5,
+   "mean": 0.4
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=5000&cull=1&batch=1&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   16.7,
+   16.7,
+   16.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 16.7,
+   "p95": 16.7,
+   "max": 16.8,
+   "mean": 16.66
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0,
+   "median": 0.1,
+   "p95": 0.3,
+   "max": 0.4,
+   "mean": 0.15
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=20000&cull=0&batch=0&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   233.3,
+   216.7,
+   216.8
+  ],
+  "frames": {
+   "n": 117,
+   "min": 216.6,
+   "median": 233.2,
+   "p95": 233.4,
+   "max": 250.1,
+   "mean": 225.77
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 14.7,
+   "median": 15.5,
+   "p95": 17.9,
+   "max": 22.4,
+   "mean": 15.84
+  },
+  "longtasks": {
+   "n": 117,
+   "total": 26366,
+   "max": 246
+  }
+ },
+ {
+  "q": "n=20000&cull=0&batch=1&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   300,
+   300,
+   300
+  ],
+  "frames": {
+   "n": 117,
+   "min": 283.2,
+   "median": 300,
+   "p95": 316.7,
+   "max": 316.8,
+   "mean": 303.41
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 5.7,
+   "median": 6.1,
+   "p95": 6.7,
+   "max": 7.2,
+   "mean": 6.15
+  },
+  "longtasks": {
+   "n": 116,
+   "total": 35137,
+   "max": 314
+  }
+ },
+ {
+  "q": "n=20000&cull=0&batch=1&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   200,
+   200,
+   200
+  ],
+  "frames": {
+   "n": 117,
+   "min": 183.3,
+   "median": 200,
+   "p95": 200.1,
+   "max": 200.1,
+   "mean": 198.28
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 5.3,
+   "median": 6,
+   "p95": 6.7,
+   "max": 7.8,
+   "mean": 6.06
+  },
+  "longtasks": {
+   "n": 115,
+   "total": 22761,
+   "max": 205
+  }
+ },
+ {
+  "q": "n=20000&cull=0&batch=1&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   366.6,
+   366.6,
+   366.6
+  ],
+  "frames": {
+   "n": 117,
+   "min": 349.9,
+   "median": 366.6,
+   "p95": 366.7,
+   "max": 366.8,
+   "mean": 359.1
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 5.6,
+   "median": 6.3,
+   "p95": 7.1,
+   "max": 10.6,
+   "mean": 6.41
+  },
+  "longtasks": {
+   "n": 114,
+   "total": 40898,
+   "max": 372
+  }
+ },
+ {
+  "q": "n=20000&cull=1&batch=0&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   200,
+   200,
+   200
+  ],
+  "frames": {
+   "n": 117,
+   "min": 183.2,
+   "median": 200,
+   "p95": 200.1,
+   "max": 200.1,
+   "mean": 195.29
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 19.1,
+   "median": 22.8,
+   "p95": 24.7,
+   "max": 25.3,
+   "mean": 22.75
+  },
+  "longtasks": {
+   "n": 114,
+   "total": 22234,
+   "max": 206
+  }
+ },
+ {
+  "q": "n=20000&cull=1&batch=0&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   66.7,
+   66.7,
+   66.7
+  ],
+  "frames": {
+   "n": 117,
+   "min": 66.5,
+   "median": 66.7,
+   "p95": 83.4,
+   "max": 83.5,
+   "mean": 70.23
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 3.2,
+   "median": 3.6,
+   "p95": 4.2,
+   "max": 7.9,
+   "mean": 3.76
+  },
+  "longtasks": {
+   "n": 115,
+   "total": 8031,
+   "max": 79
+  }
+ },
+ {
+  "q": "n=20000&cull=1&batch=0&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   33.3,
+   33.3,
+   33.3
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 33.3,
+   "p95": 33.4,
+   "max": 33.4,
+   "mean": 29.2
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.5,
+   "median": 0.6,
+   "p95": 0.7,
+   "max": 0.8,
+   "mean": 0.6
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ },
+ {
+  "q": "n=20000&cull=1&batch=1&labels=off",
+  "zoom": "fit",
+  "zoomValue": 0.0792,
+  "runMedians": [
+   299.9,
+   300,
+   300
+  ],
+  "frames": {
+   "n": 117,
+   "min": 283.2,
+   "median": 300,
+   "p95": 316.6,
+   "max": 316.7,
+   "mean": 298.71
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 8,
+   "median": 9.2,
+   "p95": 10.3,
+   "max": 17.5,
+   "mean": 9.35
+  },
+  "longtasks": {
+   "n": 115,
+   "total": 34318,
+   "max": 309
+  }
+ },
+ {
+  "q": "n=20000&cull=1&batch=1&labels=off",
+  "zoom": "z030",
+  "zoomValue": 0.3,
+  "runMedians": [
+   100.1,
+   116.6,
+   100
+  ],
+  "frames": {
+   "n": 117,
+   "min": 99.9,
+   "median": 116.6,
+   "p95": 116.7,
+   "max": 116.7,
+   "mean": 108.54
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 1.4,
+   "median": 1.9,
+   "p95": 2.1,
+   "max": 2.9,
+   "mean": 1.88
+  },
+  "longtasks": {
+   "n": 116,
+   "total": 12536,
+   "max": 114
+  }
+ },
+ {
+  "q": "n=20000&cull=1&batch=1&labels=off",
+  "zoom": "z100",
+  "zoomValue": 1,
+  "runMedians": [
+   33.3,
+   33.3,
+   33.3
+  ],
+  "frames": {
+   "n": 117,
+   "min": 16.6,
+   "median": 33.3,
+   "p95": 33.4,
+   "max": 50,
+   "mean": 33.05
+  },
+  "renderJs": {
+   "n": 117,
+   "min": 0.2,
+   "median": 0.3,
+   "p95": 0.4,
+   "max": 0.5,
+   "mean": 0.31
+  },
+  "longtasks": {
+   "n": 0,
+   "total": 0,
+   "max": 0
+  }
+ }
+]

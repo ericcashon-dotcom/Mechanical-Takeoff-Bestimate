@@ -1,0 +1,33 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" style="display:block"></canvas>
+<script type="module">
+// Raster cost of Canvas 2D strokes, measured as draw + 1-pixel getImageData (forces the flush), median of runs.
+import { makeGeometry } from './geom.js';
+const c = document.getElementById('c');
+window.setup = (w, h) => { c.width = w; c.height = h; c.style.width = w / devicePixelRatio + 'px'; };
+const geo = makeGeometry(20000, 14400, 10800, 7);
+window.bench = ({ n, lw, dash, batch, zoom, runs = 7, cap = 'butt', join = 'miter', alpha = 1, readback = true }) => {
+  const ctx = c.getContext('2d');
+  const polys = geo.polys.slice(0, n);
+  const cx = 7200, cy = 5400, W = c.width, H = c.height;
+  const T = (x, y) => [(x - cx) * zoom + W / 2, (y - cy) * zoom + H / 2];
+  const vis = polys.filter((p) => { const [a, b] = T(p.bbox[0], p.bbox[1]); const [e, f] = T(p.bbox[2], p.bbox[3]); return e >= 0 && f >= 0 && a <= W && b <= H; });
+  const times = [];
+  for (let r = 0; r < runs; r++) {
+    const t0 = performance.now();
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = lw; ctx.lineCap = cap; ctx.lineJoin = join; ctx.globalAlpha = alpha;
+    const path = (p) => { const s = p.pts; for (let k = 0; k < s.length; k += 2) { const [X, Y] = T(s[k], s[k + 1]); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } };
+    if (batch) {
+      const groups = new Map();
+      for (const p of vis) { const k = p.style; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+      for (const g of groups.values()) { ctx.strokeStyle = g[0].color; ctx.setLineDash(dash ? g[0].dash : []); ctx.beginPath(); for (const p of g) path(p); ctx.stroke(); }
+    } else {
+      for (const p of vis) { ctx.strokeStyle = p.color; ctx.setLineDash(dash ? p.dash : []); ctx.beginPath(); path(p); ctx.stroke(); }
+    }
+    if (readback) ctx.getImageData(0, 0, 1, 1);
+    times.push(performance.now() - t0);
+  }
+  times.sort((a, b) => a - b);
+  return { visible: vis.length, min: +times[0].toFixed(2), median: +times[times.length >> 1].toFixed(2) };
+};
+</script></body></html>

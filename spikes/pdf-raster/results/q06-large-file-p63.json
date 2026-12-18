@@ -1,0 +1,933 @@
+{
+ "file": "/tmp/gen/big.pdf",
+ "size": 302778966,
+ "pageNumber": 63,
+ "runs": {
+  "range": [
+   {
+    "r": {
+     "mode": "range",
+     "openMs": 75.19999999925494,
+     "pageMs": 76.39999999850988,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2760.2999999988824,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1815,
+     "peakLargestRendererMB": 1164,
+     "samples": 56,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1164"
+     ]
+    },
+    "bytesAtFirstRender": 205064790,
+    "requestsAtFirstRender": 6,
+    "mem3sLater": {
+     "baselineTotalMB": 1743,
+     "baselineRendererMB": 1092,
+     "peakTotalMB": 1876,
+     "peakLargestRendererMB": 1225,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1225"
+     ]
+    },
+    "bytes3sLater": 312284332,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "range",
+     "openMs": 82.5,
+     "pageMs": 87.20000000111759,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2850.7000000011176,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1844,
+     "peakLargestRendererMB": 1193,
+     "samples": 58,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:115",
+      "gpu-process:85",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1193"
+     ]
+    },
+    "bytesAtFirstRender": 236128854,
+    "requestsAtFirstRender": 6,
+    "mem3sLater": {
+     "baselineTotalMB": 1790,
+     "baselineRendererMB": 1140,
+     "peakTotalMB": 1890,
+     "peakLargestRendererMB": 1239,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:115",
+      "gpu-process:85",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1239"
+     ]
+    },
+    "bytes3sLater": 312284332,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "range",
+     "openMs": 82.69999999925494,
+     "pageMs": 84.29999999888241,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2817.0999999996275,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 118,
+     "peakTotalMB": 1855,
+     "peakLargestRendererMB": 1203,
+     "samples": 57,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:114",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1203"
+     ]
+    },
+    "bytesAtFirstRender": 226101846,
+    "requestsAtFirstRender": 6,
+    "mem3sLater": {
+     "baselineTotalMB": 1775,
+     "baselineRendererMB": 1124,
+     "peakTotalMB": 1901,
+     "peakLargestRendererMB": 1250,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:114",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1250"
+     ]
+    },
+    "bytes3sLater": 312284332,
+    "console": []
+   }
+  ],
+  "range#summary": {
+   "firstRenderMs": {
+    "n": 3,
+    "min": 2760.3,
+    "median": 2817.1,
+    "max": 2850.7
+   },
+   "pageMs": {
+    "n": 3,
+    "min": 76.4,
+    "median": 84.3,
+    "max": 87.2
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1815,
+    "median": 1844,
+    "max": 1855
+   },
+   "peakRendererMB": {
+    "n": 3,
+    "min": 1164,
+    "median": 1193,
+    "max": 1203
+   },
+   "MBsent": {
+    "n": 3,
+    "min": 195.6,
+    "median": 215.6,
+    "max": 225.2
+   },
+   "MBsent3s": {
+    "n": 3,
+    "min": 297.8,
+    "median": 297.8,
+    "max": 297.8
+   }
+  },
+  "rangeLazy": [
+   {
+    "r": {
+     "mode": "rangeLazy",
+     "openMs": 74.80000000074506,
+     "pageMs": 75.5,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2836.5,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 758,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1818,
+     "peakLargestRendererMB": 1170,
+     "samples": 57,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1170"
+     ]
+    },
+    "bytesAtFirstRender": 10357334,
+    "requestsAtFirstRender": 7,
+    "mem3sLater": {
+     "baselineTotalMB": 1518,
+     "baselineRendererMB": 870,
+     "peakTotalMB": 1518,
+     "peakLargestRendererMB": 870,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:870"
+     ]
+    },
+    "bytes3sLater": 10357334,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "rangeLazy",
+     "openMs": 68.70000000111759,
+     "pageMs": 69.40000000037253,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2619.5999999996275,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 757,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1775,
+     "peakLargestRendererMB": 1129,
+     "samples": 53,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:1129"
+     ]
+    },
+    "bytesAtFirstRender": 10291798,
+    "requestsAtFirstRender": 7,
+    "mem3sLater": {
+     "baselineTotalMB": 1516,
+     "baselineRendererMB": 869,
+     "peakTotalMB": 1516,
+     "peakLargestRendererMB": 869,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:869"
+     ]
+    },
+    "bytes3sLater": 10291798,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "rangeLazy",
+     "openMs": 73.89999999850988,
+     "pageMs": 74.5,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2724,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 760,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1770,
+     "peakLargestRendererMB": 1120,
+     "samples": 55,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1120"
+     ]
+    },
+    "bytesAtFirstRender": 10685014,
+    "requestsAtFirstRender": 7,
+    "mem3sLater": {
+     "baselineTotalMB": 1520,
+     "baselineRendererMB": 869,
+     "peakTotalMB": 1520,
+     "peakLargestRendererMB": 869,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:869"
+     ]
+    },
+    "bytes3sLater": 10685014,
+    "console": []
+   }
+  ],
+  "rangeLazy#summary": {
+   "firstRenderMs": {
+    "n": 3,
+    "min": 2619.6,
+    "median": 2724,
+    "max": 2836.5
+   },
+   "pageMs": {
+    "n": 3,
+    "min": 69.4,
+    "median": 74.5,
+    "max": 75.5
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1770,
+    "median": 1775,
+    "max": 1818
+   },
+   "peakRendererMB": {
+    "n": 3,
+    "min": 1120,
+    "median": 1129,
+    "max": 1170
+   },
+   "MBsent": {
+    "n": 3,
+    "min": 9.8,
+    "median": 9.9,
+    "max": 10.2
+   },
+   "MBsent3s": {
+    "n": 3,
+    "min": 9.8,
+    "median": 9.9,
+    "max": 10.2
+   }
+  },
+  "noRange": [
+   {
+    "r": {
+     "mode": "noRange",
+     "openMs": 744.9000000003725,
+     "pageMs": 745.6000000014901,
+     "darkShare": 0.0078,
+     "firstRenderMs": 3404.800000000745,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 761,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2110,
+     "peakLargestRendererMB": 1460,
+     "samples": 69,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1460"
+     ]
+    },
+    "bytesAtFirstRender": 302778966,
+    "requestsAtFirstRender": 1,
+    "mem3sLater": {
+     "baselineTotalMB": 1791,
+     "baselineRendererMB": 1141,
+     "peakTotalMB": 1791,
+     "peakLargestRendererMB": 1141,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1141"
+     ]
+    },
+    "bytes3sLater": 302778966,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "noRange",
+     "openMs": 698,
+     "pageMs": 698.7000000011176,
+     "darkShare": 0.0078,
+     "firstRenderMs": 3325.10000000149,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 758,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2350,
+     "peakLargestRendererMB": 1702,
+     "samples": 67,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:69",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1702"
+     ]
+    },
+    "bytesAtFirstRender": 302778966,
+    "requestsAtFirstRender": 1,
+    "mem3sLater": {
+     "baselineTotalMB": 1788,
+     "baselineRendererMB": 1141,
+     "peakTotalMB": 1788,
+     "peakLargestRendererMB": 1141,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:69",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1141"
+     ]
+    },
+    "bytes3sLater": 302778966,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "noRange",
+     "openMs": 690.5999999996275,
+     "pageMs": 691.5999999996275,
+     "darkShare": 0.0078,
+     "firstRenderMs": 3317.300000000745,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2235,
+     "peakLargestRendererMB": 1587,
+     "samples": 67,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1587"
+     ]
+    },
+    "bytesAtFirstRender": 302778966,
+    "requestsAtFirstRender": 1,
+    "mem3sLater": {
+     "baselineTotalMB": 1787,
+     "baselineRendererMB": 1139,
+     "peakTotalMB": 1787,
+     "peakLargestRendererMB": 1139,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1139"
+     ]
+    },
+    "bytes3sLater": 302778966,
+    "console": []
+   }
+  ],
+  "noRange#summary": {
+   "firstRenderMs": {
+    "n": 3,
+    "min": 3317.3,
+    "median": 3325.1,
+    "max": 3404.8
+   },
+   "pageMs": {
+    "n": 3,
+    "min": 691.6,
+    "median": 698.7,
+    "max": 745.6
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 2110,
+    "median": 2235,
+    "max": 2350
+   },
+   "peakRendererMB": {
+    "n": 3,
+    "min": 1460,
+    "median": 1587,
+    "max": 1702
+   },
+   "MBsent": {
+    "n": 3,
+    "min": 288.8,
+    "median": 288.8,
+    "max": 288.8
+   },
+   "MBsent3s": {
+    "n": 3,
+    "min": 288.8,
+    "median": 288.8,
+    "max": 288.8
+   }
+  },
+  "arrayBuffer": [
+   {
+    "r": {
+     "mode": "arrayBuffer",
+     "fetchedMs": 600.4000000003725,
+     "openMs": 657.2000000011176,
+     "pageMs": 659.4000000003725,
+     "darkShare": 0.0078,
+     "firstRenderMs": 3259.60000000149,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2008,
+     "peakLargestRendererMB": 1361,
+     "samples": 66,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1361"
+     ]
+    },
+    "bytesAtFirstRender": 302778966,
+    "requestsAtFirstRender": 1,
+    "mem3sLater": {
+     "baselineTotalMB": 1779,
+     "baselineRendererMB": 1131,
+     "peakTotalMB": 1779,
+     "peakLargestRendererMB": 1131,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1131"
+     ]
+    },
+    "bytes3sLater": 302778966,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "arrayBuffer",
+     "fetchedMs": 617.0999999996275,
+     "openMs": 679.4000000003725,
+     "pageMs": 680.0999999996275,
+     "darkShare": 0.0078,
+     "firstRenderMs": 3239.300000000745,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 760,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2014,
+     "peakLargestRendererMB": 1364,
+     "samples": 65,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:87",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1364"
+     ]
+    },
+    "bytesAtFirstRender": 302778966,
+    "requestsAtFirstRender": 1,
+    "mem3sLater": {
+     "baselineTotalMB": 1782,
+     "baselineRendererMB": 1131,
+     "peakTotalMB": 1782,
+     "peakLargestRendererMB": 1131,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:87",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1131"
+     ]
+    },
+    "bytes3sLater": 302778966,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "arrayBuffer",
+     "fetchedMs": 600,
+     "openMs": 665.4000000003725,
+     "pageMs": 668,
+     "darkShare": 0.0078,
+     "firstRenderMs": 3218.7999999988824,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2096,
+     "peakLargestRendererMB": 1447,
+     "samples": 65,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1447"
+     ]
+    },
+    "bytesAtFirstRender": 302778966,
+    "requestsAtFirstRender": 1,
+    "mem3sLater": {
+     "baselineTotalMB": 1781,
+     "baselineRendererMB": 1132,
+     "peakTotalMB": 1781,
+     "peakLargestRendererMB": 1132,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:192",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1132"
+     ]
+    },
+    "bytes3sLater": 302778966,
+    "console": []
+   }
+  ],
+  "arrayBuffer#summary": {
+   "firstRenderMs": {
+    "n": 3,
+    "min": 3218.8,
+    "median": 3239.3,
+    "max": 3259.6
+   },
+   "pageMs": {
+    "n": 3,
+    "min": 659.4,
+    "median": 668,
+    "max": 680.1
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 2008,
+    "median": 2014,
+    "max": 2096
+   },
+   "peakRendererMB": {
+    "n": 3,
+    "min": 1361,
+    "median": 1364,
+    "max": 1447
+   },
+   "MBsent": {
+    "n": 3,
+    "min": 288.8,
+    "median": 288.8,
+    "max": 288.8
+   },
+   "MBsent3s": {
+    "n": 3,
+    "min": 288.8,
+    "median": 288.8,
+    "max": 288.8
+   }
+  },
+  "transport": [
+   {
+    "r": {
+     "mode": "transport",
+     "transportCalls": 5,
+     "openMs": 68.60000000149012,
+     "pageMs": 69.20000000111759,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2789.2000000011176,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 760,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1811,
+     "peakLargestRendererMB": 1161,
+     "samples": 57,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1161"
+     ]
+    },
+    "bytesAtFirstRender": 9570902,
+    "requestsAtFirstRender": 6,
+    "mem3sLater": {
+     "baselineTotalMB": 1515,
+     "baselineRendererMB": 865,
+     "peakTotalMB": 1515,
+     "peakLargestRendererMB": 865,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:865"
+     ]
+    },
+    "bytes3sLater": 9570902,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "transport",
+     "transportCalls": 5,
+     "openMs": 67.69999999925494,
+     "pageMs": 68.19999999925494,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2767.300000000745,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 758,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1825,
+     "peakLargestRendererMB": 1178,
+     "samples": 56,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:1178"
+     ]
+    },
+    "bytesAtFirstRender": 9570902,
+    "requestsAtFirstRender": 6,
+    "mem3sLater": {
+     "baselineTotalMB": 1512,
+     "baselineRendererMB": 865,
+     "peakTotalMB": 1512,
+     "peakLargestRendererMB": 865,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:865"
+     ]
+    },
+    "bytes3sLater": 9570902,
+    "console": []
+   },
+   {
+    "r": {
+     "mode": "transport",
+     "transportCalls": 5,
+     "openMs": 67.5,
+     "pageMs": 68.10000000149012,
+     "darkShare": 0.0078,
+     "firstRenderMs": 2780.800000000745,
+     "numPages": 64
+    },
+    "memAtFirstRender": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1806,
+     "peakLargestRendererMB": 1158,
+     "samples": 56,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1158"
+     ]
+    },
+    "bytesAtFirstRender": 9570902,
+    "requestsAtFirstRender": 6,
+    "mem3sLater": {
+     "baselineTotalMB": 1512,
+     "baselineRendererMB": 864,
+     "peakTotalMB": 1512,
+     "peakLargestRendererMB": 864,
+     "samples": 60,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:864"
+     ]
+    },
+    "bytes3sLater": 9570902,
+    "console": []
+   }
+  ],
+  "transport#summary": {
+   "firstRenderMs": {
+    "n": 3,
+    "min": 2767.3,
+    "median": 2780.8,
+    "max": 2789.2
+   },
+   "pageMs": {
+    "n": 3,
+    "min": 68.1,
+    "median": 68.2,
+    "max": 69.2
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1806,
+    "median": 1811,
+    "max": 1825
+   },
+   "peakRendererMB": {
+    "n": 3,
+    "min": 1158,
+    "median": 1161,
+    "max": 1178
+   },
+   "MBsent": {
+    "n": 3,
+    "min": 9.1,
+    "median": 9.1,
+    "max": 9.1
+   },
+   "MBsent3s": {
+    "n": 3,
+    "min": 9.1,
+    "median": 9.1,
+    "max": 9.1
+   }
+  }
+ }
+}

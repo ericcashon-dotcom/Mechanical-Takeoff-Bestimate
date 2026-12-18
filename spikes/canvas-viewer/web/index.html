@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>canvas-viewer spike</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #333; }
+#host { position: absolute; left: 0; right: 0; bottom: 0; top: 0; touch-action: none; outline: none; user-select: none; }
+.layer { transform-origin: 0 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#side { position: absolute; right: 0; top: 0; width: 1px; height: 1px; }
+</style></head>
+<body>
+<div id="host"></div>
+<script type="module">
+import * as V from './viewer.js';
+window.V = V;
+V.boot().then((r) => { window.__boot = r; console.log('boot', JSON.stringify(r.info.width), r.segments); }).catch((e) => { window.__bootError = String(e); console.error(e); });
+</script>
+</body></html>

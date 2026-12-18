@@ -1,0 +1,309 @@
+{
+ "runs": {
+  "vector-cad.pdf main": [
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 1499,
+     "peakLargestRendererMB": 848,
+     "samples": 160,
+     "peakBreakdownMB": [
+      "browser:195",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:848"
+     ]
+    },
+    "monitor": {
+     "windowMs": 8031.5,
+     "frames": 456,
+     "fps": 56.8,
+     "rafGapMaxMs": 80.6,
+     "rafGapP99Ms": 48.1,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 8,
+     "framesOver50ms": 4,
+     "framesOver100ms": 0,
+     "longTasks": 2,
+     "longTaskMaxMs": 77,
+     "longTaskTotalMs": 150,
+     "timerLagMaxMs": 91.5,
+     "timerLagP99Ms": 38.5
+    },
+    "ovHash": "613ac4590f5a",
+    "cornerHash": "aba0fd3ad8d0",
+    "cornerDark": 198526,
+    "r": {
+     "openMs": 65.79999999888241,
+     "thumbMs": 631.8000000007451,
+     "workerRendered": false,
+     "overviewMs": 290.09999999962747,
+     "tileMs": 6603.5,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 7834.799999998882
+    },
+    "console": []
+   }
+  ],
+  "vector-cad.pdf main#summary": {
+   "totalMs": {
+    "n": 1,
+    "min": 7834.8,
+    "median": 7834.8,
+    "max": 7834.8
+   },
+   "tileMs": {
+    "n": 1,
+    "min": 6603.5,
+    "median": 6603.5,
+    "max": 6603.5
+   },
+   "longTaskMaxMs": {
+    "n": 1,
+    "min": 77,
+    "median": 77,
+    "max": 77
+   },
+   "longTaskTotalMs": {
+    "n": 1,
+    "min": 150,
+    "median": 150,
+    "max": 150
+   },
+   "rafGapMaxMs": {
+    "n": 1,
+    "min": 80.6,
+    "median": 80.6,
+    "max": 80.6
+   },
+   "framesOver50ms": {
+    "n": 1,
+    "min": 4,
+    "median": 4,
+    "max": 4
+   },
+   "peakTotalMB": {
+    "n": 1,
+    "min": 1499,
+    "median": 1499,
+    "max": 1499
+   }
+  },
+  "vector-cad.pdf renderer": [
+   {
+    "mem": {
+     "baselineTotalMB": 755,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1642,
+     "peakLargestRendererMB": 991,
+     "samples": 170,
+     "peakBreakdownMB": [
+      "browser:194",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:991"
+     ]
+    },
+    "monitor": {
+     "windowMs": 8505.2,
+     "frames": 500,
+     "fps": 58.8,
+     "rafGapMaxMs": 85,
+     "rafGapP99Ms": 52.5,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 7,
+     "framesOver50ms": 5,
+     "framesOver100ms": 0,
+     "longTasks": 3,
+     "longTaskMaxMs": 71,
+     "longTaskTotalMs": 204,
+     "timerLagMaxMs": 75.6,
+     "timerLagP99Ms": 16.1
+    },
+    "ovHash": "613ac4590f5a",
+    "cornerHash": "aba0fd3ad8d0",
+    "cornerDark": 198526,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 77.20000000111759,
+     "thumbMs": 900.2999999988824,
+     "workerRendered": true,
+     "overviewMs": 310.40000000037253,
+     "tileMs": 6734.0999999996275,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 8327.5
+    },
+    "console": []
+   }
+  ],
+  "vector-cad.pdf renderer#summary": {
+   "totalMs": {
+    "n": 1,
+    "min": 8327.5,
+    "median": 8327.5,
+    "max": 8327.5
+   },
+   "tileMs": {
+    "n": 1,
+    "min": 6734.1,
+    "median": 6734.1,
+    "max": 6734.1
+   },
+   "longTaskMaxMs": {
+    "n": 1,
+    "min": 71,
+    "median": 71,
+    "max": 71
+   },
+   "longTaskTotalMs": {
+    "n": 1,
+    "min": 204,
+    "median": 204,
+    "max": 204
+   },
+   "rafGapMaxMs": {
+    "n": 1,
+    "min": 85,
+    "median": 85,
+    "max": 85
+   },
+   "framesOver50ms": {
+    "n": 1,
+    "min": 5,
+    "median": 5,
+    "max": 5
+   },
+   "peakTotalMB": {
+    "n": 1,
+    "min": 1642,
+    "median": 1642,
+    "max": 1642
+   }
+  },
+  "vector-cad.pdf w1": [
+   {
+    "mem": {
+     "baselineTotalMB": 759,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1463,
+     "peakLargestRendererMB": 809,
+     "samples": 59,
+     "peakBreakdownMB": [
+      "browser:197",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:809"
+     ]
+    },
+    "monitor": {
+     "windowMs": 2962.2,
+     "frames": 176,
+     "fps": 59.4,
+     "rafGapMaxMs": 75.6,
+     "rafGapP99Ms": 22.6,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 1,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 65,
+     "longTaskTotalMs": 65,
+     "timerLagMaxMs": 60.6,
+     "timerLagP99Ms": 2.3
+    },
+    "ovHash": "613ac4590f5a",
+    "cornerHash": "aba0fd3ad8d0",
+    "cornerDark": 198526,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 67.30000000074506,
+     "thumbMs": 580.9000000003725,
+     "workerRendered": false,
+     "overviewMs": 287.90000000037253,
+     "tileMs": 1565.300000000745,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 2784.4000000003725
+    },
+    "console": []
+   }
+  ],
+  "vector-cad.pdf w1#summary": {
+   "totalMs": {
+    "n": 1,
+    "min": 2784.4,
+    "median": 2784.4,
+    "max": 2784.4
+   },
+   "tileMs": {
+    "n": 1,
+    "min": 1565.3,
+    "median": 1565.3,
+    "max": 1565.3
+   },
+   "longTaskMaxMs": {
+    "n": 1,
+    "min": 65,
+    "median": 65,
+    "max": 65
+   },
+   "longTaskTotalMs": {
+    "n": 1,
+    "min": 65,
+    "median": 65,
+    "max": 65
+   },
+   "rafGapMaxMs": {
+    "n": 1,
+    "min": 75.6,
+    "median": 75.6,
+    "max": 75.6
+   },
+   "framesOver50ms": {
+    "n": 1,
+    "min": 1,
+    "median": 1,
+    "max": 1
+   },
+   "peakTotalMB": {
+    "n": 1,
+    "min": 1463,
+    "median": 1463,
+    "max": 1463
+   }
+  }
+ }
+}

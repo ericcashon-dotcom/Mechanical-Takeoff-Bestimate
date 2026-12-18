@@ -1,0 +1,1797 @@
+{
+ "runs": {
+  "plan-arch-e-g4.pdf main": [
+   {
+    "mem": {
+     "baselineTotalMB": 756,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 2733,
+     "peakLargestRendererMB": 2085,
+     "samples": 256,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:2085"
+     ]
+    },
+    "monitor": {
+     "windowMs": 12828,
+     "frames": 724,
+     "fps": 56.4,
+     "rafGapMaxMs": 373.9,
+     "rafGapP99Ms": 21.3,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 6,
+     "framesOver50ms": 5,
+     "framesOver100ms": 2,
+     "longTasks": 4,
+     "longTaskMaxMs": 373,
+     "longTaskTotalMs": 841,
+     "timerLagMaxMs": 370.5,
+     "timerLagP99Ms": 12.3
+    },
+    "ovHash": "b889dec793a3",
+    "cornerHash": "43264337743c",
+    "cornerDark": 187181,
+    "r": {
+     "openMs": 67.59999999962747,
+     "thumbMs": 1400.199999999255,
+     "workerRendered": false,
+     "overviewMs": 351.80000000074506,
+     "tileMs": 10709.199999999255,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 12627.199999999255
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 2694,
+     "peakLargestRendererMB": 2046,
+     "samples": 250,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:2046"
+     ]
+    },
+    "monitor": {
+     "windowMs": 12516.4,
+     "frames": 708,
+     "fps": 56.6,
+     "rafGapMaxMs": 375.6,
+     "rafGapP99Ms": 18.3,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 3,
+     "framesOver50ms": 2,
+     "framesOver100ms": 2,
+     "longTasks": 2,
+     "longTaskMaxMs": 375,
+     "longTaskTotalMs": 742,
+     "timerLagMaxMs": 368.4,
+     "timerLagP99Ms": 9.5
+    },
+    "r": {
+     "openMs": 69.90000000037253,
+     "thumbMs": 1329.5,
+     "workerRendered": false,
+     "overviewMs": 385.09999999962747,
+     "tileMs": 10689.300000000745,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 12474.200000001118
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 753,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 2741,
+     "peakLargestRendererMB": 2095,
+     "samples": 252,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:2095"
+     ]
+    },
+    "monitor": {
+     "windowMs": 12582.4,
+     "frames": 712,
+     "fps": 56.6,
+     "rafGapMaxMs": 376.3,
+     "rafGapP99Ms": 19.9,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 3,
+     "framesOver50ms": 2,
+     "framesOver100ms": 2,
+     "longTasks": 2,
+     "longTaskMaxMs": 375,
+     "longTaskTotalMs": 748,
+     "timerLagMaxMs": 370.5,
+     "timerLagP99Ms": 6.6
+    },
+    "r": {
+     "openMs": 67.80000000074506,
+     "thumbMs": 1361.300000000745,
+     "workerRendered": false,
+     "overviewMs": 390,
+     "tileMs": 10713.5,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 12533.300000000745
+    },
+    "console": []
+   }
+  ],
+  "plan-arch-e-g4.pdf main#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 12474.2,
+    "median": 12533.3,
+    "max": 12627.2
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 10689.3,
+    "median": 10709.2,
+    "max": 10713.5
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 373,
+    "median": 375,
+    "max": 375
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 742,
+    "median": 748,
+    "max": 841
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 373.9,
+    "median": 375.6,
+    "max": 376.3
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 2,
+    "median": 2,
+    "max": 5
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 2694,
+    "median": 2733,
+    "max": 2741
+   }
+  },
+  "plan-arch-e-g4.pdf renderer": [
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 3194,
+     "peakLargestRendererMB": 2546,
+     "samples": 286,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:2546"
+     ]
+    },
+    "monitor": {
+     "windowMs": 14308.8,
+     "frames": 812,
+     "fps": 56.7,
+     "rafGapMaxMs": 729.6,
+     "rafGapP99Ms": 28.3,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 5,
+     "framesOver50ms": 5,
+     "framesOver100ms": 1,
+     "longTasks": 3,
+     "longTaskMaxMs": 727,
+     "longTaskTotalMs": 863,
+     "timerLagMaxMs": 722.2,
+     "timerLagP99Ms": 9.2
+    },
+    "ovHash": "b889dec793a3",
+    "cornerHash": "43264337743c",
+    "cornerDark": 187181,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 68.19999999925494,
+     "thumbMs": 2455,
+     "workerRendered": true,
+     "overviewMs": 388.69999999925494,
+     "tileMs": 11053.5,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 14087.199999999255
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 753,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 3143,
+     "peakLargestRendererMB": 2496,
+     "samples": 281,
+     "peakBreakdownMB": [
+      "browser:189",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:2496"
+     ]
+    },
+    "monitor": {
+     "windowMs": 14075.3,
+     "frames": 800,
+     "fps": 56.8,
+     "rafGapMaxMs": 765.3,
+     "rafGapP99Ms": 26.3,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 2,
+     "framesOver50ms": 2,
+     "framesOver100ms": 1,
+     "longTasks": 1,
+     "longTaskMaxMs": 763,
+     "longTaskTotalMs": 763,
+     "timerLagMaxMs": 757.5,
+     "timerLagP99Ms": 7.3
+    },
+    "r": {
+     "openMs": 79.80000000074506,
+     "thumbMs": 2538.5999999996275,
+     "workerRendered": true,
+     "overviewMs": 380.40000000037253,
+     "tileMs": 11007.599999999627,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 14006.900000000373
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 753,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 3058,
+     "peakLargestRendererMB": 2411,
+     "samples": 278,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:2411"
+     ]
+    },
+    "monitor": {
+     "windowMs": 13930.9,
+     "frames": 792,
+     "fps": 56.9,
+     "rafGapMaxMs": 755.2,
+     "rafGapP99Ms": 24,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 2,
+     "framesOver50ms": 2,
+     "framesOver100ms": 1,
+     "longTasks": 1,
+     "longTaskMaxMs": 754,
+     "longTaskTotalMs": 754,
+     "timerLagMaxMs": 755,
+     "timerLagP99Ms": 6.2
+    },
+    "r": {
+     "openMs": 64.29999999888241,
+     "thumbMs": 2427.0999999996275,
+     "workerRendered": true,
+     "overviewMs": 387.7000000011176,
+     "tileMs": 10990.700000001118,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 13870.599999999627
+    },
+    "console": []
+   }
+  ],
+  "plan-arch-e-g4.pdf renderer#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 13870.6,
+    "median": 14006.9,
+    "max": 14087.2
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 10990.7,
+    "median": 11007.6,
+    "max": 11053.5
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 727,
+    "median": 754,
+    "max": 763
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 754,
+    "median": 763,
+    "max": 863
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 729.6,
+    "median": 755.2,
+    "max": 765.3
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 2,
+    "median": 2,
+    "max": 5
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 3058,
+    "median": 3143,
+    "max": 3194
+   }
+  },
+  "plan-arch-e-g4.pdf w1": [
+   {
+    "mem": {
+     "baselineTotalMB": 757,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2756,
+     "peakLargestRendererMB": 2110,
+     "samples": 63,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:2110"
+     ]
+    },
+    "monitor": {
+     "windowMs": 3116.7,
+     "frames": 185,
+     "fps": 59.4,
+     "rafGapMaxMs": 80.3,
+     "rafGapP99Ms": 18.9,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 1,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 74,
+     "longTaskTotalMs": 74,
+     "timerLagMaxMs": 65.4,
+     "timerLagP99Ms": 0.2
+    },
+    "ovHash": "b889dec793a3",
+    "cornerHash": "43264337743c",
+    "cornerDark": 187181,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 63.30000000074506,
+     "thumbMs": 1343.5999999996275,
+     "workerRendered": false,
+     "overviewMs": 373.80000000074506,
+     "tileMs": 1011.6999999992549,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 2898.699999999255
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 760,
+     "baselineRendererMB": 118,
+     "peakTotalMB": 2691,
+     "peakLargestRendererMB": 2043,
+     "samples": 55,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:2043"
+     ]
+    },
+    "monitor": {
+     "windowMs": 2731,
+     "frames": 164,
+     "fps": 60.1,
+     "rafGapMaxMs": 18.1,
+     "rafGapP99Ms": 17.4,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 0,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 1.6,
+     "timerLagP99Ms": 0.2
+    },
+    "r": {
+     "openMs": 74.20000000111759,
+     "thumbMs": 1310.0999999996275,
+     "workerRendered": false,
+     "overviewMs": 354.69999999925494,
+     "tileMs": 943.2000000011176,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 2682.7000000011176
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 757,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 2752,
+     "peakLargestRendererMB": 2106,
+     "samples": 55,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:2106"
+     ]
+    },
+    "monitor": {
+     "windowMs": 2743.6,
+     "frames": 165,
+     "fps": 60.1,
+     "rafGapMaxMs": 17.3,
+     "rafGapP99Ms": 17,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 0,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 0.3,
+     "timerLagP99Ms": 0.2
+    },
+    "r": {
+     "openMs": 61.30000000074506,
+     "thumbMs": 1304.7999999988824,
+     "workerRendered": false,
+     "overviewMs": 364.7999999988824,
+     "tileMs": 966.6999999992549,
+     "tiles": 638,
+     "bytes": 4493403,
+     "totalMs": 2698.0999999996275
+    },
+    "console": []
+   }
+  ],
+  "plan-arch-e-g4.pdf w1#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 2682.7,
+    "median": 2698.1,
+    "max": 2898.7
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 943.2,
+    "median": 966.7,
+    "max": 1011.7
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 74
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 74
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 17.3,
+    "median": 18.1,
+    "max": 80.3
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 1
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 2691,
+    "median": 2752,
+    "max": 2756
+   }
+  },
+  "plan-arch-e-400dpi-jpeg.pdf main": [
+   {
+    "mem": {
+     "baselineTotalMB": 752,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 1761,
+     "peakLargestRendererMB": 1115,
+     "samples": 304,
+     "peakBreakdownMB": [
+      "browser:189",
+      "zygote:70",
+      "zygote:71",
+      "utility:NetworkService:111",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1115"
+     ]
+    },
+    "monitor": {
+     "windowMs": 15246.4,
+     "frames": 819,
+     "fps": 53.7,
+     "rafGapMaxMs": 311.6,
+     "rafGapP99Ms": 91.1,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 17,
+     "framesOver50ms": 17,
+     "framesOver100ms": 6,
+     "longTasks": 16,
+     "longTaskMaxMs": 311,
+     "longTaskTotalMs": 1917,
+     "timerLagMaxMs": 306.9,
+     "timerLagP99Ms": 79
+    },
+    "ovHash": "421203b741da",
+    "cornerHash": "58c89bcc79d2",
+    "cornerDark": 198775,
+    "r": {
+     "openMs": 78.70000000111759,
+     "thumbMs": 2705.0999999996275,
+     "workerRendered": false,
+     "overviewMs": 367.80000000074506,
+     "tileMs": 11708.39999999851,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 15047.599999999627
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1839,
+     "peakLargestRendererMB": 1190,
+     "samples": 297,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1190"
+     ]
+    },
+    "monitor": {
+     "windowMs": 14902.5,
+     "frames": 810,
+     "fps": 54.4,
+     "rafGapMaxMs": 301.1,
+     "rafGapP99Ms": 93.5,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 16,
+     "framesOver50ms": 14,
+     "framesOver100ms": 3,
+     "longTasks": 14,
+     "longTaskMaxMs": 300,
+     "longTaskTotalMs": 1707,
+     "timerLagMaxMs": 298.5,
+     "timerLagP99Ms": 80
+    },
+    "r": {
+     "openMs": 68.19999999925494,
+     "thumbMs": 2663.300000000745,
+     "workerRendered": false,
+     "overviewMs": 358.80000000074506,
+     "tileMs": 11772.89999999851,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 14863.799999998882
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 755,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 1803,
+     "peakLargestRendererMB": 1153,
+     "samples": 298,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:87",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1153"
+     ]
+    },
+    "monitor": {
+     "windowMs": 14914.9,
+     "frames": 811,
+     "fps": 54.4,
+     "rafGapMaxMs": 310.5,
+     "rafGapP99Ms": 88.2,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 14,
+     "framesOver50ms": 14,
+     "framesOver100ms": 3,
+     "longTasks": 14,
+     "longTaskMaxMs": 310,
+     "longTaskTotalMs": 1685,
+     "timerLagMaxMs": 307.9,
+     "timerLagP99Ms": 72.8
+    },
+    "r": {
+     "openMs": 68.70000000111759,
+     "thumbMs": 2756.2999999988824,
+     "workerRendered": false,
+     "overviewMs": 367.1000000014901,
+     "tileMs": 11680,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 14872.599999999627
+    },
+    "console": []
+   }
+  ],
+  "plan-arch-e-400dpi-jpeg.pdf main#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 14863.8,
+    "median": 14872.6,
+    "max": 15047.6
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 11680,
+    "median": 11708.4,
+    "max": 11772.9
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 300,
+    "median": 310,
+    "max": 311
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 1685,
+    "median": 1707,
+    "max": 1917
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 301.1,
+    "median": 310.5,
+    "max": 311.6
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 14,
+    "median": 14,
+    "max": 17
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1761,
+    "median": 1803,
+    "max": 1839
+   }
+  },
+  "plan-arch-e-400dpi-jpeg.pdf renderer": [
+   {
+    "mem": {
+     "baselineTotalMB": 755,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 1828,
+     "peakLargestRendererMB": 1177,
+     "samples": 311,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:114",
+      "gpu-process:87",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1177"
+     ]
+    },
+    "monitor": {
+     "windowMs": 15585.5,
+     "frames": 930,
+     "fps": 59.7,
+     "rafGapMaxMs": 75.1,
+     "rafGapP99Ms": 22.4,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 5,
+     "framesOver50ms": 3,
+     "framesOver100ms": 0,
+     "longTasks": 2,
+     "longTaskMaxMs": 70,
+     "longTaskTotalMs": 123,
+     "timerLagMaxMs": 65.2,
+     "timerLagP99Ms": 6.8
+    },
+    "ovHash": "421203b741da",
+    "cornerHash": "58c89bcc79d2",
+    "cornerDark": 198775,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 69.20000000111759,
+     "thumbMs": 2711.0999999996275,
+     "workerRendered": true,
+     "overviewMs": 374.90000000037253,
+     "tileMs": 12059.300000000745,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 15412.400000000373
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1802,
+     "peakLargestRendererMB": 1155,
+     "samples": 304,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1155"
+     ]
+    },
+    "monitor": {
+     "windowMs": 15232.5,
+     "frames": 914,
+     "fps": 60,
+     "rafGapMaxMs": 46.5,
+     "rafGapP99Ms": 21.3,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 39,
+     "timerLagP99Ms": 4.1
+    },
+    "r": {
+     "openMs": 71.90000000037253,
+     "thumbMs": 2610.9000000003725,
+     "workerRendered": true,
+     "overviewMs": 394.09999999962747,
+     "tileMs": 12120.900000000373,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 15198.10000000149
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 755,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 1813,
+     "peakLargestRendererMB": 1164,
+     "samples": 300,
+     "peakBreakdownMB": [
+      "browser:191",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1164"
+     ]
+    },
+    "monitor": {
+     "windowMs": 15045.9,
+     "frames": 903,
+     "fps": 60,
+     "rafGapMaxMs": 42.1,
+     "rafGapP99Ms": 21.3,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 30.2,
+     "timerLagP99Ms": 5.9
+    },
+    "r": {
+     "openMs": 67.40000000037253,
+     "thumbMs": 2575.0999999996275,
+     "workerRendered": true,
+     "overviewMs": 354.59999999962747,
+     "tileMs": 12011,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 15008.400000000373
+    },
+    "console": []
+   }
+  ],
+  "plan-arch-e-400dpi-jpeg.pdf renderer#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 15008.4,
+    "median": 15198.1,
+    "max": 15412.4
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 12011,
+    "median": 12059.3,
+    "max": 12120.9
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 70
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 123
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 42.1,
+    "median": 46.5,
+    "max": 75.1
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 3
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1802,
+    "median": 1813,
+    "max": 1828
+   }
+  },
+  "plan-arch-e-400dpi-jpeg.pdf w1": [
+   {
+    "mem": {
+     "baselineTotalMB": 758,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1754,
+     "peakLargestRendererMB": 1107,
+     "samples": 128,
+     "peakBreakdownMB": [
+      "browser:189",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:113",
+      "gpu-process:86",
+      "utility:StorageService:48",
+      "renderer:71",
+      "renderer:1107"
+     ]
+    },
+    "monitor": {
+     "windowMs": 6423.2,
+     "frames": 383,
+     "fps": 59.6,
+     "rafGapMaxMs": 85,
+     "rafGapP99Ms": 23.1,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 1,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 70,
+     "longTaskTotalMs": 70,
+     "timerLagMaxMs": 64,
+     "timerLagP99Ms": 3.6
+    },
+    "ovHash": "421203b741da",
+    "cornerHash": "58c89bcc79d2",
+    "cornerDark": 198775,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 64.30000000074506,
+     "thumbMs": 2746.199999999255,
+     "workerRendered": false,
+     "overviewMs": 356.2000000011176,
+     "tileMs": 2864.699999999255,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 6224.5
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 756,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1826,
+     "peakLargestRendererMB": 1181,
+     "samples": 118,
+     "peakBreakdownMB": [
+      "browser:189",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:1181"
+     ]
+    },
+    "monitor": {
+     "windowMs": 5917.7,
+     "frames": 356,
+     "fps": 60.2,
+     "rafGapMaxMs": 40.4,
+     "rafGapP99Ms": 22.7,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 18.8,
+     "timerLagP99Ms": 2.1
+    },
+    "r": {
+     "openMs": 80.60000000149012,
+     "thumbMs": 2572.5,
+     "workerRendered": false,
+     "overviewMs": 353.7999999988824,
+     "tileMs": 2874.300000000745,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 5881.800000000745
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 758,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1765,
+     "peakLargestRendererMB": 1118,
+     "samples": 118,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:71",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1118"
+     ]
+    },
+    "monitor": {
+     "windowMs": 5900.6,
+     "frames": 354,
+     "fps": 60,
+     "rafGapMaxMs": 24.2,
+     "rafGapP99Ms": 19.6,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 0,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 3.7,
+     "timerLagP99Ms": 3.5
+    },
+    "r": {
+     "openMs": 68.30000000074506,
+     "thumbMs": 2726.0999999996275,
+     "workerRendered": false,
+     "overviewMs": 355.30000000074506,
+     "tileMs": 2715.0999999996275,
+     "tiles": 638,
+     "bytes": 56732105,
+     "totalMs": 5865.5
+    },
+    "console": []
+   }
+  ],
+  "plan-arch-e-400dpi-jpeg.pdf w1#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 5865.5,
+    "median": 5881.8,
+    "max": 6224.5
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 2715.1,
+    "median": 2864.7,
+    "max": 2874.3
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 70
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 70
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 24.2,
+    "median": 40.4,
+    "max": 85
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 1
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1754,
+    "median": 1765,
+    "max": 1826
+   }
+  },
+  "vector-cad.pdf main": [
+   {
+    "mem": {
+     "baselineTotalMB": 753,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1509,
+     "peakLargestRendererMB": 858,
+     "samples": 159,
+     "peakBreakdownMB": [
+      "browser:195",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:858"
+     ]
+    },
+    "monitor": {
+     "windowMs": 7960.7,
+     "frames": 454,
+     "fps": 57,
+     "rafGapMaxMs": 92.3,
+     "rafGapP99Ms": 42.9,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 7,
+     "framesOver50ms": 2,
+     "framesOver100ms": 0,
+     "longTasks": 2,
+     "longTaskMaxMs": 85,
+     "longTaskTotalMs": 147,
+     "timerLagMaxMs": 103.7,
+     "timerLagP99Ms": 38.4
+    },
+    "ovHash": "613ac4590f5a",
+    "cornerHash": "aba0fd3ad8d0",
+    "cornerDark": 198526,
+    "r": {
+     "openMs": 55.20000000111759,
+     "thumbMs": 539.6999999992549,
+     "workerRendered": false,
+     "overviewMs": 273.2000000011176,
+     "tileMs": 6672.300000000745,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 7795.9000000003725
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1430,
+     "peakLargestRendererMB": 779,
+     "samples": 151,
+     "peakBreakdownMB": [
+      "browser:195",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:779"
+     ]
+    },
+    "monitor": {
+     "windowMs": 7561.9,
+     "frames": 436,
+     "fps": 57.7,
+     "rafGapMaxMs": 52.1,
+     "rafGapP99Ms": 27.1,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 4,
+     "framesOver50ms": 1,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 61.6,
+     "timerLagP99Ms": 36.6
+    },
+    "r": {
+     "openMs": 66.79999999888241,
+     "thumbMs": 546.7000000011176,
+     "workerRendered": false,
+     "overviewMs": 272.5,
+     "tileMs": 6636.0999999996275,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 7522.699999999255
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 753,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1431,
+     "peakLargestRendererMB": 780,
+     "samples": 155,
+     "peakBreakdownMB": [
+      "browser:195",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:780"
+     ]
+    },
+    "monitor": {
+     "windowMs": 7758,
+     "frames": 447,
+     "fps": 57.6,
+     "rafGapMaxMs": 62.6,
+     "rafGapP99Ms": 28.8,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 4,
+     "framesOver50ms": 2,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 57,
+     "longTaskTotalMs": 57,
+     "timerLagMaxMs": 66.5,
+     "timerLagP99Ms": 39.9
+    },
+    "r": {
+     "openMs": 64.30000000074506,
+     "thumbMs": 597.1999999992549,
+     "workerRendered": false,
+     "overviewMs": 301.69999999925494,
+     "tileMs": 6764.9000000003725,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 7728.5
+    },
+    "console": []
+   }
+  ],
+  "vector-cad.pdf main#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 7522.7,
+    "median": 7728.5,
+    "max": 7795.9
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 6636.1,
+    "median": 6672.3,
+    "max": 6764.9
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 0,
+    "median": 57,
+    "max": 85
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 0,
+    "median": 57,
+    "max": 147
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 52.1,
+    "median": 62.6,
+    "max": 92.3
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 1,
+    "median": 2,
+    "max": 2
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1430,
+    "median": 1431,
+    "max": 1509
+   }
+  },
+  "vector-cad.pdf renderer": [
+   {
+    "mem": {
+     "baselineTotalMB": 752,
+     "baselineRendererMB": 113,
+     "peakTotalMB": 1637,
+     "peakLargestRendererMB": 988,
+     "samples": 168,
+     "peakBreakdownMB": [
+      "browser:194",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:988"
+     ]
+    },
+    "monitor": {
+     "windowMs": 8424.6,
+     "frames": 495,
+     "fps": 58.8,
+     "rafGapMaxMs": 96.7,
+     "rafGapP99Ms": 51,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 7,
+     "framesOver50ms": 6,
+     "framesOver100ms": 0,
+     "longTasks": 3,
+     "longTaskMaxMs": 83,
+     "longTaskTotalMs": 210,
+     "timerLagMaxMs": 86.2,
+     "timerLagP99Ms": 22.5
+    },
+    "ovHash": "613ac4590f5a",
+    "cornerHash": "aba0fd3ad8d0",
+    "cornerDark": 198526,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 74.30000000074506,
+     "thumbMs": 842.6999999992549,
+     "workerRendered": true,
+     "overviewMs": 311.59999999962747,
+     "tileMs": 6721.9000000003725,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 8233.800000000745
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1583,
+     "peakLargestRendererMB": 932,
+     "samples": 160,
+     "peakBreakdownMB": [
+      "browser:194",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:932"
+     ]
+    },
+    "monitor": {
+     "windowMs": 7989.5,
+     "frames": 474,
+     "fps": 59.3,
+     "rafGapMaxMs": 72,
+     "rafGapP99Ms": 26.4,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 4,
+     "framesOver50ms": 2,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 50,
+     "longTaskTotalMs": 50,
+     "timerLagMaxMs": 50.1,
+     "timerLagP99Ms": 15.3
+    },
+    "r": {
+     "openMs": 67.09999999962747,
+     "thumbMs": 882.5,
+     "workerRendered": true,
+     "overviewMs": 255.7000000011176,
+     "tileMs": 6756.4000000003725,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 7962.4000000003725
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 114,
+     "peakTotalMB": 1536,
+     "peakLargestRendererMB": 885,
+     "samples": 160,
+     "peakBreakdownMB": [
+      "browser:195",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:884"
+     ]
+    },
+    "monitor": {
+     "windowMs": 7983.2,
+     "frames": 474,
+     "fps": 59.4,
+     "rafGapMaxMs": 70.3,
+     "rafGapP99Ms": 30,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 3,
+     "framesOver50ms": 3,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 66,
+     "longTaskTotalMs": 66,
+     "timerLagMaxMs": 65.4,
+     "timerLagP99Ms": 13.1
+    },
+    "r": {
+     "openMs": 70.09999999962747,
+     "thumbMs": 881.8000000007451,
+     "workerRendered": true,
+     "overviewMs": 276.90000000037253,
+     "tileMs": 6723,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 7952.4000000003725
+    },
+    "console": []
+   }
+  ],
+  "vector-cad.pdf renderer#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 7952.4,
+    "median": 7962.4,
+    "max": 8233.8
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 6721.9,
+    "median": 6723,
+    "max": 6756.4
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 50,
+    "median": 66,
+    "max": 83
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 50,
+    "median": 66,
+    "max": 210
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 70.3,
+    "median": 72,
+    "max": 96.7
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 2,
+    "median": 3,
+    "max": 6
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1536,
+    "median": 1583,
+    "max": 1637
+   }
+  },
+  "vector-cad.pdf w1": [
+   {
+    "mem": {
+     "baselineTotalMB": 754,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1406,
+     "peakLargestRendererMB": 755,
+     "samples": 55,
+     "peakBreakdownMB": [
+      "browser:198",
+      "zygote:69",
+      "zygote:68",
+      "utility:NetworkService:111",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:70",
+      "renderer:755"
+     ]
+    },
+    "monitor": {
+     "windowMs": 2724.3,
+     "frames": 162,
+     "fps": 59.5,
+     "rafGapMaxMs": 75,
+     "rafGapP99Ms": 21.2,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 1,
+     "framesOver50ms": 1,
+     "framesOver100ms": 0,
+     "longTasks": 1,
+     "longTaskMaxMs": 65,
+     "longTaskTotalMs": 65,
+     "timerLagMaxMs": 63.3,
+     "timerLagP99Ms": 3
+    },
+    "ovHash": "613ac4590f5a",
+    "cornerHash": "aba0fd3ad8d0",
+    "cornerDark": 198526,
+    "vsMain": {
+     "overview": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     },
+     "corner": {
+      "diffPixels": 0,
+      "maxDiff": 0
+     }
+    },
+    "r": {
+     "openMs": 59.69999999925494,
+     "thumbMs": 544,
+     "workerRendered": false,
+     "overviewMs": 251.80000000074506,
+     "tileMs": 1427,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 2547.699999999255
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 757,
+     "baselineRendererMB": 118,
+     "peakTotalMB": 1380,
+     "peakLargestRendererMB": 727,
+     "samples": 49,
+     "peakBreakdownMB": [
+      "browser:197",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:85",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:727"
+     ]
+    },
+    "monitor": {
+     "windowMs": 2443.2,
+     "frames": 147,
+     "fps": 60.2,
+     "rafGapMaxMs": 19.3,
+     "rafGapP99Ms": 19.1,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 0,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 2.2,
+     "timerLagP99Ms": 1.9
+    },
+    "r": {
+     "openMs": 58.19999999925494,
+     "thumbMs": 531,
+     "workerRendered": false,
+     "overviewMs": 258.80000000074506,
+     "tileMs": 1569.199999999255,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 2418.0999999996275
+    },
+    "console": []
+   },
+   {
+    "mem": {
+     "baselineTotalMB": 758,
+     "baselineRendererMB": 117,
+     "peakTotalMB": 1378,
+     "peakLargestRendererMB": 725,
+     "samples": 52,
+     "peakBreakdownMB": [
+      "browser:197",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:111",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:725"
+     ]
+    },
+    "monitor": {
+     "windowMs": 2576.5,
+     "frames": 155,
+     "fps": 60.2,
+     "rafGapMaxMs": 19.7,
+     "rafGapP99Ms": 19.4,
+     "rafGapMedianMs": 16.7,
+     "framesOver33ms": 0,
+     "framesOver50ms": 0,
+     "framesOver100ms": 0,
+     "longTasks": 0,
+     "longTaskMaxMs": 0,
+     "longTaskTotalMs": 0,
+     "timerLagMaxMs": 3.2,
+     "timerLagP99Ms": 2.4
+    },
+    "r": {
+     "openMs": 62.59999999962747,
+     "thumbMs": 593.5999999996275,
+     "workerRendered": false,
+     "overviewMs": 270.7000000011176,
+     "tileMs": 1621.0999999996275,
+     "tiles": 330,
+     "bytes": 3572760,
+     "totalMs": 2548.699999999255
+    },
+    "console": []
+   }
+  ],
+  "vector-cad.pdf w1#summary": {
+   "totalMs": {
+    "n": 3,
+    "min": 2418.1,
+    "median": 2547.7,
+    "max": 2548.7
+   },
+   "tileMs": {
+    "n": 3,
+    "min": 1427,
+    "median": 1569.2,
+    "max": 1621.1
+   },
+   "longTaskMaxMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 65
+   },
+   "longTaskTotalMs": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 65
+   },
+   "rafGapMaxMs": {
+    "n": 3,
+    "min": 19.3,
+    "median": 19.7,
+    "max": 75
+   },
+   "framesOver50ms": {
+    "n": 3,
+    "min": 0,
+    "median": 0,
+    "max": 1
+   },
+   "peakTotalMB": {
+    "n": 3,
+    "min": 1378,
+    "median": 1380,
+    "max": 1406
+   }
+  }
+ },
+ "idle": [
+  {
+   "windowMs": 3004.1,
+   "frames": 180,
+   "fps": 59.9,
+   "rafGapMaxMs": 17.5,
+   "rafGapP99Ms": 17,
+   "rafGapMedianMs": 16.7,
+   "framesOver33ms": 0,
+   "framesOver50ms": 0,
+   "framesOver100ms": 0,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskTotalMs": 0,
+   "timerLagMaxMs": 0.7,
+   "timerLagP99Ms": 0.2
+  },
+  {
+   "windowMs": 3002.8,
+   "frames": 180,
+   "fps": 59.9,
+   "rafGapMaxMs": 16.9,
+   "rafGapP99Ms": 16.8,
+   "rafGapMedianMs": 16.7,
+   "framesOver33ms": 0,
+   "framesOver50ms": 0,
+   "framesOver100ms": 0,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskTotalMs": 0,
+   "timerLagMaxMs": 1.2,
+   "timerLagP99Ms": 0.5
+  },
+  {
+   "windowMs": 3001.5,
+   "frames": 180,
+   "fps": 60,
+   "rafGapMaxMs": 18.1,
+   "rafGapP99Ms": 17,
+   "rafGapMedianMs": 16.7,
+   "framesOver33ms": 0,
+   "framesOver50ms": 0,
+   "framesOver100ms": 0,
+   "longTasks": 0,
+   "longTaskMaxMs": 0,
+   "longTaskTotalMs": 0,
+   "timerLagMaxMs": 0.3,
+   "timerLagP99Ms": 0.1
+  }
+ ]
+}

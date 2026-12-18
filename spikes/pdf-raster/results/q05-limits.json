@@ -1,0 +1,357 @@
+{
+ "fixture": {
+  "name": "plan-arch-e-400dpi-jpeg.pdf",
+  "imagePx": [
+   19200,
+   14400
+  ],
+  "dpi": 400,
+  "mp": 276.48
+ },
+ "canvasCaps": [
+  {
+   "w": 16384,
+   "h": 16384,
+   "mp": 268.4,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 16384,
+   "h": 16385,
+   "mp": 268.5,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 20000,
+   "h": 14000,
+   "mp": 280,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 19200,
+   "h": 14400,
+   "mp": 276.5,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 32767,
+   "h": 8192,
+   "mp": 268.4,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 32768,
+   "h": 100,
+   "mp": 3.3,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 32767,
+   "h": 8193,
+   "mp": 268.5,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 23170,
+   "h": 11585,
+   "mp": 268.4,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 24000,
+   "h": 12000,
+   "mp": 288,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 16384,
+   "h": 32768,
+   "mp": 536.9,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  }
+ ],
+ "canvasCapsMain": [
+  {
+   "w": 16384,
+   "h": 16384,
+   "mp": 268.4,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 16384,
+   "h": 16385,
+   "mp": 268.5,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 20000,
+   "h": 14000,
+   "mp": 280,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 19200,
+   "h": 14400,
+   "mp": 276.5,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 32767,
+   "h": 8192,
+   "mp": 268.4,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 32768,
+   "h": 100,
+   "mp": 3.3,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 32767,
+   "h": 8193,
+   "mp": 268.5,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 23170,
+   "h": 11585,
+   "mp": 268.4,
+   "ctx": true,
+   "lastPixel": "18,52,86,255"
+  },
+  {
+   "w": 24000,
+   "h": 12000,
+   "mp": 288,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  },
+  {
+   "w": 16384,
+   "h": 32768,
+   "mp": 536.9,
+   "ctx": true,
+   "lastPixel": "0,0,0,0"
+  }
+ ],
+ "variants": {
+  "default": {
+   "region400": {
+    "ms": 2430,
+    "darkShare": 0.0245,
+    "midShare": 0.016
+   },
+   "imageObj": [
+    {
+     "id": "img_p0_2",
+     "pdfW": 19200,
+     "pdfH": 14400,
+     "hasBitmap": false,
+     "err": "Requesting object that isn't resolved yet img_p0_2."
+    }
+   ],
+   "whole400": {
+    "level": [
+     19200,
+     14400
+    ],
+    "ms": 2,
+    "sampled": 136800,
+    "darkShare": 0,
+    "transparentShare": 1,
+    "mem": {
+     "baselineTotalMB": 1409,
+     "baselineRendererMB": 761,
+     "peakTotalMB": 1428,
+     "peakLargestRendererMB": 780,
+     "samples": 1,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:780"
+     ]
+    }
+   },
+   "whole300": {
+    "level": [
+     14400,
+     10800
+    ],
+    "ms": 541,
+    "sampled": 77400,
+    "darkShare": 0.0113,
+    "transparentShare": 0,
+    "mem": {
+     "baselineTotalMB": 1431,
+     "baselineRendererMB": 783,
+     "peakTotalMB": 2250,
+     "peakLargestRendererMB": 1602,
+     "samples": 12,
+     "peakBreakdownMB": [
+      "browser:190",
+      "zygote:70",
+      "zygote:70",
+      "utility:NetworkService:112",
+      "gpu-process:86",
+      "utility:StorageService:49",
+      "renderer:71",
+      "renderer:1602"
+     ]
+    }
+   },
+   "tiles400": {
+    "dpi": 400,
+    "W": 19200,
+    "H": 14400,
+    "tiles": 1102,
+    "totalMs": 81565,
+    "bytes": 62978382,
+    "peakTotalMB": 1700,
+    "peakRendererMB": 994,
+    "marks": {
+     "found": 98,
+     "n": 98,
+     "max": 0.078,
+     "rms": 0.032,
+     "bias": [
+      0,
+      -0.001
+     ],
+     "over1": 0
+    }
+   },
+   "console": []
+  },
+  "maxImageSize=100e6": {
+   "region400": {
+    "ms": 66,
+    "darkShare": 0,
+    "midShare": 0
+   },
+   "imageObj": [],
+   "tiles400": {
+    "dpi": 400,
+    "W": 19200,
+    "H": 14400,
+    "tiles": 1102,
+    "totalMs": 1098,
+    "bytes": 7530888,
+    "peakTotalMB": 898,
+    "peakRendererMB": 236,
+    "marks": {
+     "found": 0,
+     "n": 98,
+     "max": 0,
+     "rms": 0,
+     "bias": [
+      0,
+      0
+     ],
+     "over1": 0
+    }
+   },
+   "console": [
+    "warning: Warning: Image exceeded maximum allowed size and was removed."
+   ]
+  },
+  "canvasMaxAreaInBytes=4*64MP": {
+   "region400": {
+    "ms": 260,
+    "darkShare": 0.019,
+    "midShare": 0.0255
+   },
+   "imageObj": [
+    {
+     "id": "img_p0_2",
+     "pdfW": 19200,
+     "pdfH": 14400,
+     "hasBitmap": false,
+     "err": "Requesting object that isn't resolved yet img_p0_2."
+    }
+   ],
+   "tiles400": {
+    "dpi": 400,
+    "W": 19200,
+    "H": 14400,
+    "tiles": 1102,
+    "totalMs": 21980,
+    "bytes": 24202294,
+    "peakTotalMB": 1504,
+    "peakRendererMB": 829,
+    "marks": {
+     "found": 98,
+     "n": 98,
+     "max": 0.262,
+     "rms": 0.065,
+     "bias": [
+      0.001,
+      -0.001
+     ],
+     "over1": 0
+    }
+   },
+   "console": []
+  },
+  "canvasMaxAreaInBytes=4*300MP": {
+   "region400": {
+    "ms": 1138,
+    "darkShare": 0.0252,
+    "midShare": 0.0131
+   },
+   "imageObj": [
+    {
+     "id": "img_p0_2",
+     "pdfW": 19200,
+     "pdfH": 14400,
+     "hasBitmap": false,
+     "err": "Requesting object that isn't resolved yet img_p0_2."
+    }
+   ],
+   "tiles400": {
+    "dpi": 400,
+    "W": 19200,
+    "H": 14400,
+    "tiles": 1102,
+    "totalMs": 357182,
+    "bytes": 119784755,
+    "peakTotalMB": 4132,
+    "peakRendererMB": 3406,
+    "marks": {
+     "found": 98,
+     "n": 98,
+     "max": 0.084,
+     "rms": 0.036,
+     "bias": [
+      0,
+      -0.001
+     ],
+     "over1": 0
+    }
+   },
+   "console": []
+  }
+ }
+}

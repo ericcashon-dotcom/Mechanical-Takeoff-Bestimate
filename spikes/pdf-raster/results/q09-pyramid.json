@@ -1,0 +1,1070 @@
+{
+ "vector-cad.pdf": [
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 286,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.983,
+      "inkShare": 0.413,
+      "meanGrey": 109.6
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.982,
+      "inkShare": 0.601,
+      "meanGrey": 121.2
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.986,
+      "inkShare": 0.684,
+      "meanGrey": 121.3
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.998,
+      "inkShare": 0.816,
+      "meanGrey": 118.5
+     },
+     "ms": 777
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.985,
+      "inkShare": 0.32,
+      "meanGrey": 127.2
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.641,
+      "inkShare": 0.134,
+      "meanGrey": 174.4
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.262,
+      "inkShare": 0.064,
+      "meanGrey": 206.7
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.091,
+      "inkShare": 0.003,
+      "meanGrey": 225.2
+     },
+     "ms": 76
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.985,
+      "inkShare": 0.32,
+      "meanGrey": 127.2
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.641,
+      "inkShare": 0.134,
+      "meanGrey": 174.4
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.262,
+      "inkShare": 0.064,
+      "meanGrey": 206.7
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.091,
+      "inkShare": 0.003,
+      "meanGrey": 225.2
+     },
+     "ms": 32
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 88.6
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 93
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 97
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 99
+     },
+     "ms": 37
+    }
+   }
+  },
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 275,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.983,
+      "inkShare": 0.413,
+      "meanGrey": 109.6
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.982,
+      "inkShare": 0.601,
+      "meanGrey": 121.2
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.986,
+      "inkShare": 0.684,
+      "meanGrey": 121.3
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.998,
+      "inkShare": 0.816,
+      "meanGrey": 118.5
+     },
+     "ms": 775
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.985,
+      "inkShare": 0.32,
+      "meanGrey": 127.2
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.641,
+      "inkShare": 0.134,
+      "meanGrey": 174.4
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.262,
+      "inkShare": 0.064,
+      "meanGrey": 206.7
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.091,
+      "inkShare": 0.003,
+      "meanGrey": 225.2
+     },
+     "ms": 76
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.985,
+      "inkShare": 0.32,
+      "meanGrey": 127.2
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.641,
+      "inkShare": 0.134,
+      "meanGrey": 174.4
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.262,
+      "inkShare": 0.064,
+      "meanGrey": 206.7
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.091,
+      "inkShare": 0.003,
+      "meanGrey": 225.2
+     },
+     "ms": 31
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 88.6
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 93
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 97
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 99
+     },
+     "ms": 39
+    }
+   }
+  },
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 285,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.983,
+      "inkShare": 0.413,
+      "meanGrey": 109.6
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.982,
+      "inkShare": 0.601,
+      "meanGrey": 121.2
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.986,
+      "inkShare": 0.684,
+      "meanGrey": 121.3
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.998,
+      "inkShare": 0.816,
+      "meanGrey": 118.5
+     },
+     "ms": 819
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.985,
+      "inkShare": 0.32,
+      "meanGrey": 127.2
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.641,
+      "inkShare": 0.134,
+      "meanGrey": 174.4
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.262,
+      "inkShare": 0.064,
+      "meanGrey": 206.7
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.091,
+      "inkShare": 0.003,
+      "meanGrey": 225.2
+     },
+     "ms": 77
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 0.985,
+      "inkShare": 0.32,
+      "meanGrey": 127.2
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 0.641,
+      "inkShare": 0.134,
+      "meanGrey": 174.4
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 0.262,
+      "inkShare": 0.064,
+      "meanGrey": 206.7
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 0.091,
+      "inkShare": 0.003,
+      "meanGrey": 225.2
+     },
+     "ms": 31
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 334519,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 88.6
+     },
+     "L2": {
+      "inkBlocks": 146716,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 93
+     },
+     "L3": {
+      "inkBlocks": 67632,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 97
+     },
+     "L4": {
+      "inkBlocks": 30999,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 99
+     },
+     "ms": 38
+    }
+   }
+  }
+ ],
+ "plan-arch-d-g4.pdf": [
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 25,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 0.919,
+      "inkShare": 0.893,
+      "meanGrey": 48.7
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.883,
+      "inkShare": 0.686,
+      "meanGrey": 105.2
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.677,
+      "inkShare": 0.235,
+      "meanGrey": 170.3
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.285,
+      "inkShare": 0.038,
+      "meanGrey": 214.5
+     },
+     "ms": 789
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 0.965,
+      "meanGrey": 46.9
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.919,
+      "inkShare": 0.681,
+      "meanGrey": 104.7
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.711,
+      "inkShare": 0.31,
+      "meanGrey": 160.7
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.362,
+      "inkShare": 0.02,
+      "meanGrey": 203.1
+     },
+     "ms": 77
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 0.965,
+      "meanGrey": 46.9
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.919,
+      "inkShare": 0.681,
+      "meanGrey": 104.7
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.711,
+      "inkShare": 0.31,
+      "meanGrey": 160.7
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.362,
+      "inkShare": 0.02,
+      "meanGrey": 203.1
+     },
+     "ms": 32
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "ms": 35
+    }
+   }
+  },
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 26,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 0.919,
+      "inkShare": 0.893,
+      "meanGrey": 48.7
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.883,
+      "inkShare": 0.686,
+      "meanGrey": 105.2
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.677,
+      "inkShare": 0.235,
+      "meanGrey": 170.3
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.285,
+      "inkShare": 0.038,
+      "meanGrey": 214.5
+     },
+     "ms": 763
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 0.965,
+      "meanGrey": 46.9
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.919,
+      "inkShare": 0.681,
+      "meanGrey": 104.7
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.711,
+      "inkShare": 0.31,
+      "meanGrey": 160.7
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.362,
+      "inkShare": 0.02,
+      "meanGrey": 203.1
+     },
+     "ms": 79
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 0.965,
+      "meanGrey": 46.9
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.919,
+      "inkShare": 0.681,
+      "meanGrey": 104.7
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.711,
+      "inkShare": 0.31,
+      "meanGrey": 160.7
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.362,
+      "inkShare": 0.02,
+      "meanGrey": 203.1
+     },
+     "ms": 30
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "ms": 36
+    }
+   }
+  },
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 23,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 0.919,
+      "inkShare": 0.893,
+      "meanGrey": 48.7
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.883,
+      "inkShare": 0.686,
+      "meanGrey": 105.2
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.677,
+      "inkShare": 0.235,
+      "meanGrey": 170.3
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.285,
+      "inkShare": 0.038,
+      "meanGrey": 214.5
+     },
+     "ms": 767
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 0.965,
+      "meanGrey": 46.9
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.919,
+      "inkShare": 0.681,
+      "meanGrey": 104.7
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.711,
+      "inkShare": 0.31,
+      "meanGrey": 160.7
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.362,
+      "inkShare": 0.02,
+      "meanGrey": 203.1
+     },
+     "ms": 75
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 0.965,
+      "meanGrey": 46.9
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 0.919,
+      "inkShare": 0.681,
+      "meanGrey": 104.7
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 0.711,
+      "inkShare": 0.31,
+      "meanGrey": 160.7
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 0.362,
+      "inkShare": 0.02,
+      "meanGrey": 203.1
+     },
+     "ms": 31
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 106185,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L2": {
+      "inkBlocks": 36805,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L3": {
+      "inkBlocks": 14685,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "L4": {
+      "inkBlocks": 6677,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 0
+     },
+     "ms": 35
+    }
+   }
+  }
+ ],
+ "plan-arch-d-jpeg.pdf": [
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 73,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 0.989,
+      "inkShare": 0.789,
+      "meanGrey": 88.9
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.898,
+      "inkShare": 0.497,
+      "meanGrey": 125.4
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.754,
+      "inkShare": 0.203,
+      "meanGrey": 165.3
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.45,
+      "inkShare": 0.069,
+      "meanGrey": 195.6
+     },
+     "ms": 436
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 0.795,
+      "meanGrey": 87.4
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.963,
+      "inkShare": 0.533,
+      "meanGrey": 119.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.783,
+      "inkShare": 0.248,
+      "meanGrey": 159.8
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.433,
+      "inkShare": 0.02,
+      "meanGrey": 193
+     },
+     "ms": 75
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 0.795,
+      "meanGrey": 87.4
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.963,
+      "inkShare": 0.533,
+      "meanGrey": 119.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.783,
+      "inkShare": 0.248,
+      "meanGrey": 159.8
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.433,
+      "inkShare": 0.02,
+      "meanGrey": 193
+     },
+     "ms": 31
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 64.8
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 61.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 58.5
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 55.4
+     },
+     "ms": 53
+    }
+   }
+  },
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 72,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 0.989,
+      "inkShare": 0.789,
+      "meanGrey": 88.9
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.898,
+      "inkShare": 0.497,
+      "meanGrey": 125.4
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.754,
+      "inkShare": 0.203,
+      "meanGrey": 165.3
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.45,
+      "inkShare": 0.069,
+      "meanGrey": 195.6
+     },
+     "ms": 407
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 0.795,
+      "meanGrey": 87.4
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.963,
+      "inkShare": 0.533,
+      "meanGrey": 119.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.783,
+      "inkShare": 0.248,
+      "meanGrey": 159.8
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.433,
+      "inkShare": 0.02,
+      "meanGrey": 193
+     },
+     "ms": 71
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 0.795,
+      "meanGrey": 87.4
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.963,
+      "inkShare": 0.533,
+      "meanGrey": 119.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.783,
+      "inkShare": 0.248,
+      "meanGrey": 159.8
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.433,
+      "inkShare": 0.02,
+      "meanGrey": 193
+     },
+     "ms": 30
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 64.8
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 61.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 58.5
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 55.4
+     },
+     "ms": 56
+    }
+   }
+  },
+  {
+   "window": [
+    3072,
+    1536,
+    4096
+   ],
+   "l0ms": 69,
+   "methods": {
+    "direct": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 0.989,
+      "inkShare": 0.789,
+      "meanGrey": 88.9
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.898,
+      "inkShare": 0.497,
+      "meanGrey": 125.4
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.754,
+      "inkShare": 0.203,
+      "meanGrey": 165.3
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.45,
+      "inkShare": 0.069,
+      "meanGrey": 195.6
+     },
+     "ms": 392
+    },
+    "halveHi": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 0.795,
+      "meanGrey": 87.4
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.963,
+      "inkShare": 0.533,
+      "meanGrey": 119.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.783,
+      "inkShare": 0.248,
+      "meanGrey": 159.8
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.433,
+      "inkShare": 0.02,
+      "meanGrey": 193
+     },
+     "ms": 70
+    },
+    "halveLo": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 0.795,
+      "meanGrey": 87.4
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 0.963,
+      "inkShare": 0.533,
+      "meanGrey": 119.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 0.783,
+      "inkShare": 0.248,
+      "meanGrey": 159.8
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 0.433,
+      "inkShare": 0.02,
+      "meanGrey": 193
+     },
+     "ms": 31
+    },
+    "halveMin": {
+     "L1": {
+      "inkBlocks": 98366,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 64.8
+     },
+     "L2": {
+      "inkBlocks": 33951,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 61.7
+     },
+     "L3": {
+      "inkBlocks": 13237,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 58.5
+     },
+     "L4": {
+      "inkBlocks": 5671,
+      "visibleShare": 1,
+      "inkShare": 1,
+      "meanGrey": 55.4
+     },
+     "ms": 58
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="400" height="200"></canvas>
+<script type="module">
+// Where does Canvas 2D actually put a line when sheet coordinates are large and the zoom is high?
+// (a) vertices transformed in JS (doubles), then drawn in device space
+// (b) vertices in sheet coordinates, ctx.setTransform(zoom, ..., translation) does the mapping (Skia, float32)
+// (c) as (a) but the stored vertex went through Float32Array first
+const c = document.getElementById('c'); const ctx = c.getContext('2d', { willReadFrequently: true });
+function rowOfLine(draw) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 400, 200);
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 1; draw();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const d = ctx.getImageData(200, 0, 1, 200).data; let s = 0, w = 0;
+  for (let y = 0; y < 200; y++) { const ink = 255 - d[y * 4]; s += ink * (y + 0.5); w += ink; }
+  return w ? s / w : NaN; // ink-weighted centre row, device px
+}
+window.run = () => {
+  const out = [];
+  for (const zoom of [1, 4, 16]) for (const Y of [100.37, 5000.37, 19999.37, 99999.37]) {
+    // view: sheet point (10000.25, Y) at device (200, 100)
+    const cx = 10000.25, cy = Y;
+    const tx = 200 - cx * zoom, ty = 100 - cy * zoom; // device = sheet*zoom + t
+    const expected = (Y + 0.1234567 - cy) * zoom + 100; // line at sheet y = Y + 0.1234567 (not float32-representable)
+    const ly = Y + 0.1234567;
+    const a = rowOfLine(() => { ctx.beginPath(); ctx.moveTo(0, (ly - cy) * zoom + 100); ctx.lineTo(400, (ly - cy) * zoom + 100); ctx.stroke(); });
+    const b = rowOfLine(() => { ctx.setTransform(zoom, 0, 0, zoom, tx, ty); ctx.beginPath(); ctx.moveTo(cx - 200 / zoom, ly); ctx.lineTo(cx + 200 / zoom, ly); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.stroke(); });
+    const f = Math.fround(ly);
+    const cc = rowOfLine(() => { ctx.beginPath(); ctx.moveTo(0, (f - cy) * zoom + 100); ctx.lineTo(400, (f - cy) * zoom + 100); ctx.stroke(); });
+    out.push({ zoom, sheetY: ly, expectedRow: expected, jsDoubles: a - expected, ctxTransform: b - expected, float32Storage: cc - expected });
+  }
+  return out;
+};
+</script></body></html>

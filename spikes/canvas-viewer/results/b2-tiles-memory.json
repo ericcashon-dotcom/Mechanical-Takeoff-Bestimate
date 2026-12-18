@@ -1,0 +1,474 @@
+{
+ "decode": [],
+ "memory": [
+  {
+   "dec": "bitmap",
+   "budgetMB": 64,
+   "before": {
+    "browser": 184.8,
+    "renderer": 269.6,
+    "GPU": 132.2,
+    "network.mojom.NetworkService": 108.7,
+    "storage.mojom.StorageService": 50.3
+   },
+   "after": {
+    "browser": 192.7,
+    "renderer": 337,
+    "GPU": 132.3,
+    "network.mojom.NetworkService": 111.6,
+    "storage.mojom.StorageService": 50.3
+   },
+   "steps": [
+    {
+     "step": 5,
+     "st": {
+      "cacheMB": 63.8,
+      "count": 65,
+      "peakMB": 69.3,
+      "evicted": 7,
+      "heapMB": 2.2
+     }
+    },
+    {
+     "step": 10,
+     "st": {
+      "cacheMB": 63.3,
+      "count": 69,
+      "peakMB": 70.3,
+      "evicted": 63,
+      "heapMB": 2.3
+     }
+    },
+    {
+     "step": 20,
+     "st": {
+      "cacheMB": 63.8,
+      "count": 69,
+      "peakMB": 74,
+      "evicted": 183,
+      "heapMB": 2.4
+     }
+    },
+    {
+     "step": 30,
+     "st": {
+      "cacheMB": 63.3,
+      "count": 65,
+      "peakMB": 74,
+      "evicted": 283,
+      "heapMB": 2.5
+     }
+    }
+   ],
+   "revisit": {
+    "frames": {
+     "n": 19,
+     "min": 16.6,
+     "median": 16.7,
+     "p95": 16.8,
+     "max": 16.8,
+     "mean": 16.67
+    },
+    "renderJs": {
+     "n": 19,
+     "min": 0.1,
+     "median": 0.1,
+     "p95": 0.3,
+     "max": 0.7,
+     "mean": 0.18
+    }
+   }
+  },
+  {
+   "dec": "bitmap",
+   "budgetMB": 256,
+   "before": {
+    "browser": 194.2,
+    "renderer": 269.7,
+    "GPU": 129.3,
+    "network.mojom.NetworkService": 113.2,
+    "storage.mojom.StorageService": 52.1
+   },
+   "after": {
+    "browser": 195.5,
+    "renderer": 531.5,
+    "GPU": 133.5,
+    "network.mojom.NetworkService": 113.5,
+    "storage.mojom.StorageService": 52.1
+   },
+   "steps": [
+    {
+     "step": 5,
+     "st": {
+      "cacheMB": 69.3,
+      "count": 72,
+      "peakMB": 69.3,
+      "evicted": 0,
+      "heapMB": 2.2
+     }
+    },
+    {
+     "step": 10,
+     "st": {
+      "cacheMB": 124,
+      "count": 132,
+      "peakMB": 124,
+      "evicted": 0,
+      "heapMB": 2
+     }
+    },
+    {
+     "step": 20,
+     "st": {
+      "cacheMB": 238.8,
+      "count": 252,
+      "peakMB": 238.8,
+      "evicted": 0,
+      "heapMB": 2.1
+     }
+    },
+    {
+     "step": 30,
+     "st": {
+      "cacheMB": 255.5,
+      "count": 267,
+      "peakMB": 263.1,
+      "evicted": 81,
+      "heapMB": 2.6
+     }
+    }
+   ],
+   "revisit": {
+    "frames": {
+     "n": 19,
+     "min": 16.6,
+     "median": 16.7,
+     "p95": 16.7,
+     "max": 16.8,
+     "mean": 16.67
+    },
+    "renderJs": {
+     "n": 20,
+     "min": 0,
+     "median": 0.2,
+     "p95": 0.9,
+     "max": 0.9,
+     "mean": 0.22
+    }
+   }
+  },
+  {
+   "dec": "bitmap",
+   "budgetMB": 2048,
+   "before": {
+    "browser": 194.6,
+    "renderer": 269.6,
+    "GPU": 133.4,
+    "network.mojom.NetworkService": 113.3,
+    "storage.mojom.StorageService": 52.1
+   },
+   "after": {
+    "browser": 194.8,
+    "renderer": 608.7,
+    "GPU": 133.4,
+    "network.mojom.NetworkService": 113.8,
+    "storage.mojom.StorageService": 52.1
+   },
+   "steps": [
+    {
+     "step": 5,
+     "st": {
+      "cacheMB": 69.3,
+      "count": 72,
+      "peakMB": 69.3,
+      "evicted": 0,
+      "heapMB": 2.3
+     }
+    },
+    {
+     "step": 10,
+     "st": {
+      "cacheMB": 124,
+      "count": 132,
+      "peakMB": 124,
+      "evicted": 0,
+      "heapMB": 2
+     }
+    },
+    {
+     "step": 20,
+     "st": {
+      "cacheMB": 238.8,
+      "count": 252,
+      "peakMB": 238.8,
+      "evicted": 0,
+      "heapMB": 2
+     }
+    },
+    {
+     "step": 30,
+     "st": {
+      "cacheMB": 333,
+      "count": 348,
+      "peakMB": 333,
+      "evicted": 0,
+      "heapMB": 2.5
+     }
+    }
+   ],
+   "revisit": {
+    "frames": {
+     "n": 19,
+     "min": 16.6,
+     "median": 16.7,
+     "p95": 16.7,
+     "max": 16.7,
+     "mean": 16.67
+    },
+    "renderJs": {
+     "n": 20,
+     "min": 0,
+     "median": 0.1,
+     "p95": 0.3,
+     "max": 0.4,
+     "mean": 0.15
+    }
+   }
+  },
+  {
+   "dec": "img+decode()",
+   "budgetMB": 64,
+   "before": {
+    "browser": 194.7,
+    "renderer": 279.6,
+    "GPU": 133.4,
+    "network.mojom.NetworkService": 113.6,
+    "storage.mojom.StorageService": 52.1
+   },
+   "after": {
+    "browser": 195.3,
+    "renderer": 785.3,
+    "GPU": 133.4,
+    "network.mojom.NetworkService": 113.8,
+    "storage.mojom.StorageService": 52.1
+   },
+   "steps": [
+    {
+     "step": 5,
+     "st": {
+      "cacheMB": 63.8,
+      "count": 65,
+      "peakMB": 67.3,
+      "evicted": 7,
+      "heapMB": 2.1
+     }
+    },
+    {
+     "step": 10,
+     "st": {
+      "cacheMB": 63.3,
+      "count": 69,
+      "peakMB": 75.3,
+      "evicted": 63,
+      "heapMB": 2
+     }
+    },
+    {
+     "step": 20,
+     "st": {
+      "cacheMB": 63.8,
+      "count": 69,
+      "peakMB": 75.3,
+      "evicted": 183,
+      "heapMB": 2.3
+     }
+    },
+    {
+     "step": 30,
+     "st": {
+      "cacheMB": 63.3,
+      "count": 65,
+      "peakMB": 75.3,
+      "evicted": 283,
+      "heapMB": 2.9
+     }
+    }
+   ],
+   "revisit": {
+    "frames": {
+     "n": 19,
+     "min": 16.6,
+     "median": 16.7,
+     "p95": 16.7,
+     "max": 16.7,
+     "mean": 16.67
+    },
+    "renderJs": {
+     "n": 20,
+     "min": 0.1,
+     "median": 0.2,
+     "p95": 0.3,
+     "max": 0.6,
+     "mean": 0.19
+    }
+   }
+  },
+  {
+   "dec": "img+decode()",
+   "budgetMB": 256,
+   "before": {
+    "browser": 194.2,
+    "renderer": 279.4,
+    "GPU": 127,
+    "network.mojom.NetworkService": 113.8,
+    "storage.mojom.StorageService": 52.2
+   },
+   "after": {
+    "browser": 194.8,
+    "renderer": 785.7,
+    "GPU": 133.2,
+    "network.mojom.NetworkService": 113.9,
+    "storage.mojom.StorageService": 52.2
+   },
+   "steps": [
+    {
+     "step": 5,
+     "st": {
+      "cacheMB": 69.3,
+      "count": 72,
+      "peakMB": 69.3,
+      "evicted": 0,
+      "heapMB": 2.1
+     }
+    },
+    {
+     "step": 10,
+     "st": {
+      "cacheMB": 124,
+      "count": 132,
+      "peakMB": 124,
+      "evicted": 0,
+      "heapMB": 2.1
+     }
+    },
+    {
+     "step": 20,
+     "st": {
+      "cacheMB": 238.8,
+      "count": 252,
+      "peakMB": 238.8,
+      "evicted": 0,
+      "heapMB": 2.5
+     }
+    },
+    {
+     "step": 30,
+     "st": {
+      "cacheMB": 255.5,
+      "count": 267,
+      "peakMB": 265.1,
+      "evicted": 81,
+      "heapMB": 2.5
+     }
+    }
+   ],
+   "revisit": {
+    "frames": {
+     "n": 19,
+     "min": 16.6,
+     "median": 16.7,
+     "p95": 16.7,
+     "max": 16.8,
+     "mean": 16.66
+    },
+    "renderJs": {
+     "n": 20,
+     "min": 0.1,
+     "median": 0.2,
+     "p95": 0.5,
+     "max": 1,
+     "mean": 0.26
+    }
+   }
+  },
+  {
+   "dec": "img+decode()",
+   "budgetMB": 2048,
+   "before": {
+    "browser": 194.3,
+    "renderer": 279.5,
+    "GPU": 133.2,
+    "network.mojom.NetworkService": 113.8,
+    "storage.mojom.StorageService": 52.3
+   },
+   "after": {
+    "browser": 194.9,
+    "renderer": 786,
+    "GPU": 133.2,
+    "network.mojom.NetworkService": 114,
+    "storage.mojom.StorageService": 52.3
+   },
+   "steps": [
+    {
+     "step": 5,
+     "st": {
+      "cacheMB": 69.3,
+      "count": 72,
+      "peakMB": 69.3,
+      "evicted": 0,
+      "heapMB": 2.1
+     }
+    },
+    {
+     "step": 10,
+     "st": {
+      "cacheMB": 124,
+      "count": 132,
+      "peakMB": 124,
+      "evicted": 0,
+      "heapMB": 2.1
+     }
+    },
+    {
+     "step": 20,
+     "st": {
+      "cacheMB": 238.8,
+      "count": 252,
+      "peakMB": 238.8,
+      "evicted": 0,
+      "heapMB": 2.6
+     }
+    },
+    {
+     "step": 30,
+     "st": {
+      "cacheMB": 333,
+      "count": 348,
+      "peakMB": 333,
+      "evicted": 0,
+      "heapMB": 2.6
+     }
+    }
+   ],
+   "revisit": {
+    "frames": {
+     "n": 19,
+     "min": 16.6,
+     "median": 16.7,
+     "p95": 16.7,
+     "max": 16.7,
+     "mean": 16.66
+    },
+    "renderJs": {
+     "n": 20,
+     "min": 0,
+     "median": 0.1,
+     "p95": 0.2,
+     "max": 0.2,
+     "mean": 0.14
+    }
+   }
+  }
+ ],
+ "cancel": []
+}

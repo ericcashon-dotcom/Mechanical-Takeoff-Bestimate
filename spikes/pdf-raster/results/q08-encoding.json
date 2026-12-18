@@ -1,0 +1,1970 @@
+{
+ "plan-arch-d-g4.pdf": [
+  {
+   "chosen": [
+    [
+     2,
+     6,
+     0.04
+    ],
+    [
+     4,
+     6,
+     0.034
+    ],
+    [
+     2,
+     7,
+     0.04
+    ],
+    [
+     3,
+     7,
+     0.033
+    ],
+    [
+     4,
+     7,
+     0.034
+    ],
+    [
+     5,
+     7,
+     0.037
+    ],
+    [
+     6,
+     7,
+     0.031
+    ],
+    [
+     7,
+     7,
+     0.038
+    ],
+    [
+     8,
+     7,
+     0.034
+    ],
+    [
+     9,
+     7,
+     0.048
+    ],
+    [
+     10,
+     7,
+     0.039
+    ],
+    [
+     11,
+     7,
+     0.043
+    ],
+    [
+     12,
+     7,
+     0.035
+    ],
+    [
+     13,
+     7,
+     0.047
+    ],
+    [
+     14,
+     7,
+     0.035
+    ],
+    [
+     15,
+     7,
+     0.047
+    ],
+    [
+     16,
+     7,
+     0.067
+    ],
+    [
+     3,
+     8,
+     0.039
+    ],
+    [
+     16,
+     8,
+     0.033
+    ],
+    [
+     2,
+     9,
+     0.035
+    ],
+    [
+     16,
+     9,
+     0.041
+    ],
+    [
+     2,
+     10,
+     0.034
+    ],
+    [
+     7,
+     10,
+     0.03
+    ],
+    [
+     9,
+     10,
+     0.032
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.8,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 8595,
+     "bytesTotal": 209032,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 2.6,
+     "encodeMinMs": 2.3,
+     "decodeMedianMs": 0.9,
+     "bytesMedian": 1418,
+     "bytesTotal": 34618,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 12,
+     "encodeMinMs": 11.1,
+     "decodeMedianMs": 1.2,
+     "bytesMedian": 2960,
+     "bytesTotal": 78736,
+     "maxDiff": 10,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.31
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 12.1,
+     "encodeMinMs": 11.5,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 2758,
+     "bytesTotal": 71750,
+     "maxDiff": 22,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.67
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 10266,
+     "bytesTotal": 260863,
+     "maxDiff": 17,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.43
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 9055,
+     "bytesTotal": 228778,
+     "maxDiff": 32,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.91
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 0.8,
+     "convertToBlobMedianMs": 0.8,
+     "toBlobBytes": 8221,
+     "convertBytes": 8221
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 11.8,
+     "convertToBlobMedianMs": 11.8,
+     "toBlobBytes": 2772,
+     "convertBytes": 2772
+    }
+   }
+  },
+  {
+   "chosen": [
+    [
+     2,
+     6,
+     0.04
+    ],
+    [
+     4,
+     6,
+     0.034
+    ],
+    [
+     2,
+     7,
+     0.04
+    ],
+    [
+     3,
+     7,
+     0.033
+    ],
+    [
+     4,
+     7,
+     0.034
+    ],
+    [
+     5,
+     7,
+     0.037
+    ],
+    [
+     6,
+     7,
+     0.031
+    ],
+    [
+     7,
+     7,
+     0.038
+    ],
+    [
+     8,
+     7,
+     0.034
+    ],
+    [
+     9,
+     7,
+     0.048
+    ],
+    [
+     10,
+     7,
+     0.039
+    ],
+    [
+     11,
+     7,
+     0.043
+    ],
+    [
+     12,
+     7,
+     0.035
+    ],
+    [
+     13,
+     7,
+     0.047
+    ],
+    [
+     14,
+     7,
+     0.035
+    ],
+    [
+     15,
+     7,
+     0.047
+    ],
+    [
+     16,
+     7,
+     0.067
+    ],
+    [
+     3,
+     8,
+     0.039
+    ],
+    [
+     16,
+     8,
+     0.033
+    ],
+    [
+     2,
+     9,
+     0.035
+    ],
+    [
+     16,
+     9,
+     0.041
+    ],
+    [
+     2,
+     10,
+     0.034
+    ],
+    [
+     7,
+     10,
+     0.03
+    ],
+    [
+     9,
+     10,
+     0.032
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.7,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 8595,
+     "bytesTotal": 209032,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 2.6,
+     "encodeMinMs": 2.2,
+     "decodeMedianMs": 0.9,
+     "bytesMedian": 1418,
+     "bytesTotal": 34618,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 12,
+     "encodeMinMs": 11.1,
+     "decodeMedianMs": 1.2,
+     "bytesMedian": 2960,
+     "bytesTotal": 78736,
+     "maxDiff": 10,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.31
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 11.9,
+     "encodeMinMs": 11.1,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 2758,
+     "bytesTotal": 71750,
+     "maxDiff": 22,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.67
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 10266,
+     "bytesTotal": 260863,
+     "maxDiff": 17,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.43
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.8,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 9055,
+     "bytesTotal": 228778,
+     "maxDiff": 32,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.91
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 0.8,
+     "convertToBlobMedianMs": 0.9,
+     "toBlobBytes": 8221,
+     "convertBytes": 8221
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 11.8,
+     "convertToBlobMedianMs": 11.8,
+     "toBlobBytes": 2772,
+     "convertBytes": 2772
+    }
+   }
+  },
+  {
+   "chosen": [
+    [
+     2,
+     6,
+     0.04
+    ],
+    [
+     4,
+     6,
+     0.034
+    ],
+    [
+     2,
+     7,
+     0.04
+    ],
+    [
+     3,
+     7,
+     0.033
+    ],
+    [
+     4,
+     7,
+     0.034
+    ],
+    [
+     5,
+     7,
+     0.037
+    ],
+    [
+     6,
+     7,
+     0.031
+    ],
+    [
+     7,
+     7,
+     0.038
+    ],
+    [
+     8,
+     7,
+     0.034
+    ],
+    [
+     9,
+     7,
+     0.048
+    ],
+    [
+     10,
+     7,
+     0.039
+    ],
+    [
+     11,
+     7,
+     0.043
+    ],
+    [
+     12,
+     7,
+     0.035
+    ],
+    [
+     13,
+     7,
+     0.047
+    ],
+    [
+     14,
+     7,
+     0.035
+    ],
+    [
+     15,
+     7,
+     0.047
+    ],
+    [
+     16,
+     7,
+     0.067
+    ],
+    [
+     3,
+     8,
+     0.039
+    ],
+    [
+     16,
+     8,
+     0.033
+    ],
+    [
+     2,
+     9,
+     0.035
+    ],
+    [
+     16,
+     9,
+     0.041
+    ],
+    [
+     2,
+     10,
+     0.034
+    ],
+    [
+     7,
+     10,
+     0.03
+    ],
+    [
+     9,
+     10,
+     0.032
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.8,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 8595,
+     "bytesTotal": 209032,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 2.6,
+     "encodeMinMs": 2.3,
+     "decodeMedianMs": 0.9,
+     "bytesMedian": 1418,
+     "bytesTotal": 34618,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 12.1,
+     "encodeMinMs": 11.2,
+     "decodeMedianMs": 1.2,
+     "bytesMedian": 2960,
+     "bytesTotal": 78736,
+     "maxDiff": 10,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.31
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 11.9,
+     "encodeMinMs": 11.2,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 2758,
+     "bytesTotal": 71750,
+     "maxDiff": 22,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.67
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 0.8,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 10266,
+     "bytesTotal": 260863,
+     "maxDiff": 17,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.43
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 9055,
+     "bytesTotal": 228778,
+     "maxDiff": 32,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.91
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 0.8,
+     "convertToBlobMedianMs": 0.8,
+     "toBlobBytes": 8221,
+     "convertBytes": 8221
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 11.5,
+     "convertToBlobMedianMs": 11.3,
+     "toBlobBytes": 2772,
+     "convertBytes": 2772
+    }
+   }
+  }
+ ],
+ "plan-arch-d-jpeg.pdf": [
+  {
+   "chosen": [
+    [
+     2,
+     5,
+     0.032
+    ],
+    [
+     4,
+     5,
+     0.035
+    ],
+    [
+     6,
+     5,
+     0.03
+    ],
+    [
+     2,
+     7,
+     0.039
+    ],
+    [
+     4,
+     7,
+     0.04
+    ],
+    [
+     5,
+     7,
+     0.031
+    ],
+    [
+     6,
+     7,
+     0.042
+    ],
+    [
+     7,
+     7,
+     0.038
+    ],
+    [
+     8,
+     7,
+     0.034
+    ],
+    [
+     9,
+     7,
+     0.039
+    ],
+    [
+     10,
+     7,
+     0.04
+    ],
+    [
+     11,
+     7,
+     0.04
+    ],
+    [
+     13,
+     7,
+     0.045
+    ],
+    [
+     14,
+     7,
+     0.032
+    ],
+    [
+     15,
+     7,
+     0.041
+    ],
+    [
+     16,
+     7,
+     0.04
+    ],
+    [
+     3,
+     8,
+     0.046
+    ],
+    [
+     2,
+     9,
+     0.031
+    ],
+    [
+     13,
+     9,
+     0.031
+    ],
+    [
+     20,
+     9,
+     0.032
+    ],
+    [
+     19,
+     10,
+     0.062
+    ],
+    [
+     20,
+     10,
+     0.057
+    ],
+    [
+     2,
+     11,
+     0.042
+    ],
+    [
+     3,
+     11,
+     0.043
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 2.7,
+     "encodeMinMs": 2.2,
+     "decodeMedianMs": 2.3,
+     "bytesMedian": 89289,
+     "bytesTotal": 2145528,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 17.4,
+     "encodeMinMs": 16.4,
+     "decodeMedianMs": 1.9,
+     "bytesMedian": 40338,
+     "bytesTotal": 997476,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 17.7,
+     "encodeMinMs": 16.7,
+     "decodeMedianMs": 1.8,
+     "bytesMedian": 9702,
+     "bytesTotal": 244276,
+     "maxDiff": 12,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.03
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 15.4,
+     "encodeMinMs": 15,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 4984,
+     "bytesTotal": 128858,
+     "maxDiff": 21,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.01
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.4,
+     "encodeMinMs": 1.2,
+     "decodeMedianMs": 1.6,
+     "bytesMedian": 20769,
+     "bytesTotal": 516793,
+     "maxDiff": 13,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": -0.01
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 13935,
+     "bytesTotal": 349173,
+     "maxDiff": 21,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.01
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 2,
+     "convertToBlobMedianMs": 2.1,
+     "toBlobBytes": 78166,
+     "convertBytes": 78166
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 17,
+     "convertToBlobMedianMs": 16.9,
+     "toBlobBytes": 8004,
+     "convertBytes": 8004
+    }
+   }
+  },
+  {
+   "chosen": [
+    [
+     2,
+     5,
+     0.032
+    ],
+    [
+     4,
+     5,
+     0.035
+    ],
+    [
+     6,
+     5,
+     0.03
+    ],
+    [
+     2,
+     7,
+     0.039
+    ],
+    [
+     4,
+     7,
+     0.04
+    ],
+    [
+     5,
+     7,
+     0.031
+    ],
+    [
+     6,
+     7,
+     0.042
+    ],
+    [
+     7,
+     7,
+     0.038
+    ],
+    [
+     8,
+     7,
+     0.034
+    ],
+    [
+     9,
+     7,
+     0.039
+    ],
+    [
+     10,
+     7,
+     0.04
+    ],
+    [
+     11,
+     7,
+     0.04
+    ],
+    [
+     13,
+     7,
+     0.045
+    ],
+    [
+     14,
+     7,
+     0.032
+    ],
+    [
+     15,
+     7,
+     0.041
+    ],
+    [
+     16,
+     7,
+     0.04
+    ],
+    [
+     3,
+     8,
+     0.046
+    ],
+    [
+     2,
+     9,
+     0.031
+    ],
+    [
+     13,
+     9,
+     0.031
+    ],
+    [
+     20,
+     9,
+     0.032
+    ],
+    [
+     19,
+     10,
+     0.062
+    ],
+    [
+     20,
+     10,
+     0.057
+    ],
+    [
+     2,
+     11,
+     0.042
+    ],
+    [
+     3,
+     11,
+     0.043
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 2.6,
+     "encodeMinMs": 2.2,
+     "decodeMedianMs": 2.2,
+     "bytesMedian": 89289,
+     "bytesTotal": 2145528,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 17.5,
+     "encodeMinMs": 16.9,
+     "decodeMedianMs": 1.9,
+     "bytesMedian": 40338,
+     "bytesTotal": 997476,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 17.8,
+     "encodeMinMs": 17.1,
+     "decodeMedianMs": 1.7,
+     "bytesMedian": 9702,
+     "bytesTotal": 244276,
+     "maxDiff": 12,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.03
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 16,
+     "encodeMinMs": 15.1,
+     "decodeMedianMs": 1.6,
+     "bytesMedian": 4984,
+     "bytesTotal": 128858,
+     "maxDiff": 21,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.01
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.3,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.6,
+     "bytesMedian": 20769,
+     "bytesTotal": 516793,
+     "maxDiff": 13,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": -0.01
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 13935,
+     "bytesTotal": 349173,
+     "maxDiff": 21,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.01
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 2.1,
+     "convertToBlobMedianMs": 2,
+     "toBlobBytes": 78166,
+     "convertBytes": 78166
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 16.9,
+     "convertToBlobMedianMs": 16.9,
+     "toBlobBytes": 8004,
+     "convertBytes": 8004
+    }
+   }
+  },
+  {
+   "chosen": [
+    [
+     2,
+     5,
+     0.032
+    ],
+    [
+     4,
+     5,
+     0.035
+    ],
+    [
+     6,
+     5,
+     0.03
+    ],
+    [
+     2,
+     7,
+     0.039
+    ],
+    [
+     4,
+     7,
+     0.04
+    ],
+    [
+     5,
+     7,
+     0.031
+    ],
+    [
+     6,
+     7,
+     0.042
+    ],
+    [
+     7,
+     7,
+     0.038
+    ],
+    [
+     8,
+     7,
+     0.034
+    ],
+    [
+     9,
+     7,
+     0.039
+    ],
+    [
+     10,
+     7,
+     0.04
+    ],
+    [
+     11,
+     7,
+     0.04
+    ],
+    [
+     13,
+     7,
+     0.045
+    ],
+    [
+     14,
+     7,
+     0.032
+    ],
+    [
+     15,
+     7,
+     0.041
+    ],
+    [
+     16,
+     7,
+     0.04
+    ],
+    [
+     3,
+     8,
+     0.046
+    ],
+    [
+     2,
+     9,
+     0.031
+    ],
+    [
+     13,
+     9,
+     0.031
+    ],
+    [
+     20,
+     9,
+     0.032
+    ],
+    [
+     19,
+     10,
+     0.062
+    ],
+    [
+     20,
+     10,
+     0.057
+    ],
+    [
+     2,
+     11,
+     0.042
+    ],
+    [
+     3,
+     11,
+     0.043
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 2.6,
+     "encodeMinMs": 2.1,
+     "decodeMedianMs": 2.4,
+     "bytesMedian": 89289,
+     "bytesTotal": 2145528,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 18.1,
+     "encodeMinMs": 17.1,
+     "decodeMedianMs": 2.1,
+     "bytesMedian": 40338,
+     "bytesTotal": 997476,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 18.1,
+     "encodeMinMs": 17.3,
+     "decodeMedianMs": 2,
+     "bytesMedian": 9702,
+     "bytesTotal": 244276,
+     "maxDiff": 12,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.03
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 16.1,
+     "encodeMinMs": 15.6,
+     "decodeMedianMs": 1.6,
+     "bytesMedian": 4984,
+     "bytesTotal": 128858,
+     "maxDiff": 21,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.01
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.3,
+     "encodeMinMs": 1.2,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 20769,
+     "bytesTotal": 516793,
+     "maxDiff": 13,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": -0.01
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 13935,
+     "bytesTotal": 349173,
+     "maxDiff": 21,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.01
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 2,
+     "convertToBlobMedianMs": 2.1,
+     "toBlobBytes": 78166,
+     "convertBytes": 78166
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 17.4,
+     "convertToBlobMedianMs": 17.3,
+     "toBlobBytes": 8004,
+     "convertBytes": 8004
+    }
+   }
+  }
+ ],
+ "vector-cad.pdf": [
+  {
+   "chosen": [
+    [
+     2,
+     5,
+     0.062
+    ],
+    [
+     3,
+     5,
+     0.046
+    ],
+    [
+     4,
+     5,
+     0.061
+    ],
+    [
+     5,
+     5,
+     0.045
+    ],
+    [
+     6,
+     5,
+     0.059
+    ],
+    [
+     7,
+     5,
+     0.05
+    ],
+    [
+     8,
+     5,
+     0.044
+    ],
+    [
+     9,
+     5,
+     0.049
+    ],
+    [
+     10,
+     5,
+     0.034
+    ],
+    [
+     11,
+     5,
+     0.037
+    ],
+    [
+     12,
+     5,
+     0.034
+    ],
+    [
+     13,
+     5,
+     0.049
+    ],
+    [
+     14,
+     5,
+     0.032
+    ],
+    [
+     15,
+     5,
+     0.052
+    ],
+    [
+     16,
+     5,
+     0.056
+    ],
+    [
+     2,
+     6,
+     0.074
+    ],
+    [
+     3,
+     6,
+     0.045
+    ],
+    [
+     4,
+     6,
+     0.066
+    ],
+    [
+     5,
+     6,
+     0.058
+    ],
+    [
+     6,
+     6,
+     0.053
+    ],
+    [
+     7,
+     6,
+     0.053
+    ],
+    [
+     8,
+     6,
+     0.046
+    ],
+    [
+     9,
+     6,
+     0.058
+    ],
+    [
+     10,
+     6,
+     0.038
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 14073,
+     "bytesTotal": 338660,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 4.6,
+     "encodeMinMs": 4.3,
+     "decodeMedianMs": 1.3,
+     "bytesMedian": 2052,
+     "bytesTotal": 54050,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 14.9,
+     "encodeMinMs": 13.9,
+     "decodeMedianMs": 1.8,
+     "bytesMedian": 8990,
+     "bytesTotal": 221792,
+     "maxDiff": 12,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.31
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 14.7,
+     "encodeMinMs": 13.8,
+     "decodeMedianMs": 1.7,
+     "bytesMedian": 7756,
+     "bytesTotal": 191082,
+     "maxDiff": 25,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.67
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.3,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 31183,
+     "bytesTotal": 758618,
+     "maxDiff": 18,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.37
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.3,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 26453,
+     "bytesTotal": 641001,
+     "maxDiff": 39,
+     "pixelsOff32": 16,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.9
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 0.9,
+     "convertToBlobMedianMs": 0.9,
+     "toBlobBytes": 17639,
+     "convertBytes": 17639
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 14.9,
+     "convertToBlobMedianMs": 14.9,
+     "toBlobBytes": 11978,
+     "convertBytes": 11978
+    }
+   }
+  },
+  {
+   "chosen": [
+    [
+     2,
+     5,
+     0.062
+    ],
+    [
+     3,
+     5,
+     0.046
+    ],
+    [
+     4,
+     5,
+     0.061
+    ],
+    [
+     5,
+     5,
+     0.045
+    ],
+    [
+     6,
+     5,
+     0.059
+    ],
+    [
+     7,
+     5,
+     0.05
+    ],
+    [
+     8,
+     5,
+     0.044
+    ],
+    [
+     9,
+     5,
+     0.049
+    ],
+    [
+     10,
+     5,
+     0.034
+    ],
+    [
+     11,
+     5,
+     0.037
+    ],
+    [
+     12,
+     5,
+     0.034
+    ],
+    [
+     13,
+     5,
+     0.049
+    ],
+    [
+     14,
+     5,
+     0.032
+    ],
+    [
+     15,
+     5,
+     0.052
+    ],
+    [
+     16,
+     5,
+     0.056
+    ],
+    [
+     2,
+     6,
+     0.074
+    ],
+    [
+     3,
+     6,
+     0.045
+    ],
+    [
+     4,
+     6,
+     0.066
+    ],
+    [
+     5,
+     6,
+     0.058
+    ],
+    [
+     6,
+     6,
+     0.053
+    ],
+    [
+     7,
+     6,
+     0.053
+    ],
+    [
+     8,
+     6,
+     0.046
+    ],
+    [
+     9,
+     6,
+     0.058
+    ],
+    [
+     10,
+     6,
+     0.038
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.7,
+     "bytesMedian": 14073,
+     "bytesTotal": 338660,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 4.7,
+     "encodeMinMs": 4.4,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 2052,
+     "bytesTotal": 54050,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 14.7,
+     "encodeMinMs": 13.9,
+     "decodeMedianMs": 1.8,
+     "bytesMedian": 8990,
+     "bytesTotal": 221792,
+     "maxDiff": 12,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.31
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 14.3,
+     "encodeMinMs": 13.7,
+     "decodeMedianMs": 1.8,
+     "bytesMedian": 7756,
+     "bytesTotal": 191082,
+     "maxDiff": 25,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.67
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.2,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.6,
+     "bytesMedian": 31183,
+     "bytesTotal": 758618,
+     "maxDiff": 18,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.37
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.4,
+     "encodeMinMs": 1.1,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 26453,
+     "bytesTotal": 641001,
+     "maxDiff": 39,
+     "pixelsOff32": 16,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.9
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 1,
+     "convertToBlobMedianMs": 0.9,
+     "toBlobBytes": 17639,
+     "convertBytes": 17639
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 14.8,
+     "convertToBlobMedianMs": 14.8,
+     "toBlobBytes": 11978,
+     "convertBytes": 11978
+    }
+   }
+  },
+  {
+   "chosen": [
+    [
+     2,
+     5,
+     0.062
+    ],
+    [
+     3,
+     5,
+     0.046
+    ],
+    [
+     4,
+     5,
+     0.061
+    ],
+    [
+     5,
+     5,
+     0.045
+    ],
+    [
+     6,
+     5,
+     0.059
+    ],
+    [
+     7,
+     5,
+     0.05
+    ],
+    [
+     8,
+     5,
+     0.044
+    ],
+    [
+     9,
+     5,
+     0.049
+    ],
+    [
+     10,
+     5,
+     0.034
+    ],
+    [
+     11,
+     5,
+     0.037
+    ],
+    [
+     12,
+     5,
+     0.034
+    ],
+    [
+     13,
+     5,
+     0.049
+    ],
+    [
+     14,
+     5,
+     0.032
+    ],
+    [
+     15,
+     5,
+     0.052
+    ],
+    [
+     16,
+     5,
+     0.056
+    ],
+    [
+     2,
+     6,
+     0.074
+    ],
+    [
+     3,
+     6,
+     0.045
+    ],
+    [
+     4,
+     6,
+     0.066
+    ],
+    [
+     5,
+     6,
+     0.058
+    ],
+    [
+     6,
+     6,
+     0.053
+    ],
+    [
+     7,
+     6,
+     0.053
+    ],
+    [
+     8,
+     6,
+     0.046
+    ],
+    [
+     9,
+     6,
+     0.058
+    ],
+    [
+     10,
+     6,
+     0.038
+    ]
+   ],
+   "results": {
+    "png": {
+     "actualType": "image/png",
+     "tiles": 24,
+     "encodeMedianMs": 1.1,
+     "encodeMinMs": 0.9,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 14073,
+     "bytesTotal": 338660,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-lossless(q=1)": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 4.4,
+     "encodeMinMs": 4.2,
+     "decodeMedianMs": 1.4,
+     "bytesMedian": 2052,
+     "bytesTotal": 54050,
+     "maxDiff": 0,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0
+    },
+    "webp-q0.9": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 15.3,
+     "encodeMinMs": 14.2,
+     "decodeMedianMs": 2,
+     "bytesMedian": 8990,
+     "bytesTotal": 221792,
+     "maxDiff": 12,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.31
+    },
+    "webp-q0.8": {
+     "actualType": "image/webp",
+     "tiles": 24,
+     "encodeMedianMs": 14.3,
+     "encodeMinMs": 13.6,
+     "decodeMedianMs": 1.7,
+     "bytesMedian": 7756,
+     "bytesTotal": 191082,
+     "maxDiff": 25,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.67
+    },
+    "jpeg-q0.9": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.4,
+     "encodeMinMs": 1,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 31183,
+     "bytesTotal": 758618,
+     "maxDiff": 18,
+     "pixelsOff32": 0,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.37
+    },
+    "jpeg-q0.8": {
+     "actualType": "image/jpeg",
+     "tiles": 24,
+     "encodeMedianMs": 1.4,
+     "encodeMinMs": 1,
+     "decodeMedianMs": 1.5,
+     "bytesMedian": 26453,
+     "bytesTotal": 641001,
+     "maxDiff": 39,
+     "pixelsOff32": 16,
+     "pixelsOff32Share": 0,
+     "meanInkLightening": 0.9
+    }
+   },
+   "mainBlob": {
+    "png": {
+     "toBlobMedianMs": 1,
+     "convertToBlobMedianMs": 0.9,
+     "toBlobBytes": 17639,
+     "convertBytes": 17639
+    },
+    "webp0.9": {
+     "toBlobMedianMs": 14.7,
+     "convertToBlobMedianMs": 14.7,
+     "toBlobBytes": 11978,
+     "convertBytes": 11978
+    }
+   }
+  }
+ ]
+}

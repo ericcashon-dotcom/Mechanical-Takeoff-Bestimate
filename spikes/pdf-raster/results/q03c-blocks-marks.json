@@ -1,0 +1,278 @@
+{
+ "plan-arch-d-g4.pdf": {
+  "level": [
+   10900,
+   7351
+  ],
+  "expected": [
+   10900,
+   7351
+  ],
+  "tiles": 330,
+  "totalMs": 1322,
+  "bytes": 444356,
+  "straddling": 23,
+  "found": 84,
+  "n": 84,
+  "max": 0.437,
+  "rms": 0.229,
+  "bias": [
+   -0.011,
+   0.003
+  ],
+  "over1": []
+ },
+ "plan-arch-d-jpeg.pdf": {
+  "level": [
+   10962,
+   7445
+  ],
+  "expected": [
+   10962,
+   7445
+  ],
+  "tiles": 330,
+  "totalMs": 5347,
+  "bytes": 10247382,
+  "straddling": 22,
+  "found": 84,
+  "n": 84,
+  "max": 0.403,
+  "rms": 0.273,
+  "bias": [
+   -0.214,
+   -0.01
+  ],
+  "over1": []
+ },
+ "plan-jbig2.pdf": {
+  "level": [
+   10863,
+   7294
+  ],
+  "expected": [
+   10863,
+   7294
+  ],
+  "tiles": 330,
+  "totalMs": 1635,
+  "bytes": 610350,
+  "straddling": 19,
+  "found": 84,
+  "n": 84,
+  "max": 0.423,
+  "rms": 0.235,
+  "bias": [
+   -0.003,
+   -0.025
+  ],
+  "over1": []
+ },
+ "plan-jpx.pdf": {
+  "level": [
+   10875,
+   7314
+  ],
+  "expected": [
+   10875,
+   7314
+  ],
+  "tiles": 330,
+  "totalMs": 6047,
+  "bytes": 9206338,
+  "straddling": 19,
+  "found": 84,
+  "n": 84,
+  "max": 0.531,
+  "rms": 0.375,
+  "bias": [
+   -0.233,
+   0.259
+  ],
+  "over1": []
+ },
+ "plan-flate-rgb.pdf": {
+  "level": [
+   10800,
+   7200
+  ],
+  "expected": [
+   10800,
+   7200
+  ],
+  "tiles": 330,
+  "totalMs": 1286,
+  "bytes": 2278920,
+  "straddling": 12,
+  "found": 84,
+  "n": 84,
+  "max": 0.124,
+  "rms": 0.067,
+  "bias": [
+   -0.015,
+   0.008
+  ],
+  "over1": []
+ },
+ "vector-cad.pdf": {
+  "level": [
+   10800,
+   7200
+  ],
+  "expected": [
+   10800,
+   7200
+  ],
+  "tiles": 330,
+  "totalMs": 2607,
+  "bytes": 1998638,
+  "straddling": 12,
+  "found": 84,
+  "n": 84,
+  "max": 0.008,
+  "rms": 0.002,
+  "bias": [
+   0,
+   0
+  ],
+  "over1": []
+ },
+ "plan-sideways.pdf": {
+  "level": [
+   7200,
+   10800
+  ],
+  "expected": [
+   7200,
+   10800
+  ],
+  "tiles": 330,
+  "totalMs": 1366,
+  "bytes": 489254,
+  "straddling": 13,
+  "found": 84,
+  "n": 84,
+  "max": 0.401,
+  "rms": 0.132,
+  "bias": [
+   -0.003,
+   -0.021
+  ],
+  "over1": []
+ },
+ "plan-rotate-flag.pdf": {
+  "level": [
+   7200,
+   10800
+  ],
+  "expected": [
+   7200,
+   10800
+  ],
+  "tiles": 330,
+  "totalMs": 2032,
+  "bytes": 489254,
+  "straddling": 13,
+  "found": 84,
+  "n": 84,
+  "max": 0.401,
+  "rms": 0.132,
+  "bias": [
+   -0.003,
+   -0.021
+  ],
+  "over1": []
+ },
+ "plan-half-size.pdf": {
+  "level": [
+   5400,
+   3600
+  ],
+  "expected": [
+   5400,
+   3600
+  ],
+  "tiles": 88,
+  "totalMs": 374,
+  "bytes": 133890,
+  "straddling": 7,
+  "found": 84,
+  "n": 84,
+  "max": 0.299,
+  "rms": 0.17,
+  "bias": [
+   0.039,
+   -0.02
+  ],
+  "over1": []
+ },
+ "plan-arch-e-g4.pdf": {
+  "level": [
+   14400,
+   10800
+  ],
+  "expected": [
+   14400,
+   10800
+  ],
+  "tiles": 638,
+  "totalMs": 2409,
+  "bytes": 1053442,
+  "straddling": 23,
+  "found": 98,
+  "n": 98,
+  "max": 0.486,
+  "rms": 0.137,
+  "bias": [
+   -0.041,
+   0.004
+  ],
+  "over1": []
+ },
+ "plan-arch-e-400dpi-jpeg.pdf": {
+  "level": [
+   14400,
+   10800
+  ],
+  "expected": [
+   14400,
+   10800
+  ],
+  "tiles": 638,
+  "totalMs": 15314,
+  "bytes": 21969936,
+  "straddling": 21,
+  "found": 98,
+  "n": 98,
+  "max": 0.607,
+  "rms": 0.416,
+  "bias": [
+   -0.195,
+   0.326
+  ],
+  "over1": []
+ },
+ "quick-letter-skew.pdf": {
+  "level": [
+   3346,
+   2608
+  ],
+  "expected": [
+   3346,
+   2608
+  ],
+  "tiles": 42,
+  "totalMs": 104,
+  "bytes": 59908,
+  "straddling": 18,
+  "found": 49,
+  "n": 49,
+  "max": 0.663,
+  "rms": 0.406,
+  "bias": [
+   0.041,
+   -0.077
+  ],
+  "over1": []
+ }
+}

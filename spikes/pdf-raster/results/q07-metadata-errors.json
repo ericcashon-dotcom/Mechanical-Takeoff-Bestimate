@@ -1,0 +1,873 @@
+{
+ "cases": [
+  {
+   "url": "/fx/encrypted-user.pdf",
+   "password": null,
+   "openError": {
+    "name": "PasswordException",
+    "message": "No password given",
+    "code": 1,
+    "ctor": "PasswordException",
+    "isPassword": true,
+    "isInvalid": false,
+    "isResponse": false
+   },
+   "ms": 73
+  },
+  {
+   "url": "/fx/encrypted-user.pdf",
+   "password": "wrong",
+   "openError": {
+    "name": "PasswordException",
+    "message": "Incorrect Password",
+    "code": 2,
+    "ctor": "PasswordException",
+    "isPassword": true,
+    "isInvalid": false,
+    "isResponse": false
+   },
+   "ms": 85
+  },
+  {
+   "url": "/fx/encrypted-user.pdf",
+   "password": "test",
+   "ms": 77,
+   "numPages": 1,
+   "labels": null,
+   "encrypted": "Standard",
+   "pdfVersion": "1.6",
+   "isLinearized": false,
+   "permissions": {},
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0328
+    }
+   ]
+  },
+  {
+   "url": "/fx/encrypted-user-aes256.pdf",
+   "password": null,
+   "openError": {
+    "name": "PasswordException",
+    "message": "No password given",
+    "code": 1,
+    "ctor": "PasswordException",
+    "isPassword": true,
+    "isInvalid": false,
+    "isResponse": false
+   },
+   "ms": 140
+  },
+  {
+   "url": "/fx/encrypted-user-aes256.pdf",
+   "password": "test",
+   "ms": 185,
+   "numPages": 1,
+   "labels": null,
+   "encrypted": "Standard",
+   "pdfVersion": "1.7",
+   "isLinearized": false,
+   "permissions": {},
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0328
+    }
+   ]
+  },
+  {
+   "url": "/fx/encrypted-owner.pdf",
+   "password": null,
+   "ms": 62,
+   "numPages": 1,
+   "labels": null,
+   "encrypted": "Standard",
+   "pdfVersion": "1.6",
+   "isLinearized": false,
+   "permissions": {},
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0328
+    }
+   ]
+  },
+  {
+   "url": "/fx/encrypted-owner-rc4.pdf",
+   "password": null,
+   "ms": 63,
+   "numPages": 1,
+   "labels": null,
+   "encrypted": "Standard",
+   "pdfVersion": "1.4",
+   "isLinearized": false,
+   "permissions": {},
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0328
+    }
+   ]
+  },
+  {
+   "url": "/fx/encrypted-owner-aes256.pdf",
+   "password": null,
+   "ms": 185,
+   "numPages": 1,
+   "labels": null,
+   "encrypted": "Standard",
+   "pdfVersion": "1.7",
+   "isLinearized": false,
+   "permissions": {},
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0328
+    }
+   ]
+  },
+  {
+   "url": "/fx/truncated.pdf",
+   "password": null,
+   "openError": {
+    "name": "InvalidPDFException",
+    "message": "Invalid PDF structure.",
+    "ctor": "InvalidPDFException",
+    "isPassword": false,
+    "isInvalid": true,
+    "isResponse": false
+   },
+   "ms": 78
+  },
+  {
+   "url": "/fx/not-a-pdf.pdf",
+   "password": null,
+   "openError": {
+    "name": "InvalidPDFException",
+    "message": "Invalid PDF structure.",
+    "ctor": "InvalidPDFException",
+    "isPassword": false,
+    "isInvalid": true,
+    "isResponse": false
+   },
+   "ms": 66
+  },
+  {
+   "url": "/fx/blank-page.pdf",
+   "password": null,
+   "ms": 59,
+   "numPages": 3,
+   "labels": [
+    "BLANK-1",
+    "BLANK-2",
+    "P-001"
+   ],
+   "encrypted": null,
+   "pdfVersion": "1.4",
+   "isLinearized": false,
+   "permissions": null,
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0
+    },
+    {
+     "n": 2,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0
+    },
+    {
+     "n": 3,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0328
+    }
+   ]
+  },
+  {
+   "url": "/fx/does-not-exist.pdf",
+   "password": null,
+   "openError": {
+    "name": "ResponseException",
+    "message": "Unexpected server response (404) while retrieving PDF \"http://127.0.0.1:37311/fx/does-not-exist.pdf\".",
+    "status": 404,
+    "ctor": "ResponseException",
+    "isPassword": false,
+    "isInvalid": false,
+    "isResponse": true
+   },
+   "ms": 61
+  },
+  {
+   "url": "/fx/set-12-sheets.pdf",
+   "password": null,
+   "ms": 65,
+   "numPages": 12,
+   "labels": [
+    "P-101",
+    "P-102",
+    "P-103",
+    "P-104",
+    "P-201",
+    "P-202",
+    "P-301",
+    "P-302",
+    "M-101",
+    "M-102",
+    "M-201",
+    "FP-101"
+   ],
+   "encrypted": null,
+   "pdfVersion": "1.4",
+   "isLinearized": false,
+   "permissions": null,
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      2592,
+      1728
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2592,
+      1728
+     ],
+     "inches": [
+      36,
+      24
+     ],
+     "render36": [
+      1296,
+      864
+     ],
+     "darkShare": 0.0146
+    },
+    {
+     "n": 2,
+     "view": [
+      0,
+      0,
+      2610,
+      1755.12
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2610,
+      1755.12
+     ],
+     "inches": [
+      36.25,
+      24.38
+     ],
+     "render36": [
+      1305,
+      878
+     ],
+     "darkShare": 0.018
+    },
+    {
+     "n": 3,
+     "view": [
+      0,
+      0,
+      2592,
+      1728
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2592,
+      1728
+     ],
+     "inches": [
+      36,
+      24
+     ],
+     "render36": [
+      1296,
+      864
+     ],
+     "darkShare": 0.0129
+    },
+    {
+     "n": 4,
+     "view": [
+      0,
+      0,
+      2592,
+      1728
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2592,
+      1728
+     ],
+     "inches": [
+      36,
+      24
+     ]
+    },
+    {
+     "n": 5,
+     "view": [
+      0,
+      0,
+      3024,
+      2160
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      3024,
+      2160
+     ],
+     "inches": [
+      42,
+      30
+     ]
+    },
+    {
+     "n": 6,
+     "view": [
+      0,
+      0,
+      3024,
+      2160
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      3024,
+      2160
+     ],
+     "inches": [
+      42,
+      30
+     ]
+    },
+    {
+     "n": 7,
+     "view": [
+      0,
+      0,
+      1728,
+      2592
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      1728,
+      2592
+     ],
+     "inches": [
+      24,
+      36
+     ]
+    },
+    {
+     "n": 8,
+     "view": [
+      0,
+      0,
+      1728,
+      2592
+     ],
+     "rotate": 270,
+     "userUnit": 1,
+     "viewportPt": [
+      2592,
+      1728
+     ],
+     "inches": [
+      36,
+      24
+     ]
+    },
+    {
+     "n": 9,
+     "view": [
+      0,
+      0,
+      3057.6,
+      2207.28
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      3057.6,
+      2207.28
+     ],
+     "inches": [
+      42.47,
+      30.66
+     ]
+    },
+    {
+     "n": 10,
+     "view": [
+      0,
+      0,
+      2592,
+      1728
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2592,
+      1728
+     ],
+     "inches": [
+      36,
+      24
+     ]
+    },
+    {
+     "n": 11,
+     "view": [
+      0,
+      0,
+      2592,
+      1728
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2592,
+      1728
+     ],
+     "inches": [
+      36,
+      24
+     ]
+    },
+    {
+     "n": 12,
+     "view": [
+      0,
+      0,
+      2627.76,
+      1782
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      2627.76,
+      1782
+     ],
+     "inches": [
+      36.5,
+      24.75
+     ]
+    }
+   ]
+  },
+  {
+   "url": "/fx/mixed-orientation.pdf",
+   "password": null,
+   "ms": 64,
+   "numPages": 6,
+   "labels": [
+    "P-001",
+    "P-002",
+    "P-003",
+    "P-004",
+    "P-005",
+    "P-006"
+   ],
+   "encrypted": null,
+   "pdfVersion": "1.4",
+   "isLinearized": false,
+   "permissions": null,
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0325
+    },
+    {
+     "n": 2,
+     "view": [
+      0,
+      0,
+      612,
+      792
+     ],
+     "rotate": 0,
+     "userUnit": 1,
+     "viewportPt": [
+      612,
+      792
+     ],
+     "inches": [
+      8.5,
+      11
+     ],
+     "render36": [
+      306,
+      396
+     ],
+     "darkShare": 0.0302
+    },
+    {
+     "n": 3,
+     "view": [
+      0,
+      0,
+      612,
+      792
+     ],
+     "rotate": 270,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ],
+     "render36": [
+      396,
+      306
+     ],
+     "darkShare": 0.0244
+    },
+    {
+     "n": 4,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 180,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ]
+    },
+    {
+     "n": 5,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 180,
+     "userUnit": 1,
+     "viewportPt": [
+      792,
+      612
+     ],
+     "inches": [
+      11,
+      8.5
+     ]
+    },
+    {
+     "n": 6,
+     "view": [
+      0,
+      0,
+      792,
+      612
+     ],
+     "rotate": 90,
+     "userUnit": 1,
+     "viewportPt": [
+      612,
+      792
+     ],
+     "inches": [
+      8.5,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "url": "/fx/plan-rotate-flag.pdf",
+   "password": null,
+   "ms": 64,
+   "numPages": 1,
+   "labels": null,
+   "encrypted": null,
+   "pdfVersion": "1.4",
+   "isLinearized": false,
+   "permissions": null,
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      2592,
+      1728
+     ],
+     "rotate": 90,
+     "userUnit": 1,
+     "viewportPt": [
+      1728,
+      2592
+     ],
+     "inches": [
+      24,
+      36
+     ],
+     "render36": [
+      864,
+      1296
+     ],
+     "darkShare": 0.0154
+    }
+   ]
+  },
+  {
+   "url": "/tmp/gen/asset-probe.pdf",
+   "password": null,
+   "ms": 60,
+   "numPages": 1,
+   "labels": [
+    "AP-7"
+   ],
+   "encrypted": null,
+   "pdfVersion": "1.6",
+   "isLinearized": false,
+   "permissions": null,
+   "pages": [
+    {
+     "n": 1,
+     "view": [
+      0,
+      0,
+      612,
+      500
+     ],
+     "rotate": 0,
+     "userUnit": 2,
+     "viewportPt": [
+      1224,
+      1000
+     ],
+     "inches": [
+      17,
+      13.89
+     ],
+     "render36": [
+      612,
+      500
+     ],
+     "darkShare": 0.0837
+    }
+   ]
+  },
+  {
+   "url": "/tmp/gen/empty.pdf",
+   "password": null,
+   "openError": {
+    "name": "InvalidPDFException",
+    "message": "The PDF file is empty, i.e. its size is zero bytes.",
+    "ctor": "InvalidPDFException",
+    "isPassword": false,
+    "isInvalid": true,
+    "isResponse": false
+   },
+   "ms": 58
+  }
+ ],
+ "console": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "warning: Warning: Indexing all PDF objects",
+  "warning: Warning: Indexing all PDF objects",
+  "warning: Warning: Cannot load system font: KozMinPr6N-Regular, installing it could help to improve PDF rendering."
+ ]
+}

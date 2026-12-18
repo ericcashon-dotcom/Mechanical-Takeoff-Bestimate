@@ -1,0 +1,101 @@
+[
+ {
+  "zoom": 1,
+  "rotation": 90,
+  "shareDiff>40_at0": 0.00538,
+  "meanDiff_at0": 1.432,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.00538
+ },
+ {
+  "zoom": 1,
+  "rotation": 180,
+  "shareDiff>40_at0": 0.00796,
+  "meanDiff_at0": 2.225,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.00796
+ },
+ {
+  "zoom": 1,
+  "rotation": 270,
+  "shareDiff>40_at0": 0.00407,
+  "meanDiff_at0": 1.075,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.00407
+ },
+ {
+  "zoom": 0.375,
+  "rotation": 90,
+  "shareDiff>40_at0": 0.00122,
+  "meanDiff_at0": 0.582,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.00122
+ },
+ {
+  "zoom": 0.375,
+  "rotation": 180,
+  "shareDiff>40_at0": 2e-05,
+  "meanDiff_at0": 0.626,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 2e-05
+ },
+ {
+  "zoom": 0.375,
+  "rotation": 270,
+  "shareDiff>40_at0": 0.00121,
+  "meanDiff_at0": 0.589,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.00121
+ },
+ {
+  "zoom": 4,
+  "rotation": 90,
+  "shareDiff>40_at0": 0.0,
+  "meanDiff_at0": 0.067,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.0
+ },
+ {
+  "zoom": 4,
+  "rotation": 180,
+  "shareDiff>40_at0": 0.0,
+  "meanDiff_at0": 0.085,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.0
+ },
+ {
+  "zoom": 4,
+  "rotation": 270,
+  "shareDiff>40_at0": 0.0,
+  "meanDiff_at0": 0.028,
+  "bestShift": [
+   0,
+   0
+  ],
+  "shareDiff>40_best": 0.0
+ }
+]

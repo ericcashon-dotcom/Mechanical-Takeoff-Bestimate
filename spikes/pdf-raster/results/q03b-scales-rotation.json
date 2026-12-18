@@ -1,0 +1,1119 @@
+{
+ "scaleSweep": {
+  "plan-arch-d-jpeg.pdf": [
+   {
+    "dpi": 100,
+    "ratio": 0.5,
+    "W": 3654,
+    "H": 2482,
+    "tiles": 40,
+    "diffPixels": 0,
+    "pixels": 9069228,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.115,
+     "rms": 0.038,
+     "bias": [
+      -0.001,
+      -0.004
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.115,
+     "rms": 0.038,
+     "bias": [
+      -0.001,
+      -0.004
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 150,
+    "ratio": 0.75,
+    "W": 5481,
+    "H": 3722,
+    "tiles": 88,
+    "diffPixels": 40025,
+    "pixels": 20400282,
+    "maxDiff": 9,
+    "tilesWithDiff": 48,
+    "marksWhole": {
+     "max": 0.099,
+     "rms": 0.051,
+     "bias": [
+      0.016,
+      0.028
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.099,
+     "rms": 0.051,
+     "bias": [
+      0.017,
+      0.028
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 200,
+    "ratio": 1,
+    "W": 7308,
+    "H": 4963,
+    "tiles": 150,
+    "diffPixels": 0,
+    "pixels": 36269604,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.09,
+     "rms": 0.038,
+     "bias": [
+      0.002,
+      0.002
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.09,
+     "rms": 0.038,
+     "bias": [
+      0.002,
+      0.002
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 250,
+    "ratio": 1.25,
+    "W": 9135,
+    "H": 6204,
+    "tiles": 234,
+    "diffPixels": 182671,
+    "pixels": 56673540,
+    "maxDiff": 9,
+    "tilesWithDiff": 214,
+    "marksWhole": {
+     "max": 0.158,
+     "rms": 0.081,
+     "bias": [
+      0.041,
+      0.045
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.158,
+     "rms": 0.079,
+     "bias": [
+      0.038,
+      0.045
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 300,
+    "ratio": 1.5,
+    "W": 10962,
+    "H": 7445,
+    "tiles": 330,
+    "diffPixels": 2820919,
+    "pixels": 81612090,
+    "maxDiff": 145,
+    "tilesWithDiff": 106,
+    "marksWhole": {
+     "max": 0.403,
+     "rms": 0.27,
+     "bias": [
+      -0.226,
+      -0.01
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.403,
+     "rms": 0.27,
+     "bias": [
+      -0.133,
+      -0.008
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 400,
+    "ratio": 2,
+    "W": 14616,
+    "H": 9926,
+    "tiles": 580,
+    "diffPixels": 0,
+    "pixels": 145078416,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.685,
+     "rms": 0.137,
+     "bias": [
+      0.012,
+      0.007
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.685,
+     "rms": 0.137,
+     "bias": [
+      0.012,
+      0.007
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 600,
+    "skipped": "whole canvas would exceed 200 MP"
+   }
+  ],
+  "plan-arch-d-g4.pdf": [
+   {
+    "dpi": 75,
+    "ratio": 0.25,
+    "W": 2725,
+    "H": 1838,
+    "tiles": 24,
+    "diffPixels": 0,
+    "pixels": 5008550,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.582,
+     "rms": 0.179,
+     "bias": [
+      0.019,
+      0.009
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.582,
+     "rms": 0.179,
+     "bias": [
+      0.019,
+      0.009
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 150,
+    "ratio": 0.5,
+    "W": 5450,
+    "H": 3676,
+    "tiles": 88,
+    "diffPixels": 0,
+    "pixels": 20034200,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.664,
+     "rms": 0.219,
+     "bias": [
+      0.019,
+      0.018
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.664,
+     "rms": 0.219,
+     "bias": [
+      0.019,
+      0.018
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 200,
+    "ratio": 0.667,
+    "W": 7267,
+    "H": 4901,
+    "tiles": 150,
+    "diffPixels": 571,
+    "pixels": 35615567,
+    "maxDiff": 16,
+    "tilesWithDiff": 27,
+    "marksWhole": {
+     "max": 0.367,
+     "rms": 0.185,
+     "bias": [
+      0.005,
+      0.03
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.367,
+     "rms": 0.185,
+     "bias": [
+      0.005,
+      0.03
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 300,
+    "ratio": 1,
+    "W": 10900,
+    "H": 7351,
+    "tiles": 330,
+    "diffPixels": 0,
+    "pixels": 80125900,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.437,
+     "rms": 0.229,
+     "bias": [
+      -0.011,
+      0.003
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.437,
+     "rms": 0.229,
+     "bias": [
+      -0.011,
+      0.003
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 450,
+    "ratio": 1.5,
+    "W": 16350,
+    "H": 11027,
+    "tiles": 704,
+    "diffPixels": 75500,
+    "pixels": 180291450,
+    "maxDiff": 255,
+    "tilesWithDiff": 239,
+    "marksWhole": {
+     "max": 1.498,
+     "rms": 0.631,
+     "bias": [
+      -0.219,
+      0.002
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 1.357,
+     "rms": 0.637,
+     "bias": [
+      -0.082,
+      -0.018
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 600,
+    "skipped": "whole canvas would exceed 200 MP"
+   }
+  ],
+  "plan-jpx.pdf": [
+   {
+    "dpi": 200,
+    "ratio": 1,
+    "W": 7250,
+    "H": 4876,
+    "tiles": 150,
+    "diffPixels": 0,
+    "pixels": 35351000,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.046,
+     "rms": 0.021,
+     "bias": [
+      0,
+      -0.001
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.046,
+     "rms": 0.021,
+     "bias": [
+      0,
+      -0.001
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 300,
+    "ratio": 1.5,
+    "W": 10875,
+    "H": 7314,
+    "tiles": 330,
+    "diffPixels": 3586153,
+    "pixels": 79539750,
+    "maxDiff": 179,
+    "tilesWithDiff": 154,
+    "marksWhole": {
+     "max": 0.531,
+     "rms": 0.376,
+     "bias": [
+      -0.244,
+      0.259
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.55,
+     "rms": 0.373,
+     "bias": [
+      -0.141,
+      0.087
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 400,
+    "ratio": 2,
+    "W": 14500,
+    "H": 9752,
+    "tiles": 580,
+    "diffPixels": 0,
+    "pixels": 141404000,
+    "maxDiff": 0,
+    "tilesWithDiff": 0,
+    "marksWhole": {
+     "max": 0.289,
+     "rms": 0.07,
+     "bias": [
+      -0.002,
+      -0.003
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.289,
+     "rms": 0.07,
+     "bias": [
+      -0.002,
+      -0.003
+     ],
+     "found": 84
+    }
+   }
+  ],
+  "vector-cad.pdf": [
+   {
+    "dpi": 150,
+    "ratio": 0.5,
+    "W": 5400,
+    "H": 3600,
+    "tiles": 88,
+    "diffPixels": 1647,
+    "pixels": 19440000,
+    "maxDiff": 65,
+    "tilesWithDiff": 30,
+    "marksWhole": {
+     "max": 0.092,
+     "rms": 0.035,
+     "bias": [
+      -0.008,
+      0.005
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.092,
+     "rms": 0.035,
+     "bias": [
+      -0.008,
+      0.005
+     ],
+     "found": 84
+    }
+   },
+   {
+    "dpi": 300,
+    "ratio": 1,
+    "W": 10800,
+    "H": 7200,
+    "tiles": 330,
+    "diffPixels": 13629,
+    "pixels": 77760000,
+    "maxDiff": 102,
+    "tilesWithDiff": 107,
+    "marksWhole": {
+     "max": 0.008,
+     "rms": 0.002,
+     "bias": [
+      0,
+      0
+     ],
+     "found": 84
+    },
+    "marksTiles": {
+     "max": 0.012,
+     "rms": 0.002,
+     "bias": [
+      0,
+      0
+     ],
+     "found": 84
+    }
+   }
+  ]
+ },
+ "rotation": {
+  "flagVsSideways": {
+   "plan-sideways.pdf": {
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     1728,
+     2592
+    ],
+    "level": [
+     7200,
+     10800
+    ]
+   },
+   "plan-rotate-flag.pdf": {
+    "rotate": 90,
+    "view": [
+     0,
+     0,
+     2592,
+     1728
+    ],
+    "level": [
+     7200,
+     10800
+    ]
+   },
+   "compare": {
+    "pixels": 77760000,
+    "darkPixels": 1615335,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "sameSize": true
+   }
+  },
+  "mixed-orientation.pdf": [
+   {
+    "page": 1,
+    "label": "P-001",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     3300,
+     2550
+    ],
+    "expected": [
+     3300,
+     2550
+    ],
+    "nativeDpi": 150,
+    "tiles": 35,
+    "found": 49,
+    "n": 49,
+    "max": 0.707,
+    "rms": 0.401,
+    "bias": [
+     -0.029,
+     0.047
+    ],
+    "over1": 0
+   },
+   {
+    "page": 2,
+    "label": "P-002",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     2550,
+     3300
+    ],
+    "expected": [
+     2550,
+     3300
+    ],
+    "nativeDpi": 150,
+    "tiles": 35,
+    "found": 49,
+    "n": 49,
+    "max": 0.707,
+    "rms": 0.401,
+    "bias": [
+     -0.047,
+     -0.029
+    ],
+    "over1": 0
+   },
+   {
+    "page": 3,
+    "label": "P-003",
+    "rotate": 270,
+    "truthRotate": 270,
+    "level": [
+     3300,
+     2550
+    ],
+    "expected": [
+     3300,
+     2550
+    ],
+    "nativeDpi": 150,
+    "tiles": 35,
+    "found": 49,
+    "n": 49,
+    "max": 0.707,
+    "rms": 0.401,
+    "bias": [
+     -0.029,
+     0.047
+    ],
+    "over1": 0
+   },
+   {
+    "page": 4,
+    "label": "P-004",
+    "rotate": 180,
+    "truthRotate": 180,
+    "level": [
+     3300,
+     2550
+    ],
+    "expected": [
+     3300,
+     2550
+    ],
+    "nativeDpi": 150,
+    "tiles": 35,
+    "found": 49,
+    "n": 49,
+    "max": 0.707,
+    "rms": 0.401,
+    "bias": [
+     0.029,
+     -0.047
+    ],
+    "over1": 0
+   },
+   {
+    "page": 5,
+    "label": "P-005",
+    "rotate": 180,
+    "truthRotate": 180,
+    "level": [
+     3300,
+     2550
+    ],
+    "expected": [
+     3300,
+     2550
+    ],
+    "nativeDpi": 150,
+    "tiles": 35,
+    "found": 49,
+    "n": 49,
+    "max": 0.707,
+    "rms": 0.401,
+    "bias": [
+     -0.029,
+     0.047
+    ],
+    "over1": 0
+   },
+   {
+    "page": 6,
+    "label": "P-006",
+    "rotate": 90,
+    "truthRotate": 90,
+    "level": [
+     2550,
+     3300
+    ],
+    "expected": [
+     2550,
+     3300
+    ],
+    "nativeDpi": 150,
+    "tiles": 35,
+    "found": 49,
+    "n": 49,
+    "max": 0.707,
+    "rms": 0.401,
+    "bias": [
+     -0.047,
+     -0.029
+    ],
+    "over1": 0
+   }
+  ],
+  "set-12-sheets.pdf": [
+   {
+    "page": 1,
+    "label": "P-101",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10800,
+     7200
+    ],
+    "expected": [
+     10800,
+     7200
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 84,
+    "n": 84,
+    "max": 0.401,
+    "rms": 0.148,
+    "bias": [
+     -0.006,
+     -0.043
+    ],
+    "over1": 0
+   },
+   {
+    "page": 2,
+    "label": "P-102",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10875,
+     7313
+    ],
+    "expected": [
+     10875,
+     7313
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 76,
+    "n": 76,
+    "max": 0.403,
+    "rms": 0.216,
+    "bias": [
+     -0.011,
+     -0.013
+    ],
+    "over1": 0
+   },
+   {
+    "page": 3,
+    "label": "P-103",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10800,
+     7200
+    ],
+    "expected": [
+     10800,
+     7200
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 72,
+    "n": 72,
+    "max": 0.389,
+    "rms": 0.116,
+    "bias": [
+     0.008,
+     0.006
+    ],
+    "over1": 0
+   },
+   {
+    "page": 4,
+    "label": "P-104",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10800,
+     7200
+    ],
+    "expected": [
+     10800,
+     7200
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 84,
+    "n": 84,
+    "max": 0.472,
+    "rms": 0.274,
+    "bias": [
+     -0.005,
+     0.056
+    ],
+    "over1": 0
+   },
+   {
+    "page": 5,
+    "label": "P-201",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     12600,
+     9000
+    ],
+    "expected": [
+     12600,
+     9000
+    ],
+    "nativeDpi": 300,
+    "tiles": 450,
+    "found": 74,
+    "n": 74,
+    "max": 0.438,
+    "rms": 0.236,
+    "bias": [
+     0.012,
+     -0.024
+    ],
+    "over1": 0
+   },
+   {
+    "page": 6,
+    "label": "P-202",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     12600,
+     9000
+    ],
+    "expected": [
+     12600,
+     9000
+    ],
+    "nativeDpi": 300,
+    "tiles": 450,
+    "found": 85,
+    "n": 85,
+    "max": 0.401,
+    "rms": 0.124,
+    "bias": [
+     -0.016,
+     -0.022
+    ],
+    "over1": 0
+   },
+   {
+    "page": 7,
+    "label": "P-301",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     7200,
+     10800
+    ],
+    "expected": [
+     7200,
+     10800
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 84,
+    "n": 84,
+    "max": 0.401,
+    "rms": 0.163,
+    "bias": [
+     0.039,
+     0.003
+    ],
+    "over1": 0
+   },
+   {
+    "page": 8,
+    "label": "P-302",
+    "rotate": 270,
+    "truthRotate": 270,
+    "level": [
+     10800,
+     7200
+    ],
+    "expected": [
+     10800,
+     7200
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 76,
+    "n": 76,
+    "max": 0.389,
+    "rms": 0.163,
+    "bias": [
+     0.032,
+     0.033
+    ],
+    "over1": 0
+   },
+   {
+    "page": 9,
+    "label": "M-101",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     12740,
+     9197
+    ],
+    "expected": [
+     12740,
+     9197
+    ],
+    "nativeDpi": 300,
+    "tiles": 450,
+    "found": 87,
+    "n": 87,
+    "max": 0.345,
+    "rms": 0.203,
+    "bias": [
+     0.008,
+     -0.007
+    ],
+    "over1": 0
+   },
+   {
+    "page": 10,
+    "label": "M-102",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10800,
+     7200
+    ],
+    "expected": [
+     10800,
+     7200
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 84,
+    "n": 84,
+    "max": 0.438,
+    "rms": 0.245,
+    "bias": [
+     -0.058,
+     0.007
+    ],
+    "over1": 0
+   },
+   {
+    "page": 11,
+    "label": "M-201",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10800,
+     7200
+    ],
+    "expected": [
+     10800,
+     7200
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 82,
+    "n": 82,
+    "max": 0.401,
+    "rms": 0.098,
+    "bias": [
+     0.007,
+     0.003
+    ],
+    "over1": 0
+   },
+   {
+    "page": 12,
+    "label": "FP-101",
+    "rotate": 0,
+    "truthRotate": 0,
+    "level": [
+     10949,
+     7425
+    ],
+    "expected": [
+     10949,
+     7425
+    ],
+    "nativeDpi": 300,
+    "tiles": 330,
+    "found": 84,
+    "n": 84,
+    "max": 0.454,
+    "rms": 0.186,
+    "bias": [
+     -0.011,
+     0.028
+    ],
+    "over1": 0
+   }
+  ]
+ },
+ "imageInfo": {
+  "plan-arch-d-jpeg.pdf": {
+   "ops": 5,
+   "hist": {
+    "save": 1,
+    "transform": 1,
+    "dependency": 1,
+    "paintImageXObject": 1,
+    "restore": 1
+   },
+   "images": [
+    {
+     "op": "paintImageXObject",
+     "id": "img_p0_1",
+     "w": 7308,
+     "h": 4963,
+     "ctm": [
+      2630.88,
+      0,
+      0,
+      1786.68,
+      0,
+      0
+     ],
+     "decoded": {
+      "error": "Requesting object that isn't resolved yet img_p0_1."
+     }
+    }
+   ],
+   "view": [
+    0,
+    0,
+    2630.88,
+    1786.68
+   ],
+   "rotate": 0,
+   "userUnit": 1
+  },
+  "plan-arch-d-g4.pdf": {
+   "ops": 5,
+   "hist": {
+    "save": 1,
+    "transform": 1,
+    "dependency": 1,
+    "paintImageXObject": 1,
+    "restore": 1
+   },
+   "images": [
+    {
+     "op": "paintImageXObject",
+     "id": "img_p0_1",
+     "w": 10900,
+     "h": 7351,
+     "ctm": [
+      2616,
+      0,
+      0,
+      1764.24,
+      0,
+      0
+     ],
+     "decoded": {
+      "error": "Requesting object that isn't resolved yet img_p0_1."
+     }
+    }
+   ],
+   "view": [
+    0,
+    0,
+    2616,
+    1764.24
+   ],
+   "rotate": 0,
+   "userUnit": 1
+  },
+  "plan-jpx.pdf": {
+   "ops": 5,
+   "hist": {
+    "save": 1,
+    "transform": 1,
+    "dependency": 1,
+    "paintImageXObject": 1,
+    "restore": 1
+   },
+   "images": [
+    {
+     "op": "paintImageXObject",
+     "id": "img_p0_1",
+     "w": 7250,
+     "h": 4876,
+     "ctm": [
+      2610,
+      0,
+      0,
+      1755.36,
+      0,
+      0
+     ],
+     "decoded": {
+      "error": "Requesting object that isn't resolved yet img_p0_1."
+     }
+    }
+   ],
+   "view": [
+    0,
+    0,
+    2610,
+    1755.36
+   ],
+   "rotate": 0,
+   "userUnit": 1
+  },
+  "vector-cad.pdf": {
+   "ops": 184396,
+   "hist": {
+    "transform": 7,
+    "beginText": 286,
+    "dependency": 10,
+    "setFont": 151,
+    "setLeading": 151,
+    "endText": 286,
+    "setLineWidth": 227,
+    "setLineCap": 116,
+    "setStrokeRGBColor": 439,
+    "constructPath": 181924,
+    "setFillRGBColor": 85,
+    "setTextMatrix": 150,
+    "showText": 150,
+    "nextLine": 150,
+    "save": 90,
+    "restore": 90,
+    "eoClip": 84
+   },
+   "images": [],
+   "view": [
+    0,
+    0,
+    2592,
+    1728
+   ],
+   "rotate": 0,
+   "userUnit": 1
+  }
+ }
+}

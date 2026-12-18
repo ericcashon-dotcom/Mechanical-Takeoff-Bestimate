@@ -1,0 +1,2260 @@
+{
+ "where": "w1",
+ "baseDpi": 300,
+ "fixtures": {
+  "plan-arch-d-g4.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     2616,
+     1764.24
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 10900,
+    "height": 7351,
+    "ms": 539,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.437,
+     "worst": "LEFT2.1",
+     "meanDx": -0.011,
+     "meanDy": 0.003,
+     "rms": 0.229,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 10900,
+    "height": 7351,
+    "ms": 123,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.437,
+     "worst": "LEFT2.1",
+     "meanDx": -0.011,
+     "meanDy": 0.003,
+     "rms": 0.229,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 10900,
+    "H": 7351,
+    "tiles": 330,
+    "totalMs": 439,
+    "bytes": 2531058,
+    "marksStraddlingTileEdges": 23,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.437,
+     "worst": "LEFT2.1",
+     "meanDx": -0.011,
+     "meanDy": 0.003,
+     "rms": 0.229,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 80125900,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 10900,
+     "wholeH": 7351,
+     "W": 10900,
+     "H": 7351
+    }
+   },
+   "tiles_offset": {
+    "W": 10900,
+    "H": 7351,
+    "tiles": 330,
+    "totalMs": 424,
+    "bytes": 2531058,
+    "marksStraddlingTileEdges": 23,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.437,
+     "worst": "LEFT2.1",
+     "meanDx": -0.011,
+     "meanDy": 0.003,
+     "rms": 0.229,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 80125900,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 10900,
+     "wholeH": 7351,
+     "W": 10900,
+     "H": 7351
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     4978,
+     3357,
+     4977.666666666666,
+     3356.9566666666665
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 266,
+    "maxDiff": 16,
+    "bad": [
+     [
+      3345,
+      2611,
+      811,
+      639,
+      19
+     ],
+     [
+      2126,
+      2064,
+      732,
+      453,
+      15
+     ],
+     [
+      2428,
+      1795,
+      706,
+      757,
+      6
+     ],
+     [
+      4275,
+      805,
+      607,
+      1171,
+      2
+     ],
+     [
+      1609,
+      1468,
+      82,
+      663,
+      7
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-arch-d-jpeg.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     2630.88,
+     1786.68
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 200,
+    "width": 7308,
+    "height": 4963,
+    "ms": 280,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.09,
+     "worst": "R4.21",
+     "meanDx": 0.002,
+     "meanDy": 0.002,
+     "rms": 0.038,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 10962,
+    "height": 7445,
+    "ms": 249,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.403,
+     "worst": "R4.21",
+     "meanDx": -0.226,
+     "meanDy": -0.01,
+     "rms": 0.27,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 10962,
+    "H": 7445,
+    "tiles": 330,
+    "totalMs": 13721,
+    "bytes": 24148004,
+    "marksStraddlingTileEdges": 22,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.403,
+     "worst": "R4.21",
+     "meanDx": -0.133,
+     "meanDy": -0.008,
+     "rms": 0.27,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 81612090,
+     "diffPixels": 2820919,
+     "maxDiff": 145,
+     "tilesWithDiff": 106,
+     "edgeDiff": 54629,
+     "examples": [
+      [
+       1,
+       0,
+       17,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       26,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       32,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       35,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       65,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       68,
+       0,
+       1
+      ]
+     ],
+     "wholeW": 10962,
+     "wholeH": 7445,
+     "W": 10962,
+     "H": 7445
+    }
+   },
+   "tiles_offset": {
+    "W": 10962,
+    "H": 7445,
+    "tiles": 330,
+    "totalMs": 13736,
+    "bytes": 24148004,
+    "marksStraddlingTileEdges": 22,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.403,
+     "worst": "R4.21",
+     "meanDx": -0.133,
+     "meanDy": -0.008,
+     "rms": 0.27,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 81612090,
+     "diffPixels": 2820919,
+     "maxDiff": 145,
+     "tilesWithDiff": 106,
+     "edgeDiff": 54629,
+     "examples": [
+      [
+       1,
+       0,
+       17,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       26,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       32,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       35,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       65,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       68,
+       0,
+       1
+      ]
+     ],
+     "wholeW": 10962,
+     "wholeH": 7445,
+     "W": 10962,
+     "H": 7445
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 778056,
+    "maxDiff": 146,
+    "bad": [
+     [
+      5904,
+      4671,
+      92,
+      87,
+      1477
+     ],
+     [
+      401,
+      4674,
+      898,
+      1160,
+      51760
+     ],
+     [
+      4200,
+      5752,
+      619,
+      1407,
+      134840
+     ],
+     [
+      4020,
+      3225,
+      1455,
+      993,
+      194836
+     ],
+     [
+      3403,
+      4536,
+      703,
+      1079,
+      104144
+     ]
+    ]
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 41725,
+    "maxDiff": 134,
+    "bad": [
+     [
+      3349,
+      5919,
+      1155,
+      370,
+      35916
+     ],
+     [
+      743,
+      2521,
+      298,
+      1278,
+      5809
+     ]
+    ]
+   },
+   "randomRects137": {
+    "level": [
+     5006,
+     3400,
+     5005.98,
+     3399.6549999999997
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 2358,
+    "maxDiff": 8,
+    "bad": [
+     [
+      1306,
+      2263,
+      1296,
+      125,
+      2
+     ],
+     [
+      3367,
+      2653,
+      811,
+      639,
+      4
+     ],
+     [
+      2140,
+      2094,
+      732,
+      453,
+      3
+     ],
+     [
+      2444,
+      1825,
+      706,
+      757,
+      51
+     ],
+     [
+      4303,
+      821,
+      607,
+      1171,
+      17
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-jbig2.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     2607.12,
+     1750.56
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 10863,
+    "height": 7294,
+    "ms": 815,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.423,
+     "worst": "R5.2",
+     "meanDx": -0.003,
+     "meanDy": -0.025,
+     "rms": 0.235,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 10863,
+    "height": 7294,
+    "ms": 113,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.423,
+     "worst": "R5.2",
+     "meanDx": -0.003,
+     "meanDy": -0.025,
+     "rms": 0.235,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 10863,
+    "H": 7294,
+    "tiles": 330,
+    "totalMs": 398,
+    "bytes": 2411264,
+    "marksStraddlingTileEdges": 19,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.423,
+     "worst": "R5.2",
+     "meanDx": -0.003,
+     "meanDy": -0.025,
+     "rms": 0.235,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 79234722,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 10863,
+     "wholeH": 7294,
+     "W": 10863,
+     "H": 7294
+    }
+   },
+   "tiles_offset": {
+    "W": 10863,
+    "H": 7294,
+    "tiles": 330,
+    "totalMs": 417,
+    "bytes": 2411264,
+    "marksStraddlingTileEdges": 19,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.423,
+     "worst": "R5.2",
+     "meanDx": -0.003,
+     "meanDy": -0.025,
+     "rms": 0.235,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 79234722,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 10863,
+     "wholeH": 7294,
+     "W": 10863,
+     "H": 7294
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     4961,
+     3331,
+     4960.7699999999995,
+     3330.9266666666663
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 199,
+    "maxDiff": 16,
+    "bad": [
+     [
+      2419,
+      1777,
+      706,
+      757,
+      5
+     ],
+     [
+      4259,
+      796,
+      607,
+      1171,
+      4
+     ],
+     [
+      3553,
+      111,
+      1253,
+      1144,
+      10
+     ],
+     [
+      1484,
+      1578,
+      758,
+      1308,
+      38
+     ],
+     [
+      3140,
+      2117,
+      1274,
+      280,
+      20
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-jpx.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     2610,
+     1755.36
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 200,
+    "width": 7250,
+    "height": 4876,
+    "ms": 1117,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.046,
+     "worst": "R3.5",
+     "meanDx": 0,
+     "meanDy": -0.001,
+     "rms": 0.021,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 10875,
+    "height": 7314,
+    "ms": 114,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.531,
+     "worst": "R6.3",
+     "meanDx": -0.244,
+     "meanDy": 0.259,
+     "rms": 0.376,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 10875,
+    "H": 7314,
+    "tiles": 330,
+    "totalMs": 809,
+    "bytes": 22992076,
+    "marksStraddlingTileEdges": 19,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.55,
+     "worst": "R4.7",
+     "meanDx": -0.141,
+     "meanDy": 0.087,
+     "rms": 0.373,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 79539750,
+     "diffPixels": 3586153,
+     "maxDiff": 179,
+     "tilesWithDiff": 154,
+     "edgeDiff": 57824,
+     "examples": [
+      [
+       1,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       20,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       23,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       26,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       35,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       38,
+       0,
+       1
+      ]
+     ],
+     "wholeW": 10875,
+     "wholeH": 7314,
+     "W": 10875,
+     "H": 7314
+    }
+   },
+   "tiles_offset": {
+    "W": 10875,
+    "H": 7314,
+    "tiles": 330,
+    "totalMs": 779,
+    "bytes": 22992076,
+    "marksStraddlingTileEdges": 19,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.55,
+     "worst": "R4.7",
+     "meanDx": -0.141,
+     "meanDy": 0.087,
+     "rms": 0.373,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 79539750,
+     "diffPixels": 3586153,
+     "maxDiff": 179,
+     "tilesWithDiff": 154,
+     "edgeDiff": 57824,
+     "examples": [
+      [
+       1,
+       0,
+       2,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       20,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       23,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       26,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       35,
+       0,
+       1
+      ],
+      [
+       1,
+       0,
+       38,
+       0,
+       1
+      ]
+     ],
+     "wholeW": 10875,
+     "wholeH": 7314,
+     "W": 10875,
+     "H": 7314
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 967046,
+    "maxDiff": 179,
+    "bad": [
+     [
+      5856,
+      4588,
+      92,
+      87,
+      1114
+     ],
+     [
+      4729,
+      3889,
+      1338,
+      221,
+      20748
+     ],
+     [
+      397,
+      4577,
+      898,
+      1160,
+      126893
+     ],
+     [
+      4165,
+      5627,
+      619,
+      1407,
+      143110
+     ],
+     [
+      7029,
+      1034,
+      466,
+      656,
+      21196
+     ]
+    ]
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 166466,
+    "maxDiff": 174,
+    "bad": [
+     [
+      3319,
+      5809,
+      1155,
+      370,
+      26382
+     ],
+     [
+      4133,
+      4442,
+      953,
+      690,
+      61776
+     ],
+     [
+      3770,
+      4766,
+      1055,
+      235,
+      26622
+     ],
+     [
+      1730,
+      5837,
+      763,
+      1267,
+      31445
+     ],
+     [
+      737,
+      2467,
+      298,
+      1278,
+      20241
+     ]
+    ]
+   },
+   "randomRects137": {
+    "level": [
+     4966,
+     3340,
+     4966.25,
+     3340.0599999999995
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 1315,
+    "maxDiff": 9,
+    "bad": [
+     [
+      1291,
+      2222,
+      1296,
+      125,
+      2
+     ],
+     [
+      3335,
+      2595,
+      811,
+      639,
+      35
+     ],
+     [
+      2120,
+      2052,
+      732,
+      453,
+      29
+     ],
+     [
+      2421,
+      1784,
+      706,
+      757,
+      24
+     ],
+     [
+      4264,
+      799,
+      607,
+      1171,
+      135
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-flate-rgb.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     2592,
+     1728
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 150,
+    "width": 5400,
+    "height": 3600,
+    "ms": 217,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.062,
+     "worst": "R4.18",
+     "meanDx": -0.008,
+     "meanDy": 0.004,
+     "rms": 0.034,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 10800,
+    "height": 7200,
+    "ms": 110,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.124,
+     "worst": "R4.18",
+     "meanDx": -0.015,
+     "meanDy": 0.008,
+     "rms": 0.067,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 10800,
+    "H": 7200,
+    "tiles": 330,
+    "totalMs": 402,
+    "bytes": 2724778,
+    "marksStraddlingTileEdges": 12,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.124,
+     "worst": "R4.18",
+     "meanDx": -0.015,
+     "meanDy": 0.008,
+     "rms": 0.067,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 10800,
+     "wholeH": 7200,
+     "W": 10800,
+     "H": 7200
+    }
+   },
+   "tiles_offset": {
+    "W": 10800,
+    "H": 7200,
+    "tiles": 330,
+    "totalMs": 399,
+    "bytes": 2724778,
+    "marksStraddlingTileEdges": 12,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.124,
+     "worst": "R4.18",
+     "meanDx": -0.015,
+     "meanDy": 0.008,
+     "rms": 0.067,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 10800,
+     "wholeH": 7200,
+     "W": 10800,
+     "H": 7200
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     4932,
+     3288,
+     4932,
+     3288
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 248,
+    "maxDiff": 15,
+    "bad": [
+     [
+      2103,
+      2015,
+      732,
+      453,
+      11
+     ],
+     [
+      2402,
+      1748,
+      706,
+      757,
+      16
+     ],
+     [
+      2481,
+      1376,
+      226,
+      150,
+      4
+     ],
+     [
+      3525,
+      109,
+      1253,
+      1144,
+      7
+     ],
+     [
+      863,
+      281,
+      338,
+      207,
+      12
+     ]
+    ]
+   },
+   "console": []
+  },
+  "vector-cad.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     2592,
+     1728
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 10800,
+    "height": 7200,
+    "ms": 863,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.008,
+     "worst": "R5.7",
+     "meanDx": 0,
+     "meanDy": 0,
+     "rms": 0.002,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 10800,
+    "height": 7200,
+    "ms": 527,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.008,
+     "worst": "R5.7",
+     "meanDx": 0,
+     "meanDy": 0,
+     "rms": 0.002,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 10800,
+    "H": 7200,
+    "tiles": 330,
+    "totalMs": 39642,
+    "bytes": 3580139,
+    "marksStraddlingTileEdges": 12,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.012,
+     "worst": "TOP1.7",
+     "meanDx": 0,
+     "meanDy": 0,
+     "rms": 0.002,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 13629,
+     "maxDiff": 102,
+     "tilesWithDiff": 107,
+     "edgeDiff": 1397,
+     "examples": [
+      [
+       3,
+       1,
+       508,
+       25,
+       1
+      ],
+      [
+       3,
+       1,
+       509,
+       25,
+       9
+      ],
+      [
+       3,
+       1,
+       510,
+       25,
+       21
+      ],
+      [
+       3,
+       1,
+       511,
+       25,
+       33
+      ],
+      [
+       3,
+       1,
+       505,
+       26,
+       4
+      ],
+      [
+       3,
+       1,
+       506,
+       26,
+       2
+      ]
+     ],
+     "wholeW": 10800,
+     "wholeH": 7200,
+     "W": 10800,
+     "H": 7200
+    }
+   },
+   "tiles_offset": {
+    "W": 10800,
+    "H": 7200,
+    "tiles": 330,
+    "totalMs": 39080,
+    "bytes": 3580139,
+    "marksStraddlingTileEdges": 12,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.012,
+     "worst": "TOP1.7",
+     "meanDx": 0,
+     "meanDy": 0,
+     "rms": 0.002,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 13629,
+     "maxDiff": 102,
+     "tilesWithDiff": 107,
+     "edgeDiff": 1397,
+     "examples": [
+      [
+       3,
+       1,
+       508,
+       25,
+       1
+      ],
+      [
+       3,
+       1,
+       509,
+       25,
+       9
+      ],
+      [
+       3,
+       1,
+       510,
+       25,
+       21
+      ],
+      [
+       3,
+       1,
+       511,
+       25,
+       33
+      ],
+      [
+       3,
+       1,
+       505,
+       26,
+       4
+      ],
+      [
+       3,
+       1,
+       506,
+       26,
+       2
+      ]
+     ],
+     "wholeW": 10800,
+     "wholeH": 7200,
+     "W": 10800,
+     "H": 7200
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 7070,
+    "maxDiff": 72,
+    "bad": [
+     [
+      5816,
+      4516,
+      92,
+      87,
+      9
+     ],
+     [
+      394,
+      4492,
+      898,
+      1160,
+      295
+     ],
+     [
+      6565,
+      3237,
+      1416,
+      167,
+      457
+     ],
+     [
+      4134,
+      5519,
+      619,
+      1407,
+      30
+     ],
+     [
+      3951,
+      3103,
+      1455,
+      993,
+      41
+     ]
+    ]
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 633,
+    "maxDiff": 72,
+    "bad": [
+     [
+      8365,
+      2611,
+      816,
+      1121,
+      235
+     ],
+     [
+      2703,
+      3095,
+      383,
+      894,
+      18
+     ],
+     [
+      3294,
+      5714,
+      1155,
+      370,
+      64
+     ],
+     [
+      4102,
+      4366,
+      953,
+      690,
+      2
+     ],
+     [
+      1717,
+      5727,
+      763,
+      1267,
+      111
+     ]
+    ]
+   },
+   "randomRects137": {
+    "level": [
+     4932,
+     3288,
+     4932,
+     3288
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 1310,
+    "maxDiff": 61,
+    "bad": [
+     [
+      3308,
+      2545,
+      811,
+      639,
+      1
+     ],
+     [
+      2103,
+      2015,
+      732,
+      453,
+      146
+     ],
+     [
+      2402,
+      1748,
+      706,
+      757,
+      158
+     ],
+     [
+      1594,
+      1430,
+      82,
+      663,
+      97
+     ],
+     [
+      3525,
+      109,
+      1253,
+      1144,
+      152
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-sideways.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     1728,
+     2592
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 7200,
+    "height": 10800,
+    "ms": 509,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 7200,
+    "height": 10800,
+    "ms": 114,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 7200,
+    "H": 10800,
+    "tiles": 330,
+    "totalMs": 376,
+    "bytes": 2327869,
+    "marksStraddlingTileEdges": 13,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 7200,
+     "wholeH": 10800,
+     "W": 7200,
+     "H": 10800
+    }
+   },
+   "tiles_offset": {
+    "W": 7200,
+    "H": 10800,
+    "tiles": 330,
+    "totalMs": 417,
+    "bytes": 2327869,
+    "marksStraddlingTileEdges": 13,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 7200,
+     "wholeH": 10800,
+     "W": 7200,
+     "H": 10800
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     3288,
+     4932,
+     3288,
+     4932
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 159,
+    "maxDiff": 16,
+    "bad": [
+     [
+      1280,
+      3183,
+      732,
+      453,
+      16
+     ],
+     [
+      1467,
+      2883,
+      706,
+      757,
+      8
+     ],
+     [
+      1950,
+      193,
+      1253,
+      1144,
+      31
+     ],
+     [
+      1424,
+      3611,
+      1102,
+      1035,
+      5
+     ],
+     [
+      893,
+      2828,
+      758,
+      1308,
+      13
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-rotate-flag.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 90,
+    "view": [
+     0,
+     0,
+     2592,
+     1728
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 7200,
+    "height": 10800,
+    "ms": 506,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 7200,
+    "height": 10800,
+    "ms": 122,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 7200,
+    "H": 10800,
+    "tiles": 330,
+    "totalMs": 773,
+    "bytes": 2327869,
+    "marksStraddlingTileEdges": 13,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 7200,
+     "wholeH": 10800,
+     "W": 7200,
+     "H": 10800
+    }
+   },
+   "tiles_offset": {
+    "W": 7200,
+    "H": 10800,
+    "tiles": 330,
+    "totalMs": 736,
+    "bytes": 2327869,
+    "marksStraddlingTileEdges": 13,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.401,
+     "worst": "R5.7",
+     "meanDx": -0.003,
+     "meanDy": -0.021,
+     "rms": 0.132,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 330,
+     "pixels": 77760000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 7200,
+     "wholeH": 10800,
+     "W": 7200,
+     "H": 10800
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     3288,
+     4932,
+     3288,
+     4932
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 1529,
+    "maxDiff": 1,
+    "bad": [
+     [
+      701,
+      3323,
+      1296,
+      125,
+      3
+     ],
+     [
+      1280,
+      3183,
+      732,
+      453,
+      33
+     ],
+     [
+      1467,
+      2883,
+      706,
+      757,
+      45
+     ],
+     [
+      2622,
+      1386,
+      607,
+      1171,
+      23
+     ],
+     [
+      1614,
+      2096,
+      226,
+      150,
+      1
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-half-size.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     1296,
+     864
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 5400,
+    "height": 3600,
+    "ms": 147,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.299,
+     "worst": "R4.27",
+     "meanDx": 0.039,
+     "meanDy": -0.02,
+     "rms": 0.17,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 5400,
+    "height": 3600,
+    "ms": 29,
+    "alpha": 255,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.299,
+     "worst": "R4.27",
+     "meanDx": 0.039,
+     "meanDy": -0.02,
+     "rms": 0.17,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 5400,
+    "H": 3600,
+    "tiles": 88,
+    "totalMs": 105,
+    "bytes": 647195,
+    "marksStraddlingTileEdges": 7,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.299,
+     "worst": "R4.27",
+     "meanDx": 0.039,
+     "meanDy": -0.02,
+     "rms": 0.17,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 88,
+     "pixels": 19440000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 5400,
+     "wholeH": 3600,
+     "W": 5400,
+     "H": 3600
+    }
+   },
+   "tiles_offset": {
+    "W": 5400,
+    "H": 3600,
+    "tiles": 88,
+    "totalMs": 112,
+    "bytes": 647195,
+    "marksStraddlingTileEdges": 7,
+    "marks": {
+     "n": 84,
+     "found": 84,
+     "missing": [],
+     "max": 0.299,
+     "worst": "R4.27",
+     "meanDx": 0.039,
+     "meanDy": -0.02,
+     "rms": 0.17,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 88,
+     "pixels": 19440000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 5400,
+     "wholeH": 3600,
+     "W": 5400,
+     "H": 3600
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     2466,
+     1644,
+     2466,
+     1644
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 541,
+    "maxDiff": 15,
+    "bad": [
+     [
+      411,
+      1050,
+      1296,
+      125,
+      9
+     ],
+     [
+      868,
+      846,
+      732,
+      453,
+      6
+     ],
+     [
+      1000,
+      612,
+      706,
+      757,
+      29
+     ],
+     [
+      1162,
+      25,
+      1253,
+      1144,
+      15
+     ],
+     [
+      888,
+      564,
+      1102,
+      1035,
+      36
+     ]
+    ]
+   },
+   "console": []
+  },
+  "plan-arch-e-g4.pdf": {
+   "info": {
+    "numPages": 1,
+    "rotate": 0,
+    "view": [
+     0,
+     0,
+     3456,
+     2592
+    ],
+    "userUnit": 1
+   },
+   "wholeNative": {
+    "dpi": 300,
+    "width": 14400,
+    "height": 10800,
+    "ms": 1035,
+    "alpha": 255,
+    "marks": {
+     "n": 98,
+     "found": 98,
+     "missing": [],
+     "max": 0.486,
+     "worst": "R5.7",
+     "meanDx": -0.041,
+     "meanDy": 0.004,
+     "rms": 0.137,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "whole300": {
+    "width": 14400,
+    "height": 10800,
+    "ms": 239,
+    "alpha": 255,
+    "marks": {
+     "n": 98,
+     "found": 98,
+     "missing": [],
+     "max": 0.486,
+     "worst": "R5.7",
+     "meanDx": -0.041,
+     "meanDy": 0.004,
+     "rms": 0.137,
+     "over1": [],
+     "over15": []
+    }
+   },
+   "tiles_transform": {
+    "W": 14400,
+    "H": 10800,
+    "tiles": 638,
+    "totalMs": 773,
+    "bytes": 4493403,
+    "marksStraddlingTileEdges": 23,
+    "marks": {
+     "n": 98,
+     "found": 98,
+     "missing": [],
+     "max": 0.486,
+     "worst": "R5.7",
+     "meanDx": -0.041,
+     "meanDy": 0.004,
+     "rms": 0.137,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 638,
+     "pixels": 155520000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 14400,
+     "wholeH": 10800,
+     "W": 14400,
+     "H": 10800
+    }
+   },
+   "tiles_offset": {
+    "W": 14400,
+    "H": 10800,
+    "tiles": 638,
+    "totalMs": 776,
+    "bytes": 4493403,
+    "marksStraddlingTileEdges": 23,
+    "marks": {
+     "n": 98,
+     "found": 98,
+     "missing": [],
+     "max": 0.486,
+     "worst": "R5.7",
+     "meanDx": -0.041,
+     "meanDy": 0.004,
+     "rms": 0.137,
+     "over1": [],
+     "over15": []
+    },
+    "vsWhole": {
+     "tiles": 638,
+     "pixels": 155520000,
+     "diffPixels": 0,
+     "maxDiff": 0,
+     "tilesWithDiff": 0,
+     "edgeDiff": 0,
+     "examples": [],
+     "wholeW": 14400,
+     "wholeH": 10800,
+     "W": 14400,
+     "H": 10800
+    }
+   },
+   "randomRects300": {
+    "count": 25,
+    "pixels": 16192468,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects300offset": {
+    "count": 10,
+    "pixels": 6539808,
+    "diffPixels": 0,
+    "maxDiff": 0,
+    "bad": []
+   },
+   "randomRects137": {
+    "level": [
+     6576,
+     4932,
+     6576,
+     4932
+    ],
+    "count": 25,
+    "pixels": 17083409,
+    "diffPixels": 105,
+    "maxDiff": 15,
+    "bad": [
+     [
+      2134,
+      2327,
+      82,
+      663,
+      2
+     ],
+     [
+      5100,
+      193,
+      1253,
+      1144,
+      12
+     ],
+     [
+      2055,
+      2828,
+      758,
+      1308,
+      63
+     ],
+     [
+      5122,
+      2215,
+      1245,
+      842,
+      10
+     ],
+     [
+      4515,
+      3228,
+      1274,
+      280,
+      3
+     ]
+    ]
+   },
+   "console": []
+  }
+ },
+ "chromium": "158.0.8127.88"
+}

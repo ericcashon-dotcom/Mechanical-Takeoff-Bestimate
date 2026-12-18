@@ -1,0 +1,1517 @@
+{
+ "plan.png": [
+  {
+   "url": "/fx/plan.png",
+   "readMs": 2.699999999254942,
+   "bytes": 104608,
+   "dpi": {
+    "xDpi": 299.9994,
+    "yDpi": 299.9994,
+    "source": "png-pHYs",
+    "ppm": [
+     11811,
+     11811
+    ]
+   },
+   "pages": [
+    {
+     "w": 10800,
+     "h": 7200,
+     "decodeMs": 190,
+     "tileMs": 688,
+     "tiles": 330,
+     "tileBytes": 576584,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.401,
+      "rms": 0.132
+     },
+     "truthDpi": 300,
+     "truthDpiMetadata": 300
+    }
+   ],
+   "totalMs": 897,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 1086,
+    "peakLargestRendererMB": 437,
+    "samples": 19,
+    "peakBreakdownMB": [
+     "browser:192",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:85",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:437"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan.png",
+   "readMs": 1.700000001117587,
+   "bytes": 104608,
+   "dpi": {
+    "xDpi": 299.9994,
+    "yDpi": 299.9994,
+    "source": "png-pHYs",
+    "ppm": [
+     11811,
+     11811
+    ]
+   },
+   "pages": [
+    {
+     "w": 10800,
+     "h": 7200,
+     "decodeMs": 194,
+     "tileMs": 698,
+     "tiles": 330,
+     "tileBytes": 576584,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.401,
+      "rms": 0.132
+     },
+     "truthDpi": 300,
+     "truthDpiMetadata": 300
+    }
+   ],
+   "totalMs": 911,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 1089,
+    "peakLargestRendererMB": 437,
+    "samples": 19,
+    "peakBreakdownMB": [
+     "browser:193",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:112",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:437"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan.png",
+   "readMs": 1.800000000745058,
+   "bytes": 104608,
+   "dpi": {
+    "xDpi": 299.9994,
+    "yDpi": 299.9994,
+    "source": "png-pHYs",
+    "ppm": [
+     11811,
+     11811
+    ]
+   },
+   "pages": [
+    {
+     "w": 10800,
+     "h": 7200,
+     "decodeMs": 201,
+     "tileMs": 719,
+     "tiles": 330,
+     "tileBytes": 576584,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.401,
+      "rms": 0.132
+     },
+     "truthDpi": 300,
+     "truthDpiMetadata": 300
+    }
+   ],
+   "totalMs": 936,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 1087,
+    "peakLargestRendererMB": 437,
+    "samples": 20,
+    "peakBreakdownMB": [
+     "browser:193",
+     "zygote:71",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:87",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:437"
+    ]
+   }
+  }
+ ],
+ "plan-no-dpi.png": [
+  {
+   "url": "/fx/plan-no-dpi.png",
+   "readMs": 1.700000001117587,
+   "bytes": 56882,
+   "dpi": {
+    "xDpi": null,
+    "source": "none",
+    "note": "PNG without pHYs"
+   },
+   "pages": [
+    {
+     "w": 1650,
+     "h": 1275,
+     "decodeMs": 7,
+     "tileMs": 46,
+     "tiles": 12,
+     "tileBytes": 91322,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.006,
+      "rms": 0.003
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": null
+    }
+   ],
+   "totalMs": 56,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 786,
+    "peakLargestRendererMB": 145,
+    "samples": 2,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:109",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:145"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan-no-dpi.png",
+   "readMs": 1.6000000014901161,
+   "bytes": 56882,
+   "dpi": {
+    "xDpi": null,
+    "source": "none",
+    "note": "PNG without pHYs"
+   },
+   "pages": [
+    {
+     "w": 1650,
+     "h": 1275,
+     "decodeMs": 8,
+     "tileMs": 46,
+     "tiles": 12,
+     "tileBytes": 91322,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.006,
+      "rms": 0.003
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": null
+    }
+   ],
+   "totalMs": 56,
+   "mem": {
+    "baselineTotalMB": 758,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 785,
+    "peakLargestRendererMB": 145,
+    "samples": 2,
+    "peakBreakdownMB": [
+     "browser:186",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:108",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:145"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan-no-dpi.png",
+   "readMs": 2.200000001117587,
+   "bytes": 56882,
+   "dpi": {
+    "xDpi": null,
+    "source": "none",
+    "note": "PNG without pHYs"
+   },
+   "pages": [
+    {
+     "w": 1650,
+     "h": 1275,
+     "decodeMs": 7,
+     "tileMs": 46,
+     "tiles": 12,
+     "tileBytes": 91322,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.006,
+      "rms": 0.003
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": null
+    }
+   ],
+   "totalMs": 56,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 784,
+    "peakLargestRendererMB": 144,
+    "samples": 2,
+    "peakBreakdownMB": [
+     "browser:186",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:108",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:144"
+    ]
+   }
+  }
+ ],
+ "plan.jpg": [
+  {
+   "url": "/fx/plan.jpg",
+   "readMs": 8.5,
+   "bytes": 1971910,
+   "dpi": {
+    "xDpi": 200,
+    "yDpi": 200,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 7259,
+     "h": 4888,
+     "decodeMs": 118,
+     "tileMs": 6122,
+     "tiles": 150,
+     "tileBytes": 11476294,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.07,
+      "rms": 0.034
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    }
+   ],
+   "totalMs": 6251,
+   "mem": {
+    "baselineTotalMB": 762,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 943,
+    "peakLargestRendererMB": 282,
+    "samples": 126,
+    "peakBreakdownMB": [
+     "browser:202",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:112",
+     "gpu-process:87",
+     "utility:StorageService:50",
+     "renderer:71",
+     "renderer:281"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan.jpg",
+   "readMs": 9.5,
+   "bytes": 1971910,
+   "dpi": {
+    "xDpi": 200,
+    "yDpi": 200,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 7259,
+     "h": 4888,
+     "decodeMs": 120,
+     "tileMs": 6039,
+     "tiles": 150,
+     "tileBytes": 11476294,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.07,
+      "rms": 0.034
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    }
+   ],
+   "totalMs": 6171,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 941,
+    "peakLargestRendererMB": 282,
+    "samples": 124,
+    "peakBreakdownMB": [
+     "browser:201",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:113",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:282"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan.jpg",
+   "readMs": 11.800000000745058,
+   "bytes": 1971910,
+   "dpi": {
+    "xDpi": 200,
+    "yDpi": 200,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 7259,
+     "h": 4888,
+     "decodeMs": 123,
+     "tileMs": 5972,
+     "tiles": 150,
+     "tileBytes": 11476294,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.07,
+      "rms": 0.034
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    }
+   ],
+   "totalMs": 6106,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 942,
+    "peakLargestRendererMB": 281,
+    "samples": 123,
+    "peakBreakdownMB": [
+     "browser:202",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:112",
+     "gpu-process:87",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:281"
+    ]
+   }
+  }
+ ],
+ "quick-letter.jpg": [
+  {
+   "url": "/fx/quick-letter.jpg",
+   "readMs": 2.299999998882413,
+   "bytes": 191311,
+   "dpi": {
+    "xDpi": 150,
+    "yDpi": 150,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 1670,
+     "h": 1301,
+     "decodeMs": 9,
+     "tileMs": 369,
+     "tiles": 12,
+     "tileBytes": 895596,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.065,
+      "rms": 0.029
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": 150
+    }
+   ],
+   "totalMs": 381,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 797,
+    "peakLargestRendererMB": 146,
+    "samples": 8,
+    "peakBreakdownMB": [
+     "browser:192",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:87",
+     "utility:StorageService:49",
+     "renderer:72",
+     "renderer:146"
+    ]
+   }
+  },
+  {
+   "url": "/fx/quick-letter.jpg",
+   "readMs": 2.299999998882413,
+   "bytes": 191311,
+   "dpi": {
+    "xDpi": 150,
+    "yDpi": 150,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 1670,
+     "h": 1301,
+     "decodeMs": 10,
+     "tileMs": 374,
+     "tiles": 12,
+     "tileBytes": 895596,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.065,
+      "rms": 0.029
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": 150
+    }
+   ],
+   "totalMs": 387,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 795,
+    "peakLargestRendererMB": 146,
+    "samples": 9,
+    "peakBreakdownMB": [
+     "browser:192",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:85",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:146"
+    ]
+   }
+  },
+  {
+   "url": "/fx/quick-letter.jpg",
+   "readMs": 2.300000000745058,
+   "bytes": 191311,
+   "dpi": {
+    "xDpi": 150,
+    "yDpi": 150,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 1670,
+     "h": 1301,
+     "decodeMs": 9,
+     "tileMs": 370,
+     "tiles": 12,
+     "tileBytes": 895596,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.065,
+      "rms": 0.029
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": 150
+    }
+   ],
+   "totalMs": 382,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 796,
+    "peakLargestRendererMB": 146,
+    "samples": 8,
+    "peakBreakdownMB": [
+     "browser:192",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:112",
+     "gpu-process:86",
+     "utility:StorageService:48",
+     "renderer:71",
+     "renderer:146"
+    ]
+   }
+  }
+ ],
+ "plan-g4.tif": [
+  {
+   "url": "/fx/plan-g4.tif",
+   "readMs": 1.700000001117587,
+   "bytes": 87568,
+   "dpi": {
+    "xDpi": 300,
+    "yDpi": 300,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 1,
+   "metaMs": 0.40000000037252903,
+   "pages": [
+    {
+     "w": 10949,
+     "h": 7425,
+     "decodeMs": 449,
+     "toRGBAms": 319,
+     "bitmapMs": 267,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       300,
+       1
+      ],
+      2
+     ],
+     "tileMs": 719,
+     "tiles": 330,
+     "tileBytes": 456306,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.454,
+      "rms": 0.195
+     },
+     "truthDpi": 300,
+     "truthDpiMetadata": 300
+    }
+   ],
+   "totalMs": 1768,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 1437,
+    "peakLargestRendererMB": 787,
+    "samples": 36,
+    "peakBreakdownMB": [
+     "browser:192",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:87",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:786"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan-g4.tif",
+   "readMs": 2,
+   "bytes": 87568,
+   "dpi": {
+    "xDpi": 300,
+    "yDpi": 300,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 1,
+   "metaMs": 0.599999999627471,
+   "pages": [
+    {
+     "w": 10949,
+     "h": 7425,
+     "decodeMs": 447,
+     "toRGBAms": 322,
+     "bitmapMs": 288,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       300,
+       1
+      ],
+      2
+     ],
+     "tileMs": 721,
+     "tiles": 330,
+     "tileBytes": 456306,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.454,
+      "rms": 0.195
+     },
+     "truthDpi": 300,
+     "truthDpiMetadata": 300
+    }
+   ],
+   "totalMs": 1792,
+   "mem": {
+    "baselineTotalMB": 761,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 1438,
+    "peakLargestRendererMB": 788,
+    "samples": 37,
+    "peakBreakdownMB": [
+     "browser:193",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:112",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:787"
+    ]
+   }
+  },
+  {
+   "url": "/fx/plan-g4.tif",
+   "readMs": 2.299999998882413,
+   "bytes": 87568,
+   "dpi": {
+    "xDpi": 300,
+    "yDpi": 300,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 1,
+   "metaMs": 0.599999999627471,
+   "pages": [
+    {
+     "w": 10949,
+     "h": 7425,
+     "decodeMs": 458,
+     "toRGBAms": 322,
+     "bitmapMs": 281,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       300,
+       1
+      ],
+      2
+     ],
+     "tileMs": 734,
+     "tiles": 330,
+     "tileBytes": 456306,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.454,
+      "rms": 0.195
+     },
+     "truthDpi": 300,
+     "truthDpiMetadata": 300
+    }
+   ],
+   "totalMs": 1808,
+   "mem": {
+    "baselineTotalMB": 761,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 1438,
+    "peakLargestRendererMB": 788,
+    "samples": 37,
+    "peakBreakdownMB": [
+     "browser:192",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:87",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:788"
+    ]
+   }
+  }
+ ],
+ "set-3-pages.tif": [
+  {
+   "url": "/fx/set-3-pages.tif",
+   "readMs": 2.200000001117587,
+   "bytes": 127954,
+   "dpi": {
+    "xDpi": 200,
+    "yDpi": 200,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 3,
+   "metaMs": 0.40000000037252903,
+   "pages": [
+    {
+     "w": 7200,
+     "h": 4800,
+     "decodeMs": 196,
+     "toRGBAms": 167,
+     "bitmapMs": 115,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 310,
+     "tiles": 150,
+     "tileBytes": 222810,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.331,
+      "rms": 0.082
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    },
+    {
+     "w": 7267,
+     "h": 4901,
+     "decodeMs": 192,
+     "toRGBAms": 133,
+     "bitmapMs": 116,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 306,
+     "tiles": 150,
+     "tileBytes": 229610,
+     "marks": {
+      "found": 76,
+      "n": 76,
+      "max": 0.791,
+      "rms": 0.247
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    },
+    {
+     "w": 4800,
+     "h": 7200,
+     "decodeMs": 171,
+     "toRGBAms": 212,
+     "bitmapMs": 109,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 295,
+     "tiles": 150,
+     "tileBytes": 217854,
+     "marks": {
+      "found": 72,
+      "n": 72,
+      "max": 0.44,
+      "rms": 0.121
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    }
+   ],
+   "totalMs": 2345,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 1445,
+    "peakLargestRendererMB": 797,
+    "samples": 48,
+    "peakBreakdownMB": [
+     "browser:190",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:797"
+    ]
+   }
+  },
+  {
+   "url": "/fx/set-3-pages.tif",
+   "readMs": 1.699999999254942,
+   "bytes": 127954,
+   "dpi": {
+    "xDpi": 200,
+    "yDpi": 200,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 3,
+   "metaMs": 0.19999999925494194,
+   "pages": [
+    {
+     "w": 7200,
+     "h": 4800,
+     "decodeMs": 186,
+     "toRGBAms": 159,
+     "bitmapMs": 99,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 304,
+     "tiles": 150,
+     "tileBytes": 222810,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.331,
+      "rms": 0.082
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    },
+    {
+     "w": 7267,
+     "h": 4901,
+     "decodeMs": 184,
+     "toRGBAms": 129,
+     "bitmapMs": 102,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 333,
+     "tiles": 150,
+     "tileBytes": 229610,
+     "marks": {
+      "found": 76,
+      "n": 76,
+      "max": 0.791,
+      "rms": 0.247
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    },
+    {
+     "w": 4800,
+     "h": 7200,
+     "decodeMs": 174,
+     "toRGBAms": 209,
+     "bitmapMs": 95,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 330,
+     "tiles": 150,
+     "tileBytes": 217854,
+     "marks": {
+      "found": 72,
+      "n": 72,
+      "max": 0.44,
+      "rms": 0.121
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    }
+   ],
+   "totalMs": 2326,
+   "mem": {
+    "baselineTotalMB": 757,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 1468,
+    "peakLargestRendererMB": 822,
+    "samples": 48,
+    "peakBreakdownMB": [
+     "browser:190",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:822"
+    ]
+   }
+  },
+  {
+   "url": "/fx/set-3-pages.tif",
+   "readMs": 1.699999999254942,
+   "bytes": 127954,
+   "dpi": {
+    "xDpi": 200,
+    "yDpi": 200,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 3,
+   "metaMs": 0.40000000037252903,
+   "pages": [
+    {
+     "w": 7200,
+     "h": 4800,
+     "decodeMs": 205,
+     "toRGBAms": 167,
+     "bitmapMs": 123,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 329,
+     "tiles": 150,
+     "tileBytes": 222810,
+     "marks": {
+      "found": 84,
+      "n": 84,
+      "max": 0.331,
+      "rms": 0.082
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    },
+    {
+     "w": 7267,
+     "h": 4901,
+     "decodeMs": 198,
+     "toRGBAms": 135,
+     "bitmapMs": 120,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 340,
+     "tiles": 150,
+     "tileBytes": 229610,
+     "marks": {
+      "found": 76,
+      "n": 76,
+      "max": 0.791,
+      "rms": 0.247
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    },
+    {
+     "w": 4800,
+     "h": 7200,
+     "decodeMs": 182,
+     "toRGBAms": 218,
+     "bitmapMs": 113,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       200,
+       1
+      ],
+      2
+     ],
+     "tileMs": 337,
+     "tiles": 150,
+     "tileBytes": 217854,
+     "marks": {
+      "found": 72,
+      "n": 72,
+      "max": 0.44,
+      "rms": 0.121
+     },
+     "truthDpi": 200,
+     "truthDpiMetadata": 200
+    }
+   ],
+   "totalMs": 2491,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 1448,
+    "peakLargestRendererMB": 801,
+    "samples": 51,
+    "peakBreakdownMB": [
+     "browser:190",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:111",
+     "gpu-process:85",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:801"
+    ]
+   }
+  }
+ ],
+ "quick-letter-g4.tif": [
+  {
+   "url": "/fx/quick-letter-g4.tif",
+   "readMs": 1.599999999627471,
+   "bytes": 9864,
+   "dpi": {
+    "xDpi": 150,
+    "yDpi": 150,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 1,
+   "metaMs": 0.2999999988824129,
+   "pages": [
+    {
+     "w": 1650,
+     "h": 1275,
+     "decodeMs": 23,
+     "toRGBAms": 14,
+     "bitmapMs": 7,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       150,
+       1
+      ],
+      2
+     ],
+     "tileMs": 24,
+     "tiles": 12,
+     "tileBytes": 23044,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.354,
+      "rms": 0.201
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": 150
+    }
+   ],
+   "totalMs": 72,
+   "mem": {
+    "baselineTotalMB": 758,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 785,
+    "peakLargestRendererMB": 145,
+    "samples": 2,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:108",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:70",
+     "renderer:145"
+    ]
+   }
+  },
+  {
+   "url": "/fx/quick-letter-g4.tif",
+   "readMs": 1.6000000014901161,
+   "bytes": 9864,
+   "dpi": {
+    "xDpi": 150,
+    "yDpi": 150,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 1,
+   "metaMs": 0.30000000074505806,
+   "pages": [
+    {
+     "w": 1650,
+     "h": 1275,
+     "decodeMs": 25,
+     "toRGBAms": 14,
+     "bitmapMs": 8,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       150,
+       1
+      ],
+      2
+     ],
+     "tileMs": 25,
+     "tiles": 12,
+     "tileBytes": 23044,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.354,
+      "rms": 0.201
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": 150
+    }
+   ],
+   "totalMs": 75,
+   "mem": {
+    "baselineTotalMB": 758,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 786,
+    "peakLargestRendererMB": 145,
+    "samples": 2,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:109",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:70",
+     "renderer:145"
+    ]
+   }
+  },
+  {
+   "url": "/fx/quick-letter-g4.tif",
+   "readMs": 1.599999999627471,
+   "bytes": 9864,
+   "dpi": {
+    "xDpi": 150,
+    "yDpi": 150,
+    "source": "tiff-tags",
+    "unit": 2
+   },
+   "tiffPages": 1,
+   "metaMs": 0.40000000037252903,
+   "pages": [
+    {
+     "w": 1650,
+     "h": 1275,
+     "decodeMs": 27,
+     "toRGBAms": 15,
+     "bitmapMs": 7,
+     "compression": 4,
+     "photometric": 0,
+     "tagDpi": [
+      [
+       150,
+       1
+      ],
+      2
+     ],
+     "tileMs": 25,
+     "tiles": 12,
+     "tileBytes": 23044,
+     "marks": {
+      "found": 49,
+      "n": 49,
+      "max": 0.354,
+      "rms": 0.201
+     },
+     "truthDpi": 150,
+     "truthDpiMetadata": 150
+    }
+   ],
+   "totalMs": 78,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 787,
+    "peakLargestRendererMB": 145,
+    "samples": 2,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:109",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:145"
+    ]
+   }
+  }
+ ],
+ "/tmp/gen/exif-only.jpg": [
+  {
+   "url": "/tmp/gen/exif-only.jpg",
+   "readMs": 1.5,
+   "bytes": 3221,
+   "dpi": {
+    "xDpi": 250,
+    "yDpi": 250,
+    "source": "exif",
+    "unit": 2
+   },
+   "pages": [
+    {
+     "w": 600,
+     "h": 400,
+     "decodeMs": 2,
+     "tileMs": 5,
+     "tiles": 2,
+     "tileBytes": 1040
+    }
+   ],
+   "totalMs": 6,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 766,
+    "peakLargestRendererMB": 125,
+    "samples": 1,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:109",
+     "gpu-process:86",
+     "utility:StorageService:48",
+     "renderer:71",
+     "renderer:125"
+    ]
+   }
+  },
+  {
+   "url": "/tmp/gen/exif-only.jpg",
+   "readMs": 1.5,
+   "bytes": 3221,
+   "dpi": {
+    "xDpi": 250,
+    "yDpi": 250,
+    "source": "exif",
+    "unit": 2
+   },
+   "pages": [
+    {
+     "w": 600,
+     "h": 400,
+     "decodeMs": 2,
+     "tileMs": 5,
+     "tiles": 2,
+     "tileBytes": 1040
+    }
+   ],
+   "totalMs": 7,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 766,
+    "peakLargestRendererMB": 124,
+    "samples": 1,
+    "peakBreakdownMB": [
+     "browser:188",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:108",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:124"
+    ]
+   }
+  },
+  {
+   "url": "/tmp/gen/exif-only.jpg",
+   "readMs": 1.699999999254942,
+   "bytes": 3221,
+   "dpi": {
+    "xDpi": 250,
+    "yDpi": 250,
+    "source": "exif",
+    "unit": 2
+   },
+   "pages": [
+    {
+     "w": 600,
+     "h": 400,
+     "decodeMs": 2,
+     "tileMs": 5,
+     "tiles": 2,
+     "tileBytes": 1040
+    }
+   ],
+   "totalMs": 6,
+   "mem": {
+    "baselineTotalMB": 759,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 765,
+    "peakLargestRendererMB": 124,
+    "samples": 1,
+    "peakBreakdownMB": [
+     "browser:188",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:109",
+     "gpu-process:85",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:124"
+    ]
+   }
+  }
+ ],
+ "/tmp/gen/jfif-dpcm.jpg": [
+  {
+   "url": "/tmp/gen/jfif-dpcm.jpg",
+   "readMs": 1.5,
+   "bytes": 3145,
+   "dpi": {
+    "xDpi": 254,
+    "yDpi": 254,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 600,
+     "h": 400,
+     "decodeMs": 2,
+     "tileMs": 5,
+     "tiles": 2,
+     "tileBytes": 1040
+    }
+   ],
+   "totalMs": 6,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 766,
+    "peakLargestRendererMB": 124,
+    "samples": 1,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:108",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:124"
+    ]
+   }
+  },
+  {
+   "url": "/tmp/gen/jfif-dpcm.jpg",
+   "readMs": 2.199999999254942,
+   "bytes": 3145,
+   "dpi": {
+    "xDpi": 254,
+    "yDpi": 254,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 600,
+     "h": 400,
+     "decodeMs": 1,
+     "tileMs": 5,
+     "tiles": 2,
+     "tileBytes": 1040
+    }
+   ],
+   "totalMs": 6,
+   "mem": {
+    "baselineTotalMB": 761,
+    "baselineRendererMB": 118,
+    "peakTotalMB": 767,
+    "peakLargestRendererMB": 124,
+    "samples": 1,
+    "peakBreakdownMB": [
+     "browser:187",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:109",
+     "gpu-process:86",
+     "utility:StorageService:49",
+     "renderer:72",
+     "renderer:124"
+    ]
+   }
+  },
+  {
+   "url": "/tmp/gen/jfif-dpcm.jpg",
+   "readMs": 1.400000000372529,
+   "bytes": 3145,
+   "dpi": {
+    "xDpi": 254,
+    "yDpi": 254,
+    "source": "jfif"
+   },
+   "pages": [
+    {
+     "w": 600,
+     "h": 400,
+     "decodeMs": 1,
+     "tileMs": 5,
+     "tiles": 2,
+     "tileBytes": 1040
+    }
+   ],
+   "totalMs": 6,
+   "mem": {
+    "baselineTotalMB": 760,
+    "baselineRendererMB": 117,
+    "peakTotalMB": 766,
+    "peakLargestRendererMB": 124,
+    "samples": 1,
+    "peakBreakdownMB": [
+     "browser:188",
+     "zygote:70",
+     "zygote:70",
+     "utility:NetworkService:108",
+     "gpu-process:87",
+     "utility:StorageService:49",
+     "renderer:71",
+     "renderer:124"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,425 @@
+[
+ {
+  "name": "dpr1-none-snap1",
+  "dpr": 1,
+  "mode": "none",
+  "snap": 1,
+  "backing": [
+   1600,
+   776
+  ],
+  "hostDevice": [
+   1600,
+   776
+  ],
+  "scale": {
+   "x": 1,
+   "y": 1
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.028
+ },
+ {
+  "name": "dpr1-round-snap1",
+  "dpr": 1,
+  "mode": "round",
+  "snap": 1,
+  "backing": [
+   1600,
+   776
+  ],
+  "hostDevice": [
+   1600,
+   776
+  ],
+  "scale": {
+   "x": 1,
+   "y": 1
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.028
+ },
+ {
+  "name": "dpr1-exact-snap1",
+  "dpr": 1,
+  "mode": "exact",
+  "snap": 1,
+  "backing": [
+   1600,
+   776
+  ],
+  "hostDevice": [
+   1600,
+   776
+  ],
+  "scale": {
+   "x": 1,
+   "y": 1
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.028
+ },
+ {
+  "name": "dpr1-exact-snap0",
+  "dpr": 1,
+  "mode": "exact",
+  "snap": 0,
+  "backing": [
+   1600,
+   776
+  ],
+  "hostDevice": [
+   1600,
+   776
+  ],
+  "scale": {
+   "x": 1,
+   "y": 1
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0131,
+  "exactShare": 0.9869,
+  "meanAbsDiff": 0.87,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.028
+ },
+ {
+  "name": "dpr1.25-none-snap1",
+  "dpr": 1.25,
+  "mode": "none",
+  "snap": 1,
+  "backing": [
+   1602,
+   778
+  ],
+  "hostDevice": [
+   2003.0,
+   972.75
+  ],
+  "scale": {
+   "x": 0.9997503592062108,
+   "y": 0.9997429809767492
+  },
+  "sheetPxPerDevicePx": 0.7998,
+  "greyShare": 0.0127,
+  "exactShare": null,
+  "meanAbsDiff": null,
+  "bestOffset": null,
+  "maskedShare": 0.031
+ },
+ {
+  "name": "dpr1.25-round-snap1",
+  "dpr": 1.25,
+  "mode": "round",
+  "snap": 1,
+  "backing": [
+   2003,
+   973
+  ],
+  "hostDevice": [
+   2003.0,
+   972.75
+  ],
+  "scale": {
+   "x": 1.2499999809550812,
+   "y": 1.2503212345634664
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.03
+ },
+ {
+  "name": "dpr1.25-exact-snap1",
+  "dpr": 1.25,
+  "mode": "exact",
+  "snap": 1,
+  "backing": [
+   2003,
+   973
+  ],
+  "hostDevice": [
+   2003.0,
+   972.75
+  ],
+  "scale": {
+   "x": 1.2499999809550812,
+   "y": 1.2503212345634664
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.03
+ },
+ {
+  "name": "dpr1.25-exact-snap0",
+  "dpr": 1.25,
+  "mode": "exact",
+  "snap": 0,
+  "backing": [
+   2003,
+   973
+  ],
+  "hostDevice": [
+   2003.0,
+   972.75
+  ],
+  "scale": {
+   "x": 1.2499999809550812,
+   "y": 1.2503212345634664
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0131,
+  "exactShare": 0.9869,
+  "meanAbsDiff": 0.74,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.03
+ },
+ {
+  "name": "dpr1.5-none-snap1",
+  "dpr": 1.5,
+  "mode": "none",
+  "snap": 1,
+  "backing": [
+   1600,
+   776
+  ],
+  "hostDevice": [
+   2400.0,
+   1164.5
+  ],
+  "scale": {
+   "x": 1,
+   "y": 0.9995705787814972
+  },
+  "sheetPxPerDevicePx": 0.6667,
+  "greyShare": 0.0136,
+  "exactShare": null,
+  "meanAbsDiff": null,
+  "bestOffset": null,
+  "maskedShare": 0.032
+ },
+ {
+  "name": "dpr1.5-round-snap1",
+  "dpr": 1.5,
+  "mode": "round",
+  "snap": 1,
+  "backing": [
+   2400,
+   1165
+  ],
+  "hostDevice": [
+   2400.0,
+   1164.5
+  ],
+  "scale": {
+   "x": 1.5,
+   "y": 1.5006439745882014
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.005,
+  "exactShare": 0.995,
+  "meanAbsDiff": 0.57,
+  "bestOffset": [
+   0,
+   -1
+  ],
+  "maskedShare": 0.033
+ },
+ {
+  "name": "dpr1.5-exact-snap1",
+  "dpr": 1.5,
+  "mode": "exact",
+  "snap": 1,
+  "backing": [
+   2400,
+   1164
+  ],
+  "hostDevice": [
+   2400.0,
+   1164.5
+  ],
+  "scale": {
+   "x": 1.5,
+   "y": 1.4993558681722459
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0014,
+  "exactShare": 0.9986,
+  "meanAbsDiff": 0.07,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.033
+ },
+ {
+  "name": "dpr1.5-exact-snap0",
+  "dpr": 1.5,
+  "mode": "exact",
+  "snap": 0,
+  "backing": [
+   2400,
+   1164
+  ],
+  "hostDevice": [
+   2400.0,
+   1164.5
+  ],
+  "scale": {
+   "x": 1.5,
+   "y": 1.4993558681722459
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0132,
+  "exactShare": 0.9868,
+  "meanAbsDiff": 0.92,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.033
+ },
+ {
+  "name": "dpr2-none-snap1",
+  "dpr": 2,
+  "mode": "none",
+  "snap": 1,
+  "backing": [
+   1600,
+   776
+  ],
+  "hostDevice": [
+   3200,
+   1552
+  ],
+  "scale": {
+   "x": 1,
+   "y": 1
+  },
+  "sheetPxPerDevicePx": 0.5,
+  "greyShare": 0.0166,
+  "exactShare": null,
+  "meanAbsDiff": null,
+  "bestOffset": null,
+  "maskedShare": 0.026
+ },
+ {
+  "name": "dpr2-round-snap1",
+  "dpr": 2,
+  "mode": "round",
+  "snap": 1,
+  "backing": [
+   3200,
+   1552
+  ],
+  "hostDevice": [
+   3200,
+   1552
+  ],
+  "scale": {
+   "x": 2,
+   "y": 2
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.032
+ },
+ {
+  "name": "dpr2-exact-snap1",
+  "dpr": 2,
+  "mode": "exact",
+  "snap": 1,
+  "backing": [
+   3200,
+   1552
+  ],
+  "hostDevice": [
+   3200,
+   1552
+  ],
+  "scale": {
+   "x": 2,
+   "y": 2
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0,
+  "exactShare": 1.0,
+  "meanAbsDiff": 0.0,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.032
+ },
+ {
+  "name": "dpr2-exact-snap0",
+  "dpr": 2,
+  "mode": "exact",
+  "snap": 0,
+  "backing": [
+   3200,
+   1552
+  ],
+  "hostDevice": [
+   3200,
+   1552
+  ],
+  "scale": {
+   "x": 2,
+   "y": 2
+  },
+  "sheetPxPerDevicePx": 1.0,
+  "greyShare": 0.0132,
+  "exactShare": 0.9868,
+  "meanAbsDiff": 0.87,
+  "bestOffset": [
+   0,
+   0
+  ],
+  "maskedShare": 0.032
+ }
+]

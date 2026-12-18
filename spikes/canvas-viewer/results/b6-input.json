@@ -1,0 +1,148 @@
+{
+ "wheel (listener passive=0)": {
+  "ok": true,
+  "zoom": [
+   0.07388888888888889,
+   0.06359675603585149
+  ],
+  "scrollY": 0,
+  "lastWheel": {
+   "deltaY": 100,
+   "deltaMode": 0,
+   "ctrl": false
+  },
+  "defaultPrevented": 1
+ },
+ "ctrl+wheel (listener passive=0)": {
+  "ok": true,
+  "ctrlWheels": 1,
+  "zoom": [
+   0.06359675603585149,
+   0.09973956744867135
+  ],
+  "visualViewportScale": 1,
+  "dpr": [
+   1,
+   1
+  ],
+  "lastWheel": {
+   "deltaY": -100,
+   "deltaMode": 0,
+   "ctrl": true
+  }
+ },
+ "pinch gesture (listener passive=0)": {
+  "ok": true,
+  "ctrlWheelsDelta": 31,
+  "zoom": [
+   0.09973956744867135,
+   0.16774129434184892
+  ],
+  "visualViewportScale": 1,
+  "lastWheel": {
+   "deltaY": -0.8425405025482178,
+   "deltaMode": 0,
+   "ctrl": true
+  },
+  "note": "expected: sheet zooms, page does not"
+ },
+ "wheel (listener passive=1)": {
+  "ok": true,
+  "zoom": [
+   0.07388888888888889,
+   0.06359675603585149
+  ],
+  "scrollY": 200,
+  "lastWheel": {
+   "deltaY": 100,
+   "deltaMode": 0,
+   "ctrl": false
+  },
+  "defaultPrevented": 0
+ },
+ "ctrl+wheel (listener passive=1)": {
+  "ok": true,
+  "ctrlWheels": 1,
+  "zoom": [
+   0.06359675603585149,
+   0.09973956744867135
+  ],
+  "visualViewportScale": 1,
+  "dpr": [
+   1,
+   1
+  ],
+  "lastWheel": {
+   "deltaY": -100,
+   "deltaMode": 0,
+   "ctrl": true
+  }
+ },
+ "pinch gesture (listener passive=1)": {
+  "ok": true,
+  "ctrlWheelsDelta": 31,
+  "zoom": [
+   0.09973956744867135,
+   0.1447106492625902
+  ],
+  "visualViewportScale": 2.000000476837158,
+  "lastWheel": {
+   "deltaY": -0.4316980242729187,
+   "deltaMode": 0,
+   "ctrl": true
+  },
+  "note": "expected: page (visual viewport) zooms instead of the sheet"
+ },
+ "pointerdown.preventDefault suppresses mousedown (so mousedown cannot cancel autoscroll)": {
+  "ok": true,
+  "mousedownSeen": 0
+ },
+ "middle-drag pans exactly": {
+  "ok": true,
+  "errCssPx": 1.3440310592866607e-13,
+  "autoscrollSuppressed": 1,
+  "bandStarted": false,
+  "note": "Windows middle-click autoscroll itself cannot occur on Linux Chromium; only preventDefault on mousedown(button 1) is verified here"
+ },
+ "pointer capture=true": {
+  "ok": true,
+  "movesOutsideReceived": 2,
+  "upReceived": 1,
+  "cyMovedSheetPx": 3789.473684210525,
+  "expectedSheetPx": 3789.4736842105262,
+  "note": ""
+ },
+ "pointer capture=false": {
+  "ok": true,
+  "movesOutsideReceived": 0,
+  "upReceived": 0,
+  "cyMovedSheetPx": 3031.578947368427,
+  "expectedSheetPx": 3789.4736842105262,
+  "note": "without capture the pan stops at the edge and the pointerup is lost: the pan stays stuck on"
+ },
+ "space+drag pans": {
+  "ok": true,
+  "movedCssPx": 100.00000000000006,
+  "bandStarted": false,
+  "keyRepeatsSeen": 2,
+  "scrollY": 0
+ },
+ "blur clears space-pan": {
+  "ok": true,
+  "cxDelta": 0,
+  "bandStarted": true
+ },
+ "coalesced pointer events under load": {
+  "ok": true,
+  "pointermoves": 4,
+  "coalesced": 61,
+  "maxCoalesced": 38,
+  "rawupdates": 5,
+  "bandEnd": [
+   600,
+   420
+  ],
+  "ms": 355,
+  "note": "pointermove is dispatched once per frame; getCoalescedEvents() returns the skipped samples; the rubber band must use the last one"
+ }
+}

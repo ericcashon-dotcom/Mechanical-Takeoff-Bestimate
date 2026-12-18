@@ -1,0 +1,33 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="1600" height="900" style="display:block"></canvas>
+<script type="module">
+// Raster cost of drawImage(ImageBitmap) for a canvas covered by 512 px tiles at scale s, per smoothing setting.
+// Time = draw + 1-pixel getImageData (forces the software raster to run now). Median and min of runs.
+const c = document.getElementById('c'); const ctx = c.getContext('2d', { alpha: false });
+let bms = [];
+window.setup = async (set) => {
+  bms = [];
+  for (let r = 4; r < 8; r++) for (let col = 4; col < 10; col++) {
+    const b = await (await fetch(`../tiles/${set}/0/${col}_${r}.png`)).blob(); bms.push(await createImageBitmap(b));
+  }
+  return bms.length;
+};
+window.bench = ({ s, sm, runs = 9 }) => {
+  const step = 512 * s; const cols = Math.ceil(1600 / step) + 1, rows = Math.ceil(900 / step) + 1;
+  const times = [];
+  for (let k = 0; k < runs; k++) {
+    const t0 = performance.now();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#777'; ctx.fillRect(0, 0, 1600, 900);
+    if (sm === 'off') ctx.imageSmoothingEnabled = false; else { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = sm; }
+    let i = 0;
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const x0 = Math.round(q * step - 7.3), y0 = Math.round(r * step - 5.1), x1 = Math.round((q + 1) * step - 7.3), y1 = Math.round((r + 1) * step - 5.1);
+      ctx.drawImage(bms[i++ % bms.length], x0, y0, x1 - x0, y1 - y0);
+    }
+    ctx.getImageData(0, 0, 1, 1);
+    times.push(performance.now() - t0);
+  }
+  times.sort((a, b) => a - b);
+  return { tiles: rows * cols, min: +times[0].toFixed(2), median: +times[times.length >> 1].toFixed(2), max: +times.at(-1).toFixed(2) };
+};
+window.ready = true;
+</script></body></html>

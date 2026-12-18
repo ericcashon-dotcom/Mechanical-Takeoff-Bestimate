@@ -1,0 +1,331 @@
+{
+ "where": "w1",
+ "block": 4096,
+ "reps": 1,
+ "runs": {
+  "plan-arch-d-g4.pdf": [
+   {
+    "steps": {
+     "init": {
+      "op": "init",
+      "version": "6.5.438",
+      "build": "0a4153349",
+      "isWorker": true,
+      "parse": "worker",
+      "renderer": false,
+      "ms": 19.200000001117587,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 758,
+       "baselineRendererMB": 117,
+       "peakTotalMB": 762,
+       "peakLargestRendererMB": 121,
+       "samples": 1,
+       "peakBreakdownMB": [
+        "browser:187",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:108",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:121"
+       ]
+      }
+     },
+     "open": {
+      "op": "open",
+      "openMs": 60.59999999962747,
+      "numPages": 1,
+      "getPageMs": 0.5,
+      "view": [
+       0,
+       0,
+       2616,
+       1764.24
+      ],
+      "rotate": 0,
+      "userUnit": 1,
+      "ms": 61.30000000074506,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 762,
+       "baselineRendererMB": 121,
+       "peakTotalMB": 786,
+       "peakLargestRendererMB": 145,
+       "samples": 2,
+       "peakBreakdownMB": [
+        "browser:187",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:108",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:145"
+       ]
+      }
+     },
+     "thumb256": {
+      "op": "fit",
+      "renderMs": 724.0999999996275,
+      "w": 256,
+      "h": 173,
+      "workerRendered": false,
+      "encodeMs": 3.5,
+      "bytes": 35274,
+      "ms": 727.6999999992549,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 786,
+       "baselineRendererMB": 145,
+       "peakTotalMB": 1729,
+       "peakLargestRendererMB": 1082,
+       "samples": 15,
+       "peakBreakdownMB": [
+        "browser:190",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:1082"
+       ]
+      }
+     },
+     "overview2048": {
+      "op": "fit",
+      "renderMs": 188.2999999988824,
+      "w": 2048,
+      "h": 1381,
+      "workerRendered": false,
+      "encodeMs": 27.300000000745058,
+      "bytes": 358204,
+      "ms": 215.89999999850988,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 1119,
+       "baselineRendererMB": 471,
+       "peakTotalMB": 1226,
+       "peakLargestRendererMB": 578,
+       "samples": 5,
+       "peakBreakdownMB": [
+        "browser:190",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:578"
+       ]
+      }
+     },
+     "region2048first": {
+      "op": "region",
+      "renderMs": 5.900000000372529,
+      "x": 4096,
+      "y": 2560,
+      "w": 2048,
+      "h": 2048,
+      "level": [
+       10900,
+       7351
+      ],
+      "workerRendered": false,
+      "ms": 6.300000000745058,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 1119,
+       "baselineRendererMB": 472,
+       "peakTotalMB": 1120,
+       "peakLargestRendererMB": 472,
+       "samples": 1,
+       "peakBreakdownMB": [
+        "browser:190",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:472"
+       ]
+      }
+     },
+     "region2048repeat": {
+      "op": "region",
+      "renderMs": 5.600000001490116,
+      "x": 4096,
+      "y": 2560,
+      "w": 2048,
+      "h": 2048,
+      "level": [
+       10900,
+       7351
+      ],
+      "workerRendered": false,
+      "ms": 6,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 1120,
+       "baselineRendererMB": 472,
+       "peakTotalMB": 1120,
+       "peakLargestRendererMB": 472,
+       "samples": 1,
+       "peakBreakdownMB": [
+        "browser:190",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:472"
+       ]
+      }
+     },
+     "tile300": {
+      "op": "tile",
+      "W": 10900,
+      "H": 7351,
+      "block": 4096,
+      "blocks": 6,
+      "tiles": 330,
+      "totalMs": 508.59999999962747,
+      "firstBlockMs": 24.09999999962747,
+      "blockRenderSumMs": 69.50000000372529,
+      "blockRenderMedianMs": 15.200000001117587,
+      "blockRenderMaxMs": 24.09999999962747,
+      "sliceEncodeSumMs": 439.0999999959022,
+      "bytes": 2531058,
+      "ms": 510.2000000011176,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 1120,
+       "baselineRendererMB": 472,
+       "peakTotalMB": 1187,
+       "peakLargestRendererMB": 537,
+       "samples": 11,
+       "peakBreakdownMB": [
+        "browser:192",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:537"
+       ]
+      }
+     },
+     "close": {
+      "op": "close",
+      "ms": 9.400000000372529,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 1126,
+       "baselineRendererMB": 474,
+       "peakTotalMB": 811,
+       "peakLargestRendererMB": 159,
+       "samples": 1,
+       "peakBreakdownMB": [
+        "browser:195",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:159"
+       ]
+      }
+     },
+     "gc": {
+      "op": "gc",
+      "gc": true,
+      "ms": 2.599999999627471,
+      "heapMB": null,
+      "mem": {
+       "baselineTotalMB": 811,
+       "baselineRendererMB": 159,
+       "peakTotalMB": 794,
+       "peakLargestRendererMB": 146,
+       "samples": 1,
+       "peakBreakdownMB": [
+        "browser:191",
+        "zygote:70",
+        "zygote:70",
+        "utility:NetworkService:112",
+        "gpu-process:86",
+        "utility:StorageService:49",
+        "renderer:71",
+        "renderer:146"
+       ]
+      }
+     }
+    },
+    "afterCloseMB": 795,
+    "console": []
+   }
+  ],
+  "plan-arch-d-g4.pdf#summary": {
+   "openMs": {
+    "n": 1,
+    "min": 60.6,
+    "median": 60.6,
+    "max": 60.6
+   },
+   "thumbMs": {
+    "n": 1,
+    "min": 724.1,
+    "median": 724.1,
+    "max": 724.1
+   },
+   "overviewMs": {
+    "n": 1,
+    "min": 188.3,
+    "median": 188.3,
+    "max": 188.3
+   },
+   "region1Ms": {
+    "n": 1,
+    "min": 5.9,
+    "median": 5.9,
+    "max": 5.9
+   },
+   "region2Ms": {
+    "n": 1,
+    "min": 5.6,
+    "median": 5.6,
+    "max": 5.6
+   },
+   "tileMs": {
+    "n": 1,
+    "min": 508.6,
+    "median": 508.6,
+    "max": 508.6
+   },
+   "peakTotalMB": {
+    "n": 1,
+    "min": 1729,
+    "median": 1729,
+    "max": 1729
+   },
+   "peakRendererMB": {
+    "n": 1,
+    "min": 1082,
+    "median": 1082,
+    "max": 1082
+   },
+   "tileBytes": 2531058,
+   "tiles": 330,
+   "level": [
+    10900,
+    7351
+   ]
+  }
+ },
+ "chromium": "158.0.8127.88"
+}

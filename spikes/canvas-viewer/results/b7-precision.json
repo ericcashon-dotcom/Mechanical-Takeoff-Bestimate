@@ -1,0 +1,182 @@
+{
+ "core": {
+  "roundTripScreen": {
+   "0": {
+    "cases": 200000,
+    "maxErrCssPx": 3.9714963575128334e-11
+   },
+   "90": {
+    "cases": 200000,
+    "maxErrCssPx": 3.592112802480685e-11
+   },
+   "180": {
+    "cases": 200000,
+    "maxErrCssPx": 3.846955803247629e-11
+   },
+   "270": {
+    "cases": 200000,
+    "maxErrCssPx": 3.912417353380957e-11
+   }
+  },
+  "roundTripSheet": {
+   "0": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 5.6492205672815136e-11
+   },
+   "90": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 5.745947821423797e-11
+   },
+   "180": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 5.729407344916182e-11
+   },
+   "270": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 6.00653330529306e-11
+   }
+  },
+  "zoomFixedPoint": {
+   "0": {
+    "cases": 200000,
+    "maxErrCssPx": 5.822364593011542e-11
+   },
+   "90": {
+    "cases": 200000,
+    "maxErrCssPx": 5.507807570766004e-11
+   },
+   "180": {
+    "cases": 200000,
+    "maxErrCssPx": 5.807421352497642e-11
+   },
+   "270": {
+    "cases": 200000,
+    "maxErrCssPx": 6.586853798877319e-11
+   }
+  },
+  "backAndForth": {
+   "0": {
+    "ops": 200000,
+    "zoomRatio": 1,
+    "dCx": -6.093614501878619e-10,
+    "dCy": -2.5038389139808714e-9,
+    "worstScreenShiftCssPx": 2.03879593969391e-10
+   },
+   "90": {
+    "ops": 200000,
+    "zoomRatio": 1.0000000000000002,
+    "dCx": 2.4283508537337184e-10,
+    "dCy": -2.270098775625229e-9,
+    "worstScreenShiftCssPx": 1.806619426269753e-10
+   },
+   "180": {
+    "ops": 200000,
+    "zoomRatio": 1,
+    "dCx": -2.2000676835887134e-9,
+    "dCy": -2.585693437140435e-9,
+    "worstScreenShiftCssPx": 2.6872028715598454e-10
+   },
+   "270": {
+    "ops": 200000,
+    "zoomRatio": 1,
+    "dCx": -1.8462742445990443e-10,
+    "dCy": 1.0968506103381515e-9,
+    "worstScreenShiftCssPx": 8.808617295352098e-11
+   }
+  }
+ },
+ "spike": {
+  "roundTripScreen": {
+   "0": {
+    "cases": 200000,
+    "maxErrCssPx": 3.9714963575128334e-11
+   },
+   "90": {
+    "cases": 200000,
+    "maxErrCssPx": 3.592112802480685e-11
+   },
+   "180": {
+    "cases": 200000,
+    "maxErrCssPx": 3.846955803247629e-11
+   },
+   "270": {
+    "cases": 200000,
+    "maxErrCssPx": 3.912417353380957e-11
+   }
+  },
+  "roundTripSheet": {
+   "0": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 5.6492205672815136e-11
+   },
+   "90": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 5.745947821423797e-11
+   },
+   "180": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 5.729407344916182e-11
+   },
+   "270": {
+    "cases": 200000,
+    "maxErrSheetPx": 8.134767913360665e-12,
+    "maxErrAsScreenPx": 6.00653330529306e-11
+   }
+  },
+  "zoomFixedPoint": {
+   "0": {
+    "cases": 200000,
+    "maxErrCssPx": 5.822364593011542e-11
+   },
+   "90": {
+    "cases": 200000,
+    "maxErrCssPx": 5.507807570766004e-11
+   },
+   "180": {
+    "cases": 200000,
+    "maxErrCssPx": 5.807421352497642e-11
+   },
+   "270": {
+    "cases": 200000,
+    "maxErrCssPx": 6.586853798877319e-11
+   }
+  },
+  "backAndForth": {
+   "0": {
+    "ops": 200000,
+    "zoomRatio": 1,
+    "dCx": -6.093614501878619e-10,
+    "dCy": -2.5038389139808714e-9,
+    "worstScreenShiftCssPx": 2.03879593969391e-10
+   },
+   "90": {
+    "ops": 200000,
+    "zoomRatio": 1.0000000000000002,
+    "dCx": 2.4283508537337184e-10,
+    "dCy": -2.270098775625229e-9,
+    "worstScreenShiftCssPx": 1.806619426269753e-10
+   },
+   "180": {
+    "ops": 200000,
+    "zoomRatio": 1,
+    "dCx": -2.2000676835887134e-9,
+    "dCy": -2.585693437140435e-9,
+    "worstScreenShiftCssPx": 2.6872028715598454e-10
+   },
+   "270": {
+    "ops": 200000,
+    "zoomRatio": 1,
+    "dCx": -1.8462742445990443e-10,
+    "dCy": 1.0968506103381515e-9,
+    "worstScreenShiftCssPx": 8.808617295352098e-11
+   }
+  }
+ }
+}

@@ -1,0 +1,90 @@
+[
+ {
+  "url": "/tmp/gen/big-256mp.png",
+  "full": {
+   "ms": 623,
+   "w": 16000,
+   "h": 16000,
+   "pixelOnLine": "0,0,0,255",
+   "pixelOffLine": "255,255,255,255"
+  },
+  "region": {
+   "ms": 656,
+   "w": 2048,
+   "h": 2048,
+   "pixelOnLine": "0,0,0,255"
+  },
+  "resized": {
+   "ms": 1007,
+   "w": 2048,
+   "h": 2048
+  },
+  "imageDecoder": {
+   "ms": 634,
+   "w": 16000,
+   "h": 16000,
+   "format": "BGRX"
+  },
+  "mem": {
+   "baselineTotalMB": 759,
+   "baselineRendererMB": 117,
+   "peakTotalMB": 2078,
+   "peakLargestRendererMB": 1428,
+   "samples": 60,
+   "peakBreakdownMB": [
+    "browser:191",
+    "zygote:70",
+    "zygote:70",
+    "utility:NetworkService:112",
+    "gpu-process:86",
+    "utility:StorageService:49",
+    "renderer:71",
+    "renderer:1428"
+   ]
+  }
+ },
+ {
+  "url": "/tmp/gen/big-276mp.png",
+  "full": {
+   "ms": 665,
+   "w": 19200,
+   "h": 14400,
+   "pixelOnLine": "0,0,0,255",
+   "pixelOffLine": "255,255,255,255"
+  },
+  "region": {
+   "ms": 693,
+   "w": 2048,
+   "h": 2048,
+   "pixelOnLine": "0,0,0,255"
+  },
+  "resized": {
+   "ms": 1075,
+   "w": 2048,
+   "h": 1536
+  },
+  "imageDecoder": {
+   "ms": 673,
+   "w": 19200,
+   "h": 14400,
+   "format": "BGRX"
+  },
+  "mem": {
+   "baselineTotalMB": 760,
+   "baselineRendererMB": 117,
+   "peakTotalMB": 2182,
+   "peakLargestRendererMB": 1532,
+   "samples": 64,
+   "peakBreakdownMB": [
+    "browser:192",
+    "zygote:70",
+    "zygote:70",
+    "utility:NetworkService:112",
+    "gpu-process:87",
+    "utility:StorageService:49",
+    "renderer:71",
+    "renderer:1532"
+   ]
+  }
+ }
+]

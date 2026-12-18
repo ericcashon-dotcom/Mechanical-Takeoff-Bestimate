@@ -1,0 +1,120 @@
+{
+ "decode": [],
+ "memory": [],
+ "cancel": [
+  {
+   "cancel": 1,
+   "rep": 0,
+   "moveMs": 4057,
+   "settledMs": 4059,
+   "req": 83,
+   "done": 74,
+   "aborted": 9,
+   "wasted": 0,
+   "blankTiles": 0,
+   "fallbackDraws": 315,
+   "tileDraws": 1138,
+   "server": {
+    "requests": 83,
+    "completed": 79,
+    "aborted": 4,
+    "bytes": 183384
+   }
+  },
+  {
+   "cancel": 1,
+   "rep": 1,
+   "moveMs": 4075,
+   "settledMs": 4077,
+   "req": 89,
+   "done": 76,
+   "aborted": 13,
+   "wasted": 0,
+   "blankTiles": 0,
+   "fallbackDraws": 352,
+   "tileDraws": 1207,
+   "server": {
+    "requests": 89,
+    "completed": 81,
+    "aborted": 8,
+    "bytes": 189963
+   }
+  },
+  {
+   "cancel": 1,
+   "rep": 2,
+   "moveMs": 4048,
+   "settledMs": 4049,
+   "req": 82,
+   "done": 70,
+   "aborted": 12,
+   "wasted": 0,
+   "blankTiles": 0,
+   "fallbackDraws": 318,
+   "tileDraws": 1107,
+   "server": {
+    "requests": 82,
+    "completed": 79,
+    "aborted": 3,
+    "bytes": 183384
+   }
+  },
+  {
+   "cancel": 0,
+   "rep": 0,
+   "moveMs": 4012,
+   "settledMs": 4014,
+   "req": 78,
+   "done": 78,
+   "aborted": 0,
+   "wasted": 12,
+   "blankTiles": 0,
+   "fallbackDraws": 291,
+   "tileDraws": 1166,
+   "server": {
+    "requests": 78,
+    "completed": 78,
+    "aborted": 0,
+    "bytes": 184185
+   }
+  },
+  {
+   "cancel": 0,
+   "rep": 1,
+   "moveMs": 4007,
+   "settledMs": 4009,
+   "req": 81,
+   "done": 81,
+   "aborted": 0,
+   "wasted": 11,
+   "blankTiles": 0,
+   "fallbackDraws": 279,
+   "tileDraws": 1163,
+   "server": {
+    "requests": 81,
+    "completed": 81,
+    "aborted": 0,
+    "bytes": 193177
+   }
+  },
+  {
+   "cancel": 0,
+   "rep": 2,
+   "moveMs": 4021,
+   "settledMs": 4023,
+   "req": 78,
+   "done": 78,
+   "aborted": 0,
+   "wasted": 10,
+   "blankTiles": 0,
+   "fallbackDraws": 284,
+   "tileDraws": 1148,
+   "server": {
+    "requests": 78,
+    "completed": 78,
+    "aborted": 0,
+    "bytes": 184185
+   }
+  }
+ ]
+}
