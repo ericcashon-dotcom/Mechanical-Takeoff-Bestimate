@@ -248,7 +248,21 @@ drawing within 1 device pixel of the pointer at scale factors 1, 1.25 and
 1.5 in the program. The golden file is `tests/golden/v1/project.json`
 (test: `tests/unit/core/golden.spec.ts`). `npm run verify`, `npm run
 test:canvas` and `npm run gate` pass on the build machine at commit time.
-Not done: anything on Windows, and the hand-over to the owner.
+
+**On Windows (2026-12-19).** The Windows workflow passed every step at commit
+f4c978e (type-check, lint, unit tests, end-to-end tests against the program
+and against the packaged program, installer and zip). It does not generate the
+fixtures, so the slice and registration specs are skipped there. One launch of
+the packaged program without the test switch timed out after 60 s in an
+earlier run (b64e278) and did not recur in the next two; cause unknown.
+
+**First try on the owner's PC (2026-12-19, as the owner reported it).** The
+installer from that run installed and started. A 35-page PDF of a real job
+loaded as sheets; Calibrate on a 38-inch dimension worked; a check line read
+correctly at 4 ft; closing and reopening kept everything. Not tried yet: ending
+the program from Task Manager and reopening, installing over an earlier
+version, and acceptance A13 on scanned (not CAD) sheets. The owner noticed
+that runs cannot yet be given a size or a system; that is Phase 2 of the spec.
 
 ## Stage 2 — Two tracks in parallel (disjoint folders)
 
