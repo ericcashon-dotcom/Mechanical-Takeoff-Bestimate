@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { built, repoRoot } from './scripts/paths.mjs';
+import { pdfjsAssetsPlugin } from './scripts/vite-pdfjs-assets.mjs';
 import { buildCsp } from './src/shared/csp.ts';
 
 const pkg = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as { version: string };
@@ -30,7 +31,9 @@ export default defineConfig({
   base: './',
   // Nothing from a public/ folder is copied; every asset is imported from the sources.
   publicDir: false,
-  plugins: [react(), cspMetaPlugin()],
+  // The pdf.js files the raster worker needs at run time (decoders, CMaps, fonts, the parse
+  // worker) are copied next to the page with their manifest (docs/ARCHITECTURE.md 8.10).
+  plugins: [react(), cspMetaPlugin(), pdfjsAssetsPlugin({ rendererDir: built.rendererDir })],
   // The version is compiled in (the same value main and preload get from scripts/build-main.mjs).
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: {
