@@ -3,11 +3,11 @@ import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { tmpDir } from '../../../scripts/paths.mjs';
 import { CURRENT_SCHEMA_VERSION, parseProjectFile, projectFolderName, serializeProjectFile } from '../../../src/core/index';
-import type { ProjectFile } from '../../../src/core/index';
+import type { ProjectDoc, ProjectFile } from '../../../src/core/index';
 import type { AtomicFs, AtomicSaveOptions } from '../../../src/main/atomicSave';
 import { Refused } from '../../../src/main/errors';
 import { createHandleTable } from '../../../src/main/handles';
-import { createLibrary, saveFailureCause, tooLargeCause } from '../../../src/main/library';
+import { caseClash, createLibrary, saveFailureCause, tooLargeCause } from '../../../src/main/library';
 import type { Library } from '../../../src/main/library';
 import type { Logger } from '../../../src/main/log';
 import { createRealPathGuard, segmentProblem } from '../../../src/main/pathGuard';
@@ -338,6 +338,65 @@ describe('project.load is the strict open', () => {
     expect(result).toEqual({ ok: false, status: 'unreadable', problem: 'its folder is no longer inside your projects folder' });
     await expect(run2.save(must(summary).handle, await readProject(path.dirname(r.root), 'elsewhere'))).rejects.toBeInstanceOf(Refused);
     expect(await snapshot(outside)).toEqual(before);
+  });
+});
+
+describe('ids that differ only in capital letters', () => {
+  const GOLDEN = path.join(__dirname, '..', '..', 'golden', 'v1', 'project.json');
+
+  it('caseClash finds two sheets or two imported files whose ids differ only in case, and nothing else', () => {
+    const doc = (sheets: string[], sources: string[]): ProjectDoc =>
+      ({ sheets: Object.fromEntries(sheets.map((id) => [id, {}])), sources: Object.fromEntries(sources.map((id) => [id, {}])) }) as unknown as ProjectDoc;
+    expect(caseClash(doc(['abcdefghjkmn', 'bbcdefghjkmn'], ['abcdefghjkmn']))).toBeNull();
+    expect(caseClash(doc(['abcdefghjkmn', 'ABCDEFGHJKMN'], []))).toBe(
+      'two sheets in it have ids that differ only in capital letters (abcdefghjkmn and ABCDEFGHJKMN), and Windows would keep them in one file',
+    );
+    expect(caseClash(doc([], ['xYz123456789', 'XyZ123456789']))).toBe(
+      'two imported files in it have ids that differ only in capital letters (xYz123456789 and XyZ123456789), and Windows would keep them in one file',
+    );
+    // A sheet and a file may share an id in any case: they live in different folders.
+    expect(caseClash(doc(['abcdefghjkmn'], ['ABCDEFGHJKMN']))).toBeNull();
+  });
+
+  it('the open refuses such a project, writes nothing, and it is not saved over; tiles are bound to open projects only', async () => {
+    const r = await rig();
+    const golden = await nodeFs.readFile(GOLDEN, 'utf8');
+    const goldenId = (JSON.parse(golden) as { doc: { id: string } }).doc.id;
+    // The golden file reads ok; the second sheet's id is made the first one's in other case.
+    const clashing = golden.split('oR5GTXj2l7kM').join('z38MhRi6JKSK');
+    const parsed = parseProjectFile(clashing);
+    expect(parsed.ok).toBe(true);
+
+    const quiet = (): void => undefined;
+    const silent: Logger = { log: quiet, debug: quiet, info: quiet, warn: quiet, error: quiet, file: '' };
+    const handles = createHandleTable();
+    const library = createLibrary({ libraryDir: r.root, appVersion: '0.1.0', log: silent, guard: createRealPathGuard(), handles, queue: createKeyedQueue() });
+    await nodeFs.mkdir(path.join(r.root, 'Clash'), { recursive: true });
+    await nodeFs.writeFile(path.join(r.root, 'Clash', 'project.json'), clashing);
+    await nodeFs.mkdir(path.join(r.root, 'Fine'), { recursive: true });
+    await nodeFs.writeFile(path.join(r.root, 'Fine', 'project.json'), golden);
+    const listed = await library.list();
+    const handleOf = (name: string): ProjectHandle => must(listed.find((p) => p.folderName === name)).handle;
+    const before = await snapshot(path.join(r.root, 'Clash'));
+
+    expect(await library.load(handleOf('Clash'))).toEqual({
+      ok: false,
+      status: 'unreadable',
+      problem: 'two sheets in it have ids that differ only in capital letters (Z38mHRI6jksk and z38MhRi6JKSK), and Windows would keep them in one file',
+    });
+    if (!parsed.ok) throw new Error('unreachable');
+    await expect(library.save(handleOf('Clash'), parsed.file)).rejects.toBeInstanceOf(Refused);
+    expect(await snapshot(path.join(r.root, 'Clash'))).toEqual(before);
+
+    // Tile calls name their project by its id: only an open project's id counts.
+    expect(handles.isOpenProject(goldenId)).toBe(false);
+    await loaded(library, handleOf('Fine'));
+    expect(handles.isOpenProject(goldenId)).toBe(true);
+    expect(handles.isOpenProject('abcdefghjkmn')).toBe(false);
+    const created = await library.create({ name: 'New', jobNumber: '' });
+    const createdId = (await readProject(r.root, 'New')).doc.id;
+    expect(handles.resolve(created)?.projectId).toBe(createdId);
+    expect(handles.isOpenProject(createdId)).toBe(true);
   });
 });
 

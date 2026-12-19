@@ -441,6 +441,7 @@ async function start(logger: Logger): Promise<void> {
       thumbs,
       closeGate: gate,
       log: logger,
+      isOpenProject: (projectId) => handles.isOpenProject(projectId),
       takeStartupNotice: () => {
         const notice = startupNotice;
         startupNotice = null;

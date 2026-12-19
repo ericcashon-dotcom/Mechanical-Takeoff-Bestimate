@@ -739,6 +739,7 @@ describe('sources.discard', () => {
       thumbs: { saveReceived: () => undefined } as never,
       closeGate: undefined as never,
       log: r.log,
+      isOpenProject: () => false,
       takeStartupNotice: () => null,
     });
     const loaded = await r.library.load(handle);

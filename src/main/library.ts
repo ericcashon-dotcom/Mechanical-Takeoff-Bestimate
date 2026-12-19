@@ -17,7 +17,7 @@
 import nodeFs from 'node:fs/promises';
 import nodePath from 'node:path';
 import { CoreError, createIdGenerator, parseProjectFile, projectFolderName, serializeProjectFile } from '../core/index';
-import type { IdGenerator, ProjectFile } from '../core/index';
+import type { IdGenerator, ProjectDoc, ProjectFile } from '../core/index';
 import { PROJECT_FILE_NAME, RESERVED_ARCHIVE_NAME, SOURCES_DIR_NAME, THUMBS_DIR_NAME } from '../shared/identity';
 import type { LoadResult, NewProjectRequest, ProjectHandle, ProjectSummary, SaveResult } from '../shared/ipc';
 import { newProjectFile } from '../shared/newProject';
@@ -66,6 +66,27 @@ export interface LibraryDeps {
    * throw): main clears the files no project file names out of sources\ and thumbs\ there.
    */
   readonly afterOpen?: (entry: ProjectEntry) => void;
+}
+
+/**
+ * Two sheet ids, or two source ids, that differ only in capital letters, in words; or null.
+ * Sheet ids name thumbnails and tile-cache folders, source ids name the stored copies, so
+ * on Windows each pair would share one file.
+ */
+export function caseClash(doc: ProjectDoc): string | null {
+  for (const [what, ids] of [
+    ['sheets', Object.keys(doc.sheets)],
+    ['imported files', Object.keys(doc.sources)],
+  ] as const) {
+    const seen = new Map<string, string>();
+    for (const id of ids) {
+      const folded = id.toLowerCase();
+      const other = seen.get(folded);
+      if (other !== undefined) return `two ${what} in it have ids that differ only in capital letters (${other} and ${id}), and Windows would keep them in one file`;
+      seen.set(folded, id);
+    }
+  }
+  return null;
 }
 
 export interface Library {
@@ -248,6 +269,7 @@ export function createLibrary(deps: LibraryDeps): Library {
         const entry = handles.issue(folderName, folderPath);
         entry.open = true;
         entry.openedAt = utcStamp(new Date(stamp));
+        entry.projectId = file.doc.id;
         log.info(`project created in folder "${folderName}"`);
         return entry.handle;
       }
@@ -272,6 +294,15 @@ export function createLibrary(deps: LibraryDeps): Library {
         log.warn(`open refused for "${entry.folderName}": ${refusal.status}: ${refusal.problem}`);
         return refusal;
       }
+      // Ids name files and folders (sources\, thumbs\, the tile cache), and Windows does not
+      // tell capital letters from small ones in a file name: two ids that differ only in
+      // case would share a file. Such a project is refused, and nothing is written.
+      const clash = caseClash(outcome.result.file.doc);
+      if (clash !== null) {
+        entry.open = false;
+        log.warn(`open refused for "${entry.folderName}": unreadable: ${clash}`);
+        return { ok: false, status: 'unreadable', problem: clash };
+      }
       // Only now that the project will open: clear temp files a crash left behind (older than 60 s).
       const removed = await removeStaleTempFiles(nodePath.join(entry.folderPath, PROJECT_FILE_NAME));
       // The same for the temp copies in sources\ and thumbs\ (8.9 step 1), each folder behind the path guard.
@@ -283,6 +314,7 @@ export function createLibrary(deps: LibraryDeps): Library {
       if (removed.length > 0) log.info(`removed ${String(removed.length)} stale temp file(s) in "${entry.folderName}"`);
       entry.open = true;
       entry.openedAt = utcStamp(now());
+      entry.projectId = outcome.result.file.doc.id;
       deps.afterOpen?.(entry);
       const { file, migratedFrom } = outcome.result;
       return { ok: true, file, openedFrom: 'project', ...(migratedFrom !== undefined ? { migratedFrom } : {}) };

@@ -15,7 +15,8 @@
  */
 import type { ProjectFile } from '../core/index';
 import { IPC, IPC_NAMES, memberOf } from '../shared/ipc';
-import type { AppInfo, IpcContract, IpcName, IpcReply, StartupNotice } from '../shared/ipc';
+import type { AppInfo, IpcContract, IpcName, IpcReply, StartupNotice, TileKey, TileSetKey } from '../shared/ipc';
+import { REFUSAL_TILES_NOT_OPEN } from '../shared/refusals';
 import {
   MAX_THUMB_BYTES,
   MAX_TILE_BYTES,
@@ -56,6 +57,8 @@ export interface IpcDeps {
   readonly thumbs: ThumbStore;
   readonly closeGate: CloseGate;
   readonly log: Logger;
+  /** True when a project with this id was created or opened in this run (tile calls are bound to it). */
+  isOpenProject(projectId: string): boolean;
   /** Returns the notice main set when it reloaded the window after a crash, and clears it. */
   takeStartupNotice(): StartupNotice;
 }
@@ -76,6 +79,15 @@ function arity(args: readonly unknown[], min: number, max = min): void {
 
 export function createHandlers(deps: IpcDeps): HandlerTable {
   const { library, sources, tiles, thumbs, closeGate, log } = deps;
+  /** A tile set of a project the page has open: the page cannot reach any other project's cache. */
+  const openSet = (key: TileSetKey): TileSetKey => {
+    if (!deps.isOpenProject(key.projectId)) throw new Refused(REFUSAL_TILES_NOT_OPEN);
+    return key;
+  };
+  const openTile = (key: TileKey): TileKey => {
+    openSet(key.set);
+    return key;
+  };
   /** A member built in a later stage: its arguments are still checked first, then it says so. */
   const later = (name: IpcName): never => {
     throw new NotImplementedInThisStage(memberOf(name));
@@ -151,29 +163,29 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
 
     tilesIndex: (args) => {
       arity(args, 1);
-      return tiles.index(need(checkTileSetKey(args[0])));
+      return tiles.index(openSet(need(checkTileSetKey(args[0]))));
     },
     tilesRead: (args) => {
       arity(args, 1);
-      return tiles.read(need(checkTileKey(args[0])));
+      return tiles.read(openTile(need(checkTileKey(args[0]))));
     },
     tilesWrite: (args) => {
       arity(args, 2);
-      const key = need(checkTileKey(args[0]));
+      const key = openTile(need(checkTileKey(args[0])));
       return tiles.write(key, need(checkBytes(args[1], MAX_TILE_BYTES, 'the tile')));
     },
     tilesClear: (args) => {
       arity(args, 1);
-      return tiles.clear(need(checkTileSetKey(args[0])));
+      return tiles.clear(openSet(need(checkTileSetKey(args[0]))));
     },
     tilesRetain: (args) => {
       arity(args, 1);
-      need(checkTileSetKey(args[0]));
+      openSet(need(checkTileSetKey(args[0])));
       return later('tilesRetain');
     },
     tilesRelease: (args) => {
       arity(args, 1);
-      need(checkTileSetKey(args[0]));
+      openSet(need(checkTileSetKey(args[0])));
       return later('tilesRelease');
     },
 

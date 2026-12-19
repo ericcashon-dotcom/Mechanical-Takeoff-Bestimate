@@ -5,6 +5,7 @@ import type { IpcDeps } from '../../../src/main/ipcHandlers';
 import type { Library } from '../../../src/main/library';
 import type { Logger } from '../../../src/main/log';
 import { IPC, IPC_NAMES, memberOf } from '../../../src/shared/ipc';
+import { REFUSAL_TILES_NOT_OPEN } from '../../../src/shared/refusals';
 import type { AppInfo, CloseAnswer, IpcName, IpcReply, ProjectHandle, StartupNotice } from '../../../src/shared/ipc';
 
 /**
@@ -123,6 +124,8 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
     library,
     ...stores,
     log,
+    // The rig's one open project is ID.
+    isOpenProject: (projectId) => projectId === ID,
     takeStartupNotice: () => {
       const notice = self.notice;
       self.notice = null;
@@ -231,6 +234,20 @@ describe('the calls built in this stage', () => {
     const r = rig({ save: () => Promise.resolve({ ok: false, kind: 'failed', cause: 'disk full' } as const) });
     await expect(r.invoke('projectSave', HANDLE, { doc: 1 })).resolves.toEqual({ kind: 'value', value: { ok: false, kind: 'failed', cause: 'disk full' } });
     expect(r.libraryCalls).toEqual([['sources.saveReceived', HANDLE, { doc: 1 }], ['thumbs.saveReceived', HANDLE, { doc: 1 }]]);
+  });
+
+  it('tile calls are served only for a project created or opened in this run; any other id is refused before the store', async () => {
+    const r = rig();
+    const other = { ...SET, projectId: 'ABCDEFGHJKMN' };
+    const refused = { kind: 'error', error: { code: 'refused', message: `Refused: ${REFUSAL_TILES_NOT_OPEN}.` } };
+    await expect(r.invoke('tilesIndex', other)).resolves.toEqual(refused);
+    await expect(r.invoke('tilesRead', { set: other, name: '0/0_0.webp' })).resolves.toEqual(refused);
+    await expect(r.invoke('tilesWrite', { set: other, name: '0/0_0.webp' }, new ArrayBuffer(8))).resolves.toEqual(refused);
+    await expect(r.invoke('tilesClear', other)).resolves.toEqual(refused);
+    await expect(r.invoke('tilesRetain', other)).resolves.toEqual(refused);
+    await expect(r.invoke('tilesRelease', other)).resolves.toEqual(refused);
+    expect(r.libraryCalls).toEqual([]);
+    expect(r.lines.filter((l) => l.includes(REFUSAL_TILES_NOT_OPEN))).toHaveLength(6);
   });
 
   it('the sources, tiles and thumbs calls reach their store with checked arguments', async () => {

@@ -28,6 +28,12 @@ export interface ProjectEntry {
    * a later one never writes over an earlier one.
    */
   openedAt: string | null;
+  /**
+   * The id of the project in the folder (`doc.id`), once this run created or opened it.
+   * Tile calls name their project by this id; main serves them only for a project that is
+   * open (section 12 rule 8: the page cannot reach the cache of a project it has not opened).
+   */
+  projectId: string | null;
 }
 
 export interface HandleTable {
@@ -36,6 +42,8 @@ export interface HandleTable {
   /** The entry of a handle main issued in this run, or null. Never throws. */
   resolve(handle: unknown): ProjectEntry | null;
   readonly size: number;
+  /** True when a project with this id was created or opened in this run, and is still open. */
+  isOpenProject(projectId: string): boolean;
 }
 
 export function createHandleTable(randomHex: () => string = () => randomBytes(16).toString('hex')): HandleTable {
@@ -50,7 +58,7 @@ export function createHandleTable(randomHex: () => string = () => randomBytes(16
         handle = `ph_${randomHex()}`;
       } while (byHandle.has(handle));
       if (!PROJECT_HANDLE_FORM.test(handle)) throw new Error('handle generator produced a malformed handle');
-      const entry: ProjectEntry = { handle: handle as ProjectHandle, folderName, folderPath, open: false, openedAt: null };
+      const entry: ProjectEntry = { handle: handle as ProjectHandle, folderName, folderPath, open: false, openedAt: null, projectId: null };
       byHandle.set(handle, entry);
       byFolder.set(folderPath, entry);
       return entry;
@@ -61,6 +69,10 @@ export function createHandleTable(randomHex: () => string = () => randomBytes(16
     },
     get size() {
       return byHandle.size;
+    },
+    isOpenProject(projectId) {
+      for (const entry of byHandle.values()) if (entry.open && entry.projectId === projectId) return true;
+      return false;
     },
   };
 }

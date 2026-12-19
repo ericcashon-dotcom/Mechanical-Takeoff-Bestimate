@@ -361,7 +361,11 @@ test('names that would leave their folder are refused before anything is touched
   if (listed.kind !== 'value') throw new Error('library.list failed');
   const handle = listed.value[0]?.handle ?? '';
   const id = 'abcdefghjkmn';
-  const set = { projectId: id, sheetId: id, recipeId: '0123456789abcdef' };
+  // Tile calls are served only for a project that is open, so the open project's id is used:
+  // each tile call below is refused for its own fault, not for naming another project.
+  const projectId = await app.page.evaluate(() => window.__ptk?.document()?.id ?? '');
+  expect(projectId).toMatch(/^[0-9A-Za-z]{12}$/);
+  const set = { projectId, sheetId: id, recipeId: '0123456789abcdef' };
   const bytes = { __bytes: 8 };
   const outside = path.join(storage.root, 'outside.txt');
   const before = { library: snapshot(storage.libraryDir), cache: snapshot(storage.cacheDir) };
@@ -389,6 +393,9 @@ test('names that would leave their folder are refused before anything is touched
     ['tilesWrite', [{ set: { ...set, recipeId: '../../../../x' }, name: '0/0_0.webp' }, bytes]],
     ['tilesWrite', [{ set: { ...set, projectId: '..' }, name: '0/0_0.webp' }, bytes]],
     ['tilesIndex', [{ ...set, sheetId: 'CON' }]],
+    // A well-formed id of a project that is not open: its cache is not the page's to touch.
+    ['tilesWrite', [{ set: { ...set, projectId: id }, name: '0/0_0.webp' }, bytes]],
+    ['tilesIndex', [{ ...set, projectId: id }]],
     ['tilesClear', [{ ...set, extra: 1 }]],
     ['tilesRetain', [storage.cacheDir]],
     ['libraryReveal', [outside]],
