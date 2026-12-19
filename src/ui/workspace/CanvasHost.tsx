@@ -53,6 +53,11 @@ export function CanvasHost(props: CanvasHostProps): ReactNode {
           className="ptk-canvas-host__stage"
           data-testid="canvas-stage"
           onPointerDownCapture={(event) => {
+            // A press on the drawing takes the keyboard away from a button or a field elsewhere,
+            // whatever the canvas does with the press itself: Enter after it finishes the run,
+            // it does not press the tool button that was clicked before.
+            const holder = document.activeElement;
+            if (holder instanceof HTMLElement && holder !== document.body && !event.currentTarget.contains(holder)) holder.blur();
             if (event.button === 0) props.onPress();
           }}
         />

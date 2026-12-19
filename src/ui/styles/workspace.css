@@ -216,25 +216,31 @@
   color: var(--ptk-muted);
   font-size: var(--ptk-font-size-small);
 }
+/* A sheet name may take two lines, so that "… p. 1" and "… p. 2" of one long file name can be told apart. */
 .ptk-sheet__placeholder-name {
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .ptk-sheet__line {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--ptk-space-1);
   min-width: 0;
 }
 .ptk-sheet__name {
-  flex: 1;
-  min-width: 0;
+  display: -webkit-box;
+  max-width: 100%;
   font-weight: 600;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .ptk-sheet__mark {
   display: inline-flex;

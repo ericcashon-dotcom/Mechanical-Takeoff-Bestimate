@@ -376,5 +376,32 @@ Added in Stage 1b (the bare slice, data track): `save-status` carries
 file input that plays main's Add files dialog on the browser backend only
 (tests and previews; it is never in the program).
 
+Added in Stage 1b (the bare slice, the screens without the canvas):
+
+- `workspace` carries `data-current-sheet` (the id of the sheet on screen;
+  empty when there is none) and `data-tool` (`calibrate` or `draw`).
+- `canvas-stage` is the empty element inside `canvas-host` that the canvas is
+  mounted in. It is there only while the project has a sheet; without one
+  `canvas-host` holds `drop-zone` and `add-files`.
+- `status-zoom` (+ `data-zoom`, the unrounded zoom) is the zoom percent in the
+  status bar, where the bare slice shows it. `zoom-percent` stays reserved
+  for the control in the top bar, which is later in Phase 1.
+- `tool-calibrate` and `tool-draw` carry `aria-pressed`; a tool that cannot be
+  chosen carries `aria-disabled="true"` and is still clickable, so that the
+  click can say why.
+- `scale-chip` carries `data-calibrated` (`true` or `false`) and `data-flash`
+  (a count that goes up each time Draw is refused for want of a scale).
+- Inside a `sheet-item`: `sheet-thumb` (the thumbnail image),
+  `sheet-placeholder` (what stands in for it) and `sheet-scale-mark`. The
+  current item carries `aria-current="true"`.
+- Inside a `notice`: `notice-text` (the words) and `notice-action` (the link,
+  such as Undo after Set scale). `notice` carries `data-kind` (`info` or
+  `error`).
+- `cal-parse-echo` carries `data-state` (`empty`, `ok` or `refused`) and, when
+  the text can be read, `data-feet` (the unrounded feet). `cal-impact`
+  carries `data-run-count`, `data-before-ft` and, when the typed distance can
+  be read, `data-after-ft` and `data-change-pct`. `cal-zoom-warning` carries
+  `data-estimated-error-pct`.
+
 Numeric `data-*` attributes carry the **unrounded** value so tests can check
 accuracy without parsing display text.

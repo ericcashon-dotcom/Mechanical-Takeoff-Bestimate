@@ -400,6 +400,94 @@ src/app/importer.ts     the seam "Add files…" calls (the shape of raster's imp
   `copyCrashChild.ts` there is the child process of the kill-during-the-copy
   test.
 
+## The workspace screens and the canvas seam (bare slice)
+
+The screens of the slice are built without the canvas. What connects them to
+it is one module and one interface.
+
+```
+src/app/workspace.ts        the workspace session of one open project, and CanvasPort
+src/app/standInImporter.ts  tests only: Add files… without a rasterizer
+src/ui/workspace/           TopBar, ToolBar, ScaleChip, CanvasHost, StatusBar,
+                            CalibrateDialog (+ calibrateWords.ts, its words), keys.ts
+src/ui/rail/                SheetRail, SheetItem
+```
+
+- **The workspace session** (`screen.workspace` while a project is open;
+  made and disposed of by `src/app/session.ts`) holds the document as it is
+  now, the current sheet, the active tool and its step, the status bar's
+  sentence, the save state, the import progress, the zoom the canvas last
+  reported, the calibration whose distance is being asked for, and the
+  thumbnails. Components read it with `useWorkspaceState(workspace)` and
+  call its methods from event handlers; no component calls the platform or
+  the document store from its body.
+- **Sheet rules** (`docs/ARCHITECTURE.md` section 6, "Keeping the session in
+  step"). Every change of current sheet goes one way: the tool's `cancel()`,
+  then the sheet with its saved view (step 5). When the sheet on screen no
+  longer exists after a command, an undo or a redo, the sheet now at its old
+  position becomes current, else the one before, else none (step 1). A saved
+  current sheet that does not resolve at open falls back to the first sheet
+  (step 4). Draw gives way to Calibrate on a sheet without a scale.
+- **Connecting the canvas.** The canvas side implements `CanvasPort`
+  (`hostChanged`, `sheetChanged`, `documentChanged`, `toolChanged`,
+  `cancelTool`, `toolKeyDown`) and is connected once, in `src/app/main.tsx`:
+
+  ```ts
+  session.setCanvasConnector((workspace) => {
+    const detach = workspace.attachCanvas(port); // port: CanvasPort
+    return () => { detach(); /* destroy the engine */ };
+  });
+  ```
+
+  The connector runs for every project that is opened and its return value
+  when the project is left. The order of the calls on the port is written on
+  `CanvasPort`. The element to mount in is the one `hostChanged` hands over
+  (`data-testid="canvas-stage"`); React never puts anything inside it. The
+  canvas calls back with `workspace.viewChanged(view)` (the engine's `view`
+  event; kept and saved with the project), `workspace.setToolStep('next' |
+  'first')` (the status bar's sentence follows), and
+  `workspace.requestCalibration({ a, b, aZoom, bZoom })` when the Calibrate
+  tool has its two points (the dialog opens; Set scale dispatches
+  `setCalibration`, shows the notice with Undo and makes Draw the tool;
+  Cancel calls `cancelTool()`). A thumbnail written after its sheet was
+  imported is read again with `workspace.refreshThumbnail(sheetId)`.
+- **Keys.** `registerWorkspaceKeys(workspace)` (`src/ui/workspace/keys.ts`)
+  registers C, D, Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Enter, Escape, Backspace and
+  Space through `registerShortcut`. Each is offered to the canvas side first
+  (`CanvasPort.toolKeyDown`: the active tool's `onKeyDown`, and for Space the
+  engine's own pan-while-held, with its auto-repeats); only when it is not
+  used there does the workspace act (tool letters, undo, redo; Enter, Escape,
+  Backspace and Space do nothing by themselves). No `keyup` goes through the
+  gate: the engine watches `keyup` and the window's `blur` itself to end the
+  Space pan. The gate has one
+  more rule since this stage: Enter or Space on a button, and Enter on a
+  link, belong to that control and are never a shortcut as well
+  (`isControlsOwnKey`). A press on the canvas stage takes the keyboard away
+  from whatever had it, so Enter after a click on the drawing is the tool's.
+- **The Calibrate distance dialog** (`CalibrateDialog`) is a plain component:
+  the two points and their zooms, the document and the sheet id as props;
+  `onSetScale({ distanceFt, enteredText })` and `onCancel()` as callbacks. It
+  reads the typed text with the core's `parseFeetInches` on every keystroke
+  and shows the core's `normalized` text; the notes come from
+  `calibrationPrecision`, the totals from `calibrationImpact`. It never
+  shows decimal feet.
+- **In tests.** `__ptk.useStandInImporter(script)` makes Add files… do the
+  real copy and then add sheets with no drawing behind them (pages per file
+  name, files to refuse and with which outcome, `hold` to stop before each
+  page until `__ptk.releaseImport()`, thumbnails or none). Switching it on
+  also disconnects the canvas, because such a sheet has nothing a canvas
+  could show; `__ptk.workspace.detachCanvas()` does that alone, and a test
+  that restarts the program calls it (`withoutCanvas(app)`) before it opens
+  a project that holds stand-in sheets.
+  `__ptk.workspace` is the canvas side by hand: `state()`,
+  `requestCalibration(points)`, `viewChanged(view)`, `setToolStep(step)`,
+  `drawRun(points)` (dispatches `createRun` on the current sheet),
+  `attachProbe(handledKeys)` and `probeEvents()` (a stand-in `CanvasPort`
+  that writes down what it is told). `__ptk.failBrowserSaves(cause | null)`
+  makes saves fail on the browser backend. The helpers are in
+  `tests/e2e/support/workspace.ts`; `expectFeetAndInchesOnly(text)` there is
+  the check every length read from the screen goes through.
+
 ## The Windows workflow
 
 `.github/workflows/windows.yml` runs on every push to `main` and on request,

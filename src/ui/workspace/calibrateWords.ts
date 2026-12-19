@@ -8,7 +8,7 @@
  * `sheetTotalFt`. Nothing in this file converts or measures, and no length is ever written
  * in decimal feet (owner decision OD1).
  */
-import { calibrationImpact, calibrationPrecision, formatFeetInches, parseFeetInches, sheetTotalFt } from '../../core/index';
+import { CoreError, calibrationImpact, calibrationPrecision, formatFeetInches, parseFeetInches, sheetTotalFt } from '../../core/index';
 import type { Calibration, Id, Point, ProjectDoc } from '../../core/index';
 
 /** The two clicks as the dialog gets them. */
@@ -46,6 +46,8 @@ function candidate(clicks: CalibrationClicks, distanceFt: number): Calibration {
 
 export const SHORT_BASELINE_NOTE = 'Short baseline — small click errors are magnified. A longer dimension gives a better scale.';
 export const POINTS_UNUSABLE = 'These two points cannot be used: they are too close together. Cancel and click two points farther apart.';
+/** For two clicks that did not arrive as usable numbers (a fault of the program, not of the clicks). */
+export const CLICKS_UNUSABLE = 'These two points cannot be used. Cancel and click the two points again.';
 export const DISTANCE_UNUSABLE = 'This distance cannot be used with these two points.';
 
 /** "…can change every length by about 0.9 %." with the estimate to one decimal. */
@@ -66,9 +68,12 @@ export function precisionNote(clicks: CalibrationClicks): PrecisionNote {
     if (precision.warning === 'zoomed-out') return { kind: 'zoomed-out', text: zoomNote(precision.estimatedErrorPct), estimatedErrorPct: precision.estimatedErrorPct };
     if (precision.warning === 'short-baseline') return { kind: 'short-baseline', text: SHORT_BASELINE_NOTE };
     return { kind: 'none' };
-  } catch {
-    // Points closer than a pixel, or numbers that are not finite: no scale can come of them.
-    return { kind: 'unusable', text: POINTS_UNUSABLE };
+  } catch (err) {
+    // No scale can come of these clicks. Points closer than a pixel are said to be too close;
+    // anything else (a coordinate or a zoom that is not a usable number) is not blamed on
+    // the distance between them.
+    const tooClose = err instanceof CoreError && err.code === 'DEGENERATE_CALIBRATION';
+    return { kind: 'unusable', text: tooClose ? POINTS_UNUSABLE : CLICKS_UNUSABLE };
   }
 }
 

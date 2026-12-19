@@ -58,6 +58,8 @@ export interface PtkTestHook {
   /**
    * Makes "Add files…" use the stand-in import: the real copy, then made-up sheets with no
    * drawing behind them. For the tests of the workspace screens without the rasterizer.
+   * It also disconnects the canvas (`workspace.detachCanvas()`): a stand-in sheet has no
+   * drawing a canvas could show.
    */
   useStandInImporter(script: StandInImportScript): void;
   /** Lets a held stand-in import go on by one page. */
@@ -102,8 +104,8 @@ export interface StandInImportScript {
   >;
   /** Wait for `releaseImport()` before each page is finished. */
   readonly hold?: boolean;
-  /** Write a thumbnail for each sheet. */
-  readonly thumbnails?: boolean;
+  /** Write a thumbnail for each sheet (true), or for the sheets of the files of these names. */
+  readonly thumbnails?: boolean | readonly string[];
 }
 
 /** Facts about the workspace session (src/app/workspace.ts). */
@@ -142,6 +144,12 @@ export interface WorkspaceTestHook {
    * used, as `KeyboardEvent.key`.
    */
   attachProbe(handledKeys?: readonly string[]): void;
+  /**
+   * Disconnects the canvas, whichever is connected (the program's own or the stand-in), from
+   * the open workspace and from every workspace that opens after it, until the program is
+   * started again. For tests of the screens on sheets that have no drawing behind them.
+   */
+  detachCanvas(): void;
   /**
    * What the stand-in was told so far, in order: `host:on`, `host:off`,
    * `sheet:<id or none>:<fit or zoom@cx,cy>`, `document`, `tool:<id>`, `cancel`,

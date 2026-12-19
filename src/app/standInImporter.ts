@@ -25,8 +25,8 @@ export interface StandInScript {
   readonly refuse?: Readonly<Record<string, { readonly outcome: NotAddedOutcome['outcome']; readonly message: string }>>;
   /** Wait for `release()` before each page is finished, so that a test can read the progress line. */
   readonly hold?: boolean;
-  /** Write a thumbnail for each sheet. */
-  readonly thumbnails?: boolean;
+  /** Write a thumbnail for each sheet (true), or for the sheets of the files of these names. */
+  readonly thumbnails?: boolean | readonly string[];
 }
 
 export interface StandInImporter extends FileImporter {
@@ -113,15 +113,18 @@ export function createStandInImporter(
         const sheets: NewSheet[] = [];
         let stopped = false;
         for (let page = 1; page <= pageCount; page++) {
+          // Held before the progress is reported, so that whoever sees the line can release it.
+          const released = held();
           progress(page, pageCount);
-          await held();
+          await released;
           if (aborted()) {
             stopped = true;
             break;
           }
           const sheetId: Id = ids();
           const name = standInSheetName(picked.name, page, pageCount);
-          if (script.thumbnails === true && deps.thumbnail !== undefined) await platform.thumbs.write(project, sheetId, await deps.thumbnail(name));
+          const wanted = script.thumbnails === true || (Array.isArray(script.thumbnails) && script.thumbnails.includes(picked.name));
+          if (wanted && deps.thumbnail !== undefined) await platform.thumbs.write(project, sheetId, await deps.thumbnail(name));
           sheets.push({ id: sheetId, name, source: { sourceId, pageIndex: page - 1 }, raster: STAND_IN_RASTER });
         }
         if (stopped) {

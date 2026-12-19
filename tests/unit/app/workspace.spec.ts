@@ -127,7 +127,7 @@ async function open(prepare: (doc: ProjectDoc) => ProjectDoc = (d) => d, view: P
 /** A new document with the given commands applied, by a store of its own. */
 function withCommands(...commands: ReturnType<typeof importA>[]): (doc: ProjectDoc) => ProjectDoc {
   return (doc) => {
-    const store = createDocStore(structuredClone(doc) as ProjectDoc);
+    const store = createDocStore(structuredClone<ProjectDoc>(doc));
     for (const command of commands) store.dispatch(command);
     return store.getState();
   };

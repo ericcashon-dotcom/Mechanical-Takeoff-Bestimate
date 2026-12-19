@@ -8,6 +8,12 @@
  * segment; these are the tool's own business. Only when the tool did not use the key does
  * the workspace act on it: C and D choose a tool, Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z
  * redo.
+ *
+ * Space goes the same way, for the canvas itself: holding it pans with the left button in
+ * any tool, and "the Space rule follows the same focus test" (section 9.11), so the canvas
+ * learns of the press only from here. It is handed on as it came, auto-repeats included
+ * (`event.repeat`). Letting go needs no rule: the canvas watches `keyup` and the window's
+ * `blur` itself.
  */
 import type { ToolId, WorkspaceSession } from '../../app/context';
 import { registerShortcut } from '../common/shortcuts';
@@ -37,6 +43,8 @@ export function registerWorkspaceKeys(workspace: WorkspaceSession): () => void {
   on({ key: 'Enter' }, null);
   on({ key: 'Escape' }, null);
   on({ key: 'Backspace' }, null);
+  // The canvas's own key: pan while it is held (section 9.11).
+  on({ key: ' ' }, null);
 
   return () => {
     for (const remove of removers) remove();

@@ -63,7 +63,9 @@ function NoticeView(props: { notice: NoticeItem; onDismiss: (id: number) => void
           <WarningIcon />
         </span>
       ) : null}
-      <span className="ptk-notice__text">{notice.text}</span>
+      <span className="ptk-notice__text" data-testid="notice-text">
+        {notice.text}
+      </span>
       {notice.action !== undefined ? (
         <button type="button" className="ptk-notice__action" data-testid="notice-action" onClick={notice.action.run}>
           {notice.action.label}

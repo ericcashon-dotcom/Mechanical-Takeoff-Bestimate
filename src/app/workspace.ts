@@ -132,7 +132,11 @@ export interface CanvasPort {
   cancelTool(): void;
   /**
    * A key that passed the one shortcut gate (src/ui/common/shortcuts.ts), offered to the
-   * active tool's `onKeyDown` before the workspace acts on it. True = the tool used it.
+   * canvas side before the workspace acts on it. True = it was used, and the workspace does
+   * nothing more with it. The keys that arrive are C, D, Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z,
+   * Enter, Escape, Backspace and Space (src/ui/workspace/keys.ts). All but Space are for
+   * the active tool's `onKeyDown`; Space is the canvas's own (pan while it is held, section
+   * 9.11) and arrives with its auto-repeats. No `keyup` comes through here.
    */
   toolKeyDown(event: KeyboardEvent): boolean;
 }
@@ -161,7 +165,7 @@ export interface WorkspaceSession {
   /** Ctrl+Z / Ctrl+Y. False when there was nothing to undo or redo. */
   undo(): boolean;
   redo(): boolean;
-  /** Offers a key to the active tool. True = the tool used it. */
+  /** Offers a key to the canvas side (`CanvasPort.toolKeyDown`). True = it was used. */
   toolKey(event: KeyboardEvent): boolean;
   /** The canvas host element appeared (or went: null). Called by the CanvasHost component. */
   setCanvasHost(host: HTMLElement | null): void;
@@ -491,7 +495,7 @@ export function createWorkspaceSession(options: WorkspaceOptions): WorkspaceSess
           label: 'Undo',
           run: () => {
             // Only the calibration itself is ever taken back by this link.
-            const mine = !disposed;
+            const mine = !disposed && store.revision === revision;
             dropScaleNotice();
             if (mine) undoOrRedo('undo');
           },

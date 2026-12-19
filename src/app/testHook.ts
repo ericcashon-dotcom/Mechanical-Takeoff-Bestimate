@@ -156,6 +156,8 @@ export function installTestHook(deps: TestHookDeps): PtkTestHook {
     useStandInImporter(script) {
       standIn = createStandInImporter(platform, script, { thumbnail: thumbnailPng });
       session.setImporter(standIn);
+      // A stand-in sheet has no drawing behind it: no canvas is asked to show it.
+      session.setCanvasConnector(null);
     },
     releaseImport() {
       standIn?.release();
@@ -215,6 +217,9 @@ export function installTestHook(deps: TestHookDeps): PtkTestHook {
         };
         // Every workspace that opens from now on, and the one that is open, gets the stand-in.
         session.setCanvasConnector((workspace) => workspace.attachCanvas(port));
+      },
+      detachCanvas() {
+        session.setCanvasConnector(null);
       },
       probeEvents: () => [...probeEvents],
     },
