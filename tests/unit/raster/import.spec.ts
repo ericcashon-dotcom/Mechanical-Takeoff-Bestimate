@@ -262,7 +262,7 @@ describe('one file (8.9)', () => {
 
 describe('what is refused, with its message, and with the copy removed (8.9)', () => {
   const cases: { what: string; file: FakeFile; selfTest?: SelfTestResult; outcome: string; message: string | RegExp; discards: boolean; asksWorker: boolean }[] = [
-    { what: 'main refuses the type before copying', file: { add: { ok: false, reason: 'unsupported', detail: 'not a PDF' } }, outcome: 'unsupported', message: 'This version can only add PDF files.', discards: false, asksWorker: false },
+    { what: 'main refuses a file called .pdf before copying: it is damaged or not a PDF', file: { add: { ok: false, reason: 'unsupported', detail: 'not a PDF' } }, outcome: 'damaged', message: 'This file is damaged or is not a PDF, so it could not be added.', discards: false, asksWorker: false },
     { what: 'the copy fails', file: { add: { ok: false, reason: 'could-not-copy', detail: 'The disk is full.' } }, outcome: 'could-not-copy', message: '"x.pdf" could not be copied into the project: The disk is full.', discards: false, asksWorker: false },
     { what: 'a picture, which this version does not add yet', file: { add: { ok: true, file: 'S0000000000a.png', kind: 'image', byteLength: 5, sha256: 'cd'.repeat(32) } }, outcome: 'unsupported', message: 'This version can only add PDF files.', discards: true, asksWorker: false },
     { what: 'the self-test failed', file: {}, selfTest: { ok: false, reason: 'pdfjs/wasm/jbig2.wasm is missing' }, outcome: 'program-damaged', message: 'Pipe Takeoff is damaged and cannot show scanned drawings. Please reinstall it.', discards: true, asksWorker: false },
@@ -317,6 +317,21 @@ describe('what is refused, with its message, and with the copy removed (8.9)', (
       expect(r.logs.some((l) => l.includes(`import: "x.pdf": ${c.outcome}`))).toBe(true);
     });
   }
+
+  it('main refuses a file of another name before copying: this version adds PDF files only', async () => {
+    for (const name of ['scan.png', 'notes.txt', 'drawing']) {
+      const r = rig({ [name]: { add: { ok: false, reason: 'unsupported', detail: 'not a PDF' } } });
+      const { results } = await run(r, [name]);
+      expect(results[0]).toMatchObject({ outcome: 'unsupported', originalName: name, message: 'This version can only add PDF files.' });
+      expect(r.calls.some((call) => call.startsWith('discard') || call.startsWith('open'))).toBe(false);
+    }
+  });
+
+  it('a file called .PDF in capitals that is not a PDF gets the damaged sentence too', async () => {
+    const r = rig({ 'BID SET.PDF': { add: { ok: false, reason: 'unsupported', detail: 'not a PDF' } } });
+    const { results } = await run(r, ['BID SET.PDF']);
+    expect(results[0]).toMatchObject({ outcome: 'damaged', message: 'This file is damaged or is not a PDF, so it could not be added.' });
+  });
 
   it('a thumbnail that cannot be written fails the file and removes its copy', async () => {
     const r = rig({ 'x.pdf': {} });

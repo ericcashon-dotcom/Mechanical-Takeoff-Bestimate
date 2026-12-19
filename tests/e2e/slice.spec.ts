@@ -222,9 +222,9 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   const check = tp.distances.find((d) => d.name === 'overall-width');
   if (check === undefined) throw new Error('no overall-width dimension in the truth');
   // Let the save of the scale finish first, so a save started by Measure would show.
-  await expect.poll(async () => (await page.evaluate(() => window.__ptk?.saveState()))?.kind).toBe('saved');
+  await expect.poll(async () => (await app.page.evaluate(() => window.__ptk?.saveState()))?.kind).toBe('saved');
   let before = await documentNow(app);
-  const revisionBefore = await page.evaluate(() => window.__ptk?.saveState());
+  const revisionBefore = await app.page.evaluate(() => window.__ptk?.saveState());
   await viewAt(app, pointOf(at, check.a), 1);
   await clickSheet(app, pointOf(at, check.a));
   await viewAt(app, pointOf(at, check.b), 1);
@@ -235,7 +235,7 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   expect(Math.abs(measuredFt - check.feet) * 12, 'the measurement against the truth, inches').toBeLessThanOrEqual(0.001 * check.feet * 12 + 0.5);
   expectFeetAndInchesOnly((await measured.textContent()) ?? '');
   expect(await documentNow(app), 'Measure creates nothing').toEqual(before);
-  expect(await page.evaluate(() => window.__ptk?.saveState())).toEqual(revisionBefore);
+  expect(await app.page.evaluate(() => window.__ptk?.saveState())).toEqual(revisionBefore);
   await expect(page.getByTestId('lengths-empty')).toHaveText('Nothing drawn on this sheet yet.');
   await page.keyboard.press('Escape');
   await expect(measured).toHaveCount(0);

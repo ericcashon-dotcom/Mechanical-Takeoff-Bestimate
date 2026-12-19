@@ -73,10 +73,13 @@ test('the empty workspace: Add files…, the progress line page by page, and a n
   // The third file is added page by page, and the rail says where it is.
   const progress = page.getByTestId('import-progress');
   await expect(progress).toHaveText('Adding Bid Set.pdf: page 1 of 3');
+  // The status bar says the same words, wherever the owner is looking.
+  await expect(page.getByTestId('status-import')).toHaveText('Adding Bid Set.pdf: page 1 of 3');
   await expect(page.getByTestId('add-files')).toBeDisabled();
   await expect(page.getByTestId('sheet-item')).toHaveCount(0);
   await releaseImport(app);
   await expect(progress).toHaveText('Adding Bid Set.pdf: page 2 of 3');
+  await expect(page.getByTestId('status-import')).toHaveText('Adding Bid Set.pdf: page 2 of 3');
   await releaseImport(app);
   await expect(progress).toHaveText('Adding Bid Set.pdf: page 3 of 3');
   await releaseImport(app);
@@ -84,6 +87,7 @@ test('the empty workspace: Add files…, the progress line page by page, and a n
   // The file's sheets appear when the file is finished: one per page.
   await expect(page.getByTestId('sheet-item')).toHaveCount(3);
   await expect(progress).toHaveCount(0);
+  await expect(page.getByTestId('status-import')).toHaveCount(0);
   await expect(page.getByTestId('sheet-rail')).toContainText('Sheets (3)');
   await expect(page.locator('[data-testid="notice"][data-kind="info"]').getByTestId('notice-text')).toHaveText('3 sheets added.');
   await expect(page.getByTestId('sheet-item').nth(0)).toHaveAttribute('data-sheet-name', 'Bid Set p. 1');

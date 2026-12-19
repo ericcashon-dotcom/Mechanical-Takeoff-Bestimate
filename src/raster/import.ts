@@ -107,7 +107,12 @@ async function importOne(ctx: ServiceContext, project: ProjectHandle, picked: Pi
   const sourceId = ids();
   const added = await platform.sources.add(project, picked, sourceId);
   if (!added.ok) {
-    if (added.reason === 'unsupported') return { outcome: 'unsupported', originalName, message: IMPORT_MESSAGES.unsupported, detail: added.detail };
+    if (added.reason === 'unsupported') {
+      // A file called .pdf that is not one is most likely a damaged or mislabelled PDF: say
+      // so, rather than telling the owner this version only adds PDF files.
+      if (/\.pdf$/i.test(originalName)) return { outcome: 'damaged', originalName, message: IMPORT_MESSAGES.damaged, detail: added.detail };
+      return { outcome: 'unsupported', originalName, message: IMPORT_MESSAGES.unsupported, detail: added.detail };
+    }
     return { outcome: 'could-not-copy', originalName, message: `"${originalName}" could not be copied into the project: ${added.detail}`, detail: added.detail };
   }
   const discard = async (): Promise<void> => {

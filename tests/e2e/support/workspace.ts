@@ -36,18 +36,22 @@ export function drawingFile(name: string): string {
   return file;
 }
 
-/** Presses "Add files…" and chooses these files in the dialog (main's dialog on Electron, the file input on the browser backend). */
-export async function chooseFiles(app: AppUnderTest, files: readonly string[]): Promise<void> {
+/**
+ * Presses "Add files…" (or another button that adds files, such as "+ Add" on the sheet
+ * rail) and chooses these files in the dialog (main's dialog on Electron, the file input on
+ * the browser backend).
+ */
+export async function chooseFiles(app: AppUnderTest, files: readonly string[], button = 'add-files'): Promise<void> {
   const { page } = app;
   if (app.kind === 'electron') {
     if (app.electronApp === null) throw new Error('no Electron application');
     await app.electronApp.evaluate(({ dialog }, paths) => {
       (dialog as unknown as { showOpenDialog: () => Promise<{ canceled: boolean; filePaths: string[] }> }).showOpenDialog = () => Promise.resolve({ canceled: paths.length === 0, filePaths: [...paths] });
     }, files);
-    await page.getByTestId('add-files').click();
+    await page.getByTestId(button).click();
   } else {
     const chooser = page.waitForEvent('filechooser');
-    await page.getByTestId('add-files').click();
+    await page.getByTestId(button).click();
     await (await chooser).setFiles([...files]);
   }
 }

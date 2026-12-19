@@ -405,3 +405,29 @@ Added in Stage 1b (the bare slice, the screens without the canvas):
 
 Numeric `data-*` attributes carry the **unrounded** value so tests can check
 accuracy without parsing display text.
+
+Added after the owner's first try (the screens and tools fixes):
+
+- `workspace` `data-tool` is now `select`, `calibrate`, `draw` or `measure`;
+  `tool-select` and `tool-measure` are in the tool bar (`tool-pan` stays
+  reserved: there is no Pan tool; Space or the middle button pans).
+- `btn-undo` and `btn-redo` carry `data-label`, the words of their tooltip
+  ("Undo Draw run", "Undo Delete runs (P-102)" when the change is on another
+  sheet, "Nothing to undo"); they are `disabled` when there is nothing to do.
+- `add-sheets` is "+ Add" on the sheet rail heading, there whenever a project
+  is open (disabled while an import runs).
+- Inside a `sheet-item`: `sheet-run-count` (+ `data-run-count`) when the
+  sheet has runs.
+- `status-measure` (+ `data-kind` `length` or `no-scale`, and for a length
+  `data-length-ft`, unrounded) is what Measure reads; `status-import` repeats
+  the import progress words in the status bar.
+- In the Lengths panel: `lengths-panel` carries `data-scope` (`sheet` or
+  `project`); the scope buttons carry `aria-pressed`; `lengths-empty` is the
+  text when there is nothing drawn; `lengths-group` (+ `data-sheet-id`) holds
+  the rows of one sheet, and in the project scope `lengths-subtotal`
+  (+ `data-sheet-id`, `data-total-ft`) heads it; `lengths-row` also carries
+  `data-sheet-id`, `data-selected` (`true` when the run is selected) and
+  `aria-pressed` (true when the row's run is highlighted); inside it
+  `lengths-row-length` is the rounded length; `lengths-total` also carries
+  `data-run-count`; `lengths-problem` is shown instead of the rows if the
+  lengths cannot be worked out.
