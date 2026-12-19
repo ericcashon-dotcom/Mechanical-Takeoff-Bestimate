@@ -70,14 +70,17 @@ function sha256(bytes: Buffer): string {
 }
 
 /** Presses "Add files…" and chooses these files in the dialog. */
-async function addFiles(app: AppUnderTest, files: readonly string[]): Promise<void> {
+async function addFiles(app: AppUnderTest, files: readonly string[], options: { clickInPage?: boolean } = {}): Promise<void> {
   const { page } = app;
   if (app.kind === 'electron') {
     if (app.electronApp === null) throw new Error('no Electron application');
     await app.electronApp.evaluate(({ dialog }, paths) => {
       (dialog as unknown as { showOpenDialog: () => Promise<{ canceled: boolean; filePaths: string[] }> }).showOpenDialog = () => Promise.resolve({ canceled: paths.length === 0, filePaths: [...paths] });
     }, files);
-    await page.getByTestId('add-files').click();
+    // After a navigation main refused, the test tool would wait for it to finish for ever:
+    // the button is then pressed from inside the page.
+    if (options.clickInPage === true) await page.evaluate(() => document.querySelector<HTMLButtonElement>('[data-testid="add-files"]')?.click());
+    else await page.getByTestId('add-files').click();
   } else {
     const chooser = page.waitForEvent('filechooser');
     await page.getByTestId('add-files').click();
@@ -228,13 +231,23 @@ test('cancelling the dialog changes nothing', async ({ app }) => {
   expect(fs.readFileSync(path.join(folder, 'project.json'), 'utf8')).toBe(before);
 });
 
-for (const how of ['closing the window', 'quitting the program'] as const) {
+for (const how of ['closing the window', 'quitting the program', 'closing the window after the page tried to navigate away'] as const) {
   test(`${how} while a change is still waiting to be saved writes it first`, async ({ app }) => {
     test.skip(app.kind !== 'electron', 'the window and the disk are the Electron program\'s');
     const { page } = app;
     const electronApp = app.electronApp;
     if (electronApp === null) throw new Error('no Electron application');
     await createProject(app, 'Close Flush');
+    if (how === 'closing the window after the page tried to navigate away') {
+      // A navigation that main refuses leaves the page where it is, still waiting to be
+      // asked before the window closes: the close below must still flush (a regression:
+      // the refused navigation used to make main forget the page, and the close skipped the flush).
+      await page.evaluate(() => {
+        window.location.href = 'https://example.invalid/away';
+      });
+      await expect.poll(() => app.readLog()).toContain('blocked navigation to https://example.invalid');
+      expect(page.url()).toBe('app://renderer/index.html');
+    }
     await page.evaluate(() => window.__ptk?.useCopyOnlyImporter());
     const folder = projectFolder(app);
     expect(Object.keys(savedDocument(folder).sources)).toEqual([]);
@@ -270,7 +283,7 @@ for (const how of ['closing the window', 'quitting the program'] as const) {
       requestAnimationFrame(look);
     });
     const exited = new Promise<void>((resolve) => electronApp.process().once('exit', () => resolve()));
-    await addFiles(app, [fixture(BLANK)]);
+    await addFiles(app, [fixture(BLANK)], { clickInPage: how === 'closing the window after the page tried to navigate away' });
     await exited;
 
     // The program is gone. When the window was asked to close the change was not on disk

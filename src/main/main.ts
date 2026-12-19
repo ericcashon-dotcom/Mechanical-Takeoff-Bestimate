@@ -178,12 +178,15 @@ async function createWindow(logger: Logger): Promise<void> {
 
   const contents = win.webContents;
   contents.on('render-process-gone', (_event, details) => onRenderProcessGone(win, details, logger));
-  // Another page is being loaded into the window (only main does that: the reload after a
+  // Another page has replaced the one in the window (only main loads one: the reload after a
   // crash): the page that was waiting to be asked before the window closes is gone with it
   // and can never answer, so its wait is forgotten. The new page waits anew.
-  contents.on('did-start-navigation', (details) => {
-    if (details.isMainFrame && !details.isSameDocument) closeGate?.pageGone();
-  });
+  //
+  // Only a navigation that COMMITTED counts ('did-navigate'). One that merely starts may
+  // still be refused (every navigation the page itself asks for is blocked in
+  // 'will-navigate'), and then the page is still there, still waiting, and must still be
+  // asked: forgetting it on a start would let the next close skip the flush of the save.
+  contents.on('did-navigate', () => closeGate?.pageGone());
   contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
     if (isMainFrame) logger.error(`the page failed to load: ${description} (${String(code)})`);
   });
