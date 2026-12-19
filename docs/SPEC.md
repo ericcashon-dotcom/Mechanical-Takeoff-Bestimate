@@ -573,3 +573,5 @@ Nine answers needed. The first three change what gets built; the rest can be set
 ---
 
 Ideas for a later version are kept separately in `docs/V2.md`. They are not part of this spec.
+
+Things the owner has added to version 1 since this spec was written are listed in `docs/V1-ADDITIONS.md`.

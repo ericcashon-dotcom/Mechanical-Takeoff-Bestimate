@@ -5,7 +5,10 @@ drawings. Single user (an estimator at a mechanical contractor), local files,
 no cloud. The product spec is `docs/SPEC.md`; read it before changing
 behaviour. The architecture is `docs/ARCHITECTURE.md` (locked 2026-12-18);
 the order of work is `docs/PLAN.md`; core contract changes that are decided
-but not yet coded are at the end of `docs/core-notes.md`.
+but not yet coded are at the end of `docs/core-notes.md`. Things the owner
+has added to version 1 beyond the spec are in `docs/V1-ADDITIONS.md`; ideas
+for a later version are in `docs/V2.md` and are not built until version 1 is
+finished.
 
 ## This repository is public
 
