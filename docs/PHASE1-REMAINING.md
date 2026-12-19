@@ -3,42 +3,41 @@
 Written 2026-12-19 from three independent reviews of the bare slice
 (measurement, data safety, fit with the spec) after the owner's first try on
 their PC. S = small, M = medium, L = large. "Owner" = needs the owner.
-Items marked **[in progress]** are being built in the two fix tracks
-(`wip/p1-work`: screens and tools; `wip/p1-safe`: saving safety).
+Items marked **[done]** were fixed on 2026-12-19 (merged to main; checked on
+Linux; not yet run on the owner's PC).
 
 ## Found by the reviews (fix first)
 
-- [in progress] Undo/redo follows its sheet, with "Undid … on <sheet>" and
+- [done] Undo/redo follows its sheet, with "Undid … on <sheet>" and
   buttons (C91). Today Ctrl+Z can silently change a sheet not on screen.
-- [in progress] "+ Add" on the sheet rail: no way to add files once a project
+- [done] "+ Add" on the sheet rail: no way to add files once a project
   has sheets.
-- [in progress] Space+drag after clicking a rail item drops a stray Calibrate
+- [done] Space+drag after clicking a rail item drops a stray Calibrate
   or Draw point.
-- [in progress] Lengths panel with run, sheet and project totals (today
+- [done] Lengths panel with run, sheet and project totals (today
   lengths show only when zoomed in, and no totals).
-- [in progress] Measure tool (M); the "check it" line should not become a run.
-- [in progress] Select (V) and Delete a run.
-- [in progress] Small: tool restored on a calibrated sheet; Backspace while
+- [done] Measure tool (M); the "check it" line should not become a run.
+- [done] Select (V) and Delete a run.
+- [done] Small: tool restored on a calibrated sheet; Backspace while
   drawing; refuse a distance that reads 0'-0"; calibration request carries its
   sheet; Ctrl+S; import progress in the status bar; wording for a .pdf that is
   not a PDF.
-- [in progress] Save failures: retry, rescue copy, "Try again / Close anyway /
+- [done] Save failures: retry, rescue copy, "Try again / Close anyway /
   Stay" on close and on leaving.
-- [in progress] Close gate survives a blocked navigation; imports stopped by
+- [done] Close gate survives a blocked navigation; imports stopped by
   closing leave no stray files; save refuses a file too large to reopen;
   starting while the old copy closes opens a window; flush on log-off and
   shut-down; window opens maximised; the Windows CI launch flake.
-- Owner question: a bare `38` reads as 38 ft. Does the owner type `38"` for an
-  inch dimension? A warning for bare numbers that look like inches can be
-  added (C93 today only covers 1 to 11).
+- Answered: the owner types `38"` with the inch mark for an inch dimension.
+  A bare `38` still reads as 38 ft; a warning for bare numbers that look like
+  inches stays optional (C93 today only covers 1 to 11).
 
 ## The rest of Phase 1 (from the design and the plan)
 
 1. Core: C92 paper-scale basis, C93 parse hint, C94, C95, C96; validate on
    every command. S each.
 2. Workspace: rename sheets and the project; delete a sheet with its confirm;
-   rail right-click menu and run counts (M). Rotate 90° as a view (M). Pan
-   tool, Fit, 100 %, zoom buttons (S). Status bar cursor position in feet and
+   rail right-click menu and run counts (M). Rotate 90° as a view (M). Fit, 100 %, zoom buttons (S). Status bar cursor position in feet and
    inches (S). Paper-scale check on the chip and notices (M). Calibrate dialog
    placement beside the line and its missing lines (S). Import: Stop, results
    list, "already in the project", notes on sheets (M). **Image and TIFF
