@@ -203,8 +203,19 @@ describe('sources.add: the copy', () => {
         ...realFs,
         open: (async (file: string, flags?: string | number, mode?: number) => {
           const name = path.basename(file);
-          const handle = await nodeFs.open(file, flags, mode);
           const label = isDotTempName(name) ? 'temp' : name === 'sources' ? 'folder' : 'picked';
+          if (label === 'folder' && process.platform === 'win32') {
+            // The 'linux' pass pretends to be POSIX, but on a Windows host a folder cannot be
+            // opened as a file, so its flush is recorded here instead of being done.
+            steps.push(`open ${label} ${String(flags)}`);
+            return {
+              sync: async () => {
+                steps.push(`sync ${label}`);
+              },
+              close: async () => {},
+            } as unknown as Awaited<ReturnType<typeof nodeFs.open>>;
+          }
+          const handle = await nodeFs.open(file, flags, mode);
           steps.push(`open ${label} ${String(flags)}`);
           const sync = handle.sync.bind(handle);
           handle.sync = async () => {
