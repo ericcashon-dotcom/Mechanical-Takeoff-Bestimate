@@ -26,7 +26,7 @@ function CurrentScreen(): ReactNode {
       return <Home />;
     case 'workspace':
       // Keyed by project: opening another project starts the workspace afresh.
-      return <Workspace key={screen.handle} file={screen.file} />;
+      return <Workspace key={screen.handle} workspace={screen.workspace} />;
     case 'controls':
       return <ControlsScreen />;
   }

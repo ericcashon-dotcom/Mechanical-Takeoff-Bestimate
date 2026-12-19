@@ -9,10 +9,10 @@
  * Each function is pure and never throws: it returns the checked value, or the reason it
  * was refused. This file must stay free of DOM and Node APIs.
  */
-import { isValidId, parseTileKey, tileKey } from '../core/index';
+import { isIsoTimestamp, isValidId, parseTileKey, tileKey } from '../core/index';
 import type { Id } from '../core/index';
-import { LOG_LEVELS } from './ipc';
-import type { LogLevel, NewProjectRequest, PickedFile, ProjectHandle, TileKey, TileSetKey } from './ipc';
+import { CLOSE_ANSWERS, LOG_LEVELS } from './ipc';
+import type { CloseAnswer, LogLevel, NewProjectRequest, PickedFile, ProjectHandle, TileKey, TileManifest, TileSetKey } from './ipc';
 
 export type Checked<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly reason: string };
 
@@ -31,6 +31,21 @@ export const SOURCE_FILE_EXTENSIONS = ['pdf', 'png', 'jpg', 'tif'] as const;
 export const TILE_MANIFEST_NAME = 'manifest.json';
 /** The extensions a tile may have. */
 export const TILE_EXTENSIONS = ['webp', 'jpg'] as const;
+
+/** Byte caps of section 12 rule 5 (named constants, provisional). */
+export const MAX_TILE_BYTES = 4 * 1024 * 1024;
+export const MAX_THUMB_BYTES = 2 * 1024 * 1024;
+
+/** The formats a tile set may be stored in (section 8.8). */
+export const TILE_FORMATS = ['webp-lossless', 'jpeg-0.9'] as const;
+/** The one tile size (section 8.8). */
+export const TILE_SIZE = 512;
+/** A tile manifest larger than this is not read or written: far above any real one. */
+export const MAX_MANIFEST_BYTES = 1024 * 1024;
+/** Longest renderer name and longest note in a tile manifest (characters). */
+export const MAX_MANIFEST_TEXT_CHARS = 2000;
+/** Most notes a tile manifest may carry: far above the five kinds a sheet can have (8.14). */
+export const MAX_MANIFEST_NOTES = 100;
 
 /** Longest project name and job number main accepts over IPC (characters). Far above anything typed by hand. */
 export const MAX_PROJECT_NAME_CHARS = 200;
@@ -176,4 +191,77 @@ export function checkLogMessage(value: unknown): Checked<string> {
 export function checkDroppedPaths(value: unknown): Checked<string[]> {
   if (!Array.isArray(value) || !value.every((p): p is string => typeof p === 'string')) return refuse('the dropped files are not a list of strings');
   return pass([...value]);
+}
+
+/** The page's answer to a close request: the id main gave, and 'close' or 'stay'. */
+export function checkCloseRequestId(value: unknown): Checked<number> {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) return refuse('the close request id is not a positive whole number');
+  return pass(value);
+}
+
+export function checkCloseAnswer(value: unknown): Checked<CloseAnswer> {
+  if (typeof value !== 'string' || !(CLOSE_ANSWERS as readonly string[]).includes(value)) return refuse("the answer is neither 'close' nor 'stay'");
+  return pass(value as CloseAnswer);
+}
+
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const isCountList = (value: unknown): value is number[] => Array.isArray(value) && value.every(isCount);
+
+/**
+ * One note of a tile manifest. The type in src/shared/ipc.ts is a plain string until the
+ * raster pipeline settles it (8.11); the notes of 8.14 (`SheetNote`) are small objects with
+ * a `kind`, so both forms pass: a short text, or a plain object with a `kind` whose JSON
+ * text is short. A note never becomes part of a path; the check only keeps it small and plain.
+ */
+function isManifestNote(note: unknown): boolean {
+  if (typeof note === 'string') return note.length <= MAX_MANIFEST_TEXT_CHARS;
+  if (!isPlainObject(note) || typeof note.kind !== 'string' || note.kind === '') return false;
+  try {
+    return JSON.stringify(note).length <= MAX_MANIFEST_TEXT_CHARS;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A tile manifest (section 8.8), as main reads it from the cache and as the page hands it
+ * over to be written. The fields 8.8 lists are checked one by one; a property this version
+ * does not know is left alone, so that a later version's manifest is not thrown away for it.
+ * A manifest that fails makes its whole tile set invalid.
+ */
+export function checkTileManifest(value: unknown): Checked<TileManifest> {
+  if (!isPlainObject(value)) return refuse('the manifest is not an object');
+  const { recipe, format, complete, blocksDone, provisionalLevels, notes, createdAt, lastUsedAt } = value;
+  if (!isPlainObject(recipe)) return refuse('the manifest has no recipe');
+  if (Object.hasOwn(recipe, 'format')) return refuse('the recipe that names the folder must not carry the format');
+  if (!isCount(recipe.rasterVersion) || recipe.rasterVersion < 1) return refuse('the recipe has a rasterVersion that is not a positive whole number');
+  if (typeof recipe.renderer !== 'string' || recipe.renderer === '' || recipe.renderer.length > MAX_MANIFEST_TEXT_CHARS) return refuse('the recipe has no usable renderer name');
+  if (!isCount(recipe.chromium) || recipe.chromium < 1) return refuse('the recipe has a chromium version that is not a positive whole number');
+  const source = recipe.source;
+  if (!isPlainObject(source)) return refuse('the recipe has no source');
+  if (!checkSourceFileName(source.file).ok) return refuse('the recipe names a source file that is not in the checked form');
+  if (!isCount(source.byteLength)) return refuse('the recipe has a source size that is not a whole number');
+  if (!isCount(source.pageIndex)) return refuse('the recipe has a page index that is not a whole number');
+  if (!isCount(recipe.widthPx) || recipe.widthPx < 1 || !isCount(recipe.heightPx) || recipe.heightPx < 1) return refuse('the recipe has a size that is not two positive whole numbers');
+  const { pxPerPoint } = recipe;
+  if (pxPerPoint !== null && !(typeof pxPerPoint === 'number' && Number.isFinite(pxPerPoint) && pxPerPoint > 0)) return refuse('the recipe has a pxPerPoint that is neither null nor a number above 0');
+  if (recipe.tileSize !== TILE_SIZE) return refuse(`the recipe has a tile size other than ${String(TILE_SIZE)}`);
+  if (typeof format !== 'string' || !(TILE_FORMATS as readonly string[]).includes(format)) return refuse('the manifest has a format that is neither webp-lossless nor jpeg-0.9');
+  if (typeof complete !== 'boolean') return refuse('the manifest does not say whether the set is complete');
+  if (!isCountList(blocksDone)) return refuse('the manifest has a list of finished blocks that is not whole numbers');
+  if (!isCountList(provisionalLevels)) return refuse('the manifest has a list of provisional levels that is not whole numbers');
+  if (!Array.isArray(notes) || notes.length > MAX_MANIFEST_NOTES || !notes.every(isManifestNote)) return refuse('the manifest has notes that are not a short list of short texts or small objects with a kind');
+  if (!isIsoTimestamp(createdAt) || !isIsoTimestamp(lastUsedAt)) return refuse('the manifest has a time that is not a UTC timestamp');
+  return pass(value as unknown as TileManifest);
+}
+
+/** The bytes of a `manifest.json` as text and then as a checked manifest. */
+export function checkTileManifestText(text: string): Checked<TileManifest> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return refuse('the manifest is not JSON');
+  }
+  return checkTileManifest(parsed);
 }

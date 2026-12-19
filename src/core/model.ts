@@ -53,9 +53,9 @@
  *   `view` (an array of four finite numbers), `rotate` (one of 0, 90, 180,
  *   270) and `userUnit` (finite and greater than 0). `pdfPage` is `null`
  *   exactly when `pxPerPoint` is `null`, and `orientationTag` is `null` when
- *   `pdfPage` is not. Those are all the ties: the raster is not tied to the
- *   `kind` of its source, and `pxPerInch` is not tied to `pxPerPoint`
- *   (C103). `rotation` is one of {@link ROTATIONS}. `calibration`
+ *   `pdfPage` is not. The raster is tied to the `kind` of its source:
+ *   `pxPerPoint` is not `null` exactly when the source is a `pdf`, and then
+ *   `pxPerInch` is exactly `72 × pxPerPoint` (C103). `rotation` is one of {@link ROTATIONS}. `calibration`
  *   is `null` or satisfies V5. `nextRunNumber` is a positive safe integer.
  * - **V5 calibration.** The coordinates of `a` and `b` and `distanceFt` are
  *   finite. `aZoom` and `bZoom` are finite and greater than 0.

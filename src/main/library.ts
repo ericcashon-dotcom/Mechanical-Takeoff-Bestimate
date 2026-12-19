@@ -18,9 +18,10 @@ import nodeFs from 'node:fs/promises';
 import nodePath from 'node:path';
 import { CoreError, createIdGenerator, parseProjectFile, projectFolderName, serializeProjectFile } from '../core/index';
 import type { IdGenerator, ProjectFile } from '../core/index';
-import { PROJECT_FILE_NAME, RESERVED_ARCHIVE_NAME } from '../shared/identity';
+import { PROJECT_FILE_NAME, RESERVED_ARCHIVE_NAME, SOURCES_DIR_NAME, THUMBS_DIR_NAME } from '../shared/identity';
 import type { LoadResult, NewProjectRequest, ProjectHandle, ProjectSummary, SaveResult } from '../shared/ipc';
 import { newProjectFile } from '../shared/newProject';
+import { REFUSAL_SAVE_NOT_OPEN, REFUSAL_UNKNOWN_HANDLE } from '../shared/refusals';
 import { PROBLEM_MISSING, PROBLEM_TOO_LARGE, problemOfParseFailure, writtenByOf } from '../shared/projectProblems';
 import { atomicWriteFile, isRetryable, removeStaleTempFiles } from './atomicSave';
 import type { AtomicSaveOptions } from './atomicSave';
@@ -31,6 +32,7 @@ import { describeError } from './log';
 import type { RealPathGuard } from './pathGuard';
 import { segmentProblem } from './pathGuard';
 import type { KeyedQueue } from './saveQueue';
+import { removeStaleDotTempFiles } from './tempFiles';
 
 /**
  * A `project.json` above this size is not read (section 7, Opening): 64 MB, a named
@@ -162,7 +164,7 @@ export function createLibrary(deps: LibraryDeps): Library {
 
   function entryOf(handle: ProjectHandle): ProjectEntry {
     const entry = handles.resolve(handle);
-    if (entry === null) throw new Refused('the project handle was not issued in this run of the program');
+    if (entry === null) throw new Refused(REFUSAL_UNKNOWN_HANDLE);
     return entry;
   }
 
@@ -254,6 +256,12 @@ export function createLibrary(deps: LibraryDeps): Library {
       }
       // Only now that the project will open: clear temp files a crash left behind (older than 60 s).
       const removed = await removeStaleTempFiles(nodePath.join(entry.folderPath, PROJECT_FILE_NAME));
+      // The same for the temp copies in sources\ and thumbs\ (8.9 step 1), each folder behind the path guard.
+      for (const name of [SOURCES_DIR_NAME, THUMBS_DIR_NAME]) {
+        const folder = nodePath.join(entry.folderPath, name);
+        if (!(await guard.checkFolder(libraryDir, folder)).ok) continue;
+        for (const temp of await removeStaleDotTempFiles(folder)) removed.push(`${name}/${temp}`);
+      }
       if (removed.length > 0) log.info(`removed ${String(removed.length)} stale temp file(s) in "${entry.folderName}"`);
       entry.open = true;
       const { file, migratedFrom } = outcome.result;
@@ -262,7 +270,7 @@ export function createLibrary(deps: LibraryDeps): Library {
 
     async save(handle, file) {
       const entry = entryOf(handle);
-      if (!entry.open) throw new Refused('the project was not created or opened in this run of the program, so it is not saved over');
+      if (!entry.open) throw new Refused(REFUSAL_SAVE_NOT_OPEN);
       let text: string;
       try {
         text = serializeProjectFile(file);

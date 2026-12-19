@@ -413,12 +413,13 @@ test('names that would leave their folder are refused before anything is touched
   for (const folder of folders) expect(fs.existsSync(path.join(storage.libraryDir, folder, 'project.json'))).toBe(true);
 
   // Members that are built later say so by name, once their arguments have passed.
-  expect(await callNative(app, 'tilesWrite', { set, name: '0/0_0.webp' }, bytes)).toEqual({
+  expect(await callNative(app, 'tilesRetain', set)).toEqual({
     kind: 'error',
-    error: { code: 'not-implemented', message: 'tiles.write is not implemented in this stage', member: 'tiles.write' },
+    error: { code: 'not-implemented', message: 'tiles.retain is not implemented in this stage', member: 'tiles.retain' },
   });
   expect(await callNative(app, 'libraryLocation')).toMatchObject({ kind: 'error', error: { code: 'not-implemented', member: 'library.location' } });
-  expect(await callNative(app, 'sourcesPick', 'files')).toMatchObject({ kind: 'error', error: { code: 'not-implemented', member: 'sources.pick' } });
+  expect(await callNative(app, 'sourcesPick', 'folder')).toMatchObject({ kind: 'error', error: { code: 'not-implemented', member: "sources.pick('folder')" } });
+  expect(await callNative(app, 'sourcesHash', handle, `${id}.pdf`)).toMatchObject({ kind: 'error', error: { code: 'not-implemented', member: 'sources.hash' } });
 });
 
 test('app:// serves only the bundled page; ptk:// serves only checked names of a real project, read-only, with byte ranges', async ({ app }) => {

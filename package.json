@@ -24,6 +24,7 @@
     "verify": "npm run typecheck && npm run lint && npm run test && npm run e2e",
     "fixtures": "node scripts/fixtures.mjs",
     "gate": "node scripts/run-gate.mjs",
+    "test:canvas": "node scripts/run-canvas.mjs",
     "icon": "node scripts/make-icon.mjs",
     "dist:win": "npm run build && npm run icon && node scripts/dist-win.mjs"
   },

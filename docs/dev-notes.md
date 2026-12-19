@@ -266,7 +266,9 @@ that should have the keyboard first with `autoFocus` on `Button` or
 | `PTK_TMP_DIR` | tests | Test results, scratch folders, screenshots. Default `tmp`. |
 | `PTK_E2E_EXECUTABLE` | end-to-end tests | A packaged program to test instead of the build. |
 | `PTK_KILL_TRIALS` | `atomicSave.spec.ts` | How many times the save is killed half-way, per runtime. Default 20. |
-| `PTK_FIXTURES_DIR` | the gate, later the fixture tests | Where the generated test drawings are. Default `fixtures/generated`. |
+| `PTK_FIXTURES_DIR` | the gate, `test:canvas`, the slice and registration e2e specs | Where the generated test drawings are. Default `fixtures/generated`. The e2e specs that need one are skipped, with the reason in the report, when it is missing (the Windows CI does not generate them). |
+| `PTK_WRITE_GOLDEN` | `tests/e2e/slice.spec.ts` | Electron: copy the project.json of the finished flow to this file (how `tests/golden/v1/project.json` was made). |
+| `PTK_OWNER_SHOTS` | `tests/e2e/owner-shots.spec.ts` | Folder for the owner's screenshots at 200 %; the spec runs only when it is set (with `PTK_XVFB_SCREEN=2600x1700x24`). |
 | `PTK_FIXTURES_PYTHON` | `npm run fixtures` | The Python that runs the fixture generator. Default `tools/fixtures/.venv`. |
 | `PTK_XVFB_SCREEN` | `scripts/run-e2e.mjs` | Size of the virtual display on Linux, as `WxHxDEPTH`. Default `1600x1000x24`; the gate sets `3840x2160x24`. |
 
@@ -341,6 +343,201 @@ are written into 8.1 and 8.10: pdf.js takes its four asset folders as text
 an option of pdfjs-dist 6.5.438; and no fixture needs the colour-management
 decoder (`qcms_bg.wasm`), so that path stays a "Chromium 158 only" result.
 
+## Files, saving and the stores (bare slice, data track)
+
+What Stage 1b added on the data side, and how to use it.
+
+```
+src/main/sources.ts     pick (main's Add files dialog, PDF only), add (type from the first
+                        bytes, temp copy, SHA-256 while copying, flush, rename), discard
+src/main/tileStore.ts   the tile cache: index, read, write, clear
+src/main/thumbs.ts      thumbs\<sheetId>.png: read, write (never replaced)
+src/main/closeGate.ts   main asks the page before the window closes
+src/main/tempFiles.ts   the .<id>-<pid>-<random>.tmp names and their clean-up at open
+src/shared/sourceType.ts  the type of a file from its first bytes; what the slice may add
+src/shared/refusals.ts  the words both backends use for the same refusal
+src/platform/rules.ts   the byte-range check and media types both backends share
+src/app/autosave.ts     the save controller: one save in flight, one waiting
+src/app/project.ts      one open project: document store, saved view, save controller
+src/app/importer.ts     the seam "Add files…" calls (the shape of raster's importFiles)
+```
+
+- **The document.** An open project is `session.getState().screen.project`
+  (`OpenProject`): `store` is the core's document store, and a command
+  dispatched there is saved by itself (1 s after the last change, at most 5 s
+  after the first). Components read it with `useProjectDoc(project)` and the
+  save state with `useSaveState(project)` (`src/app/context.tsx`). The view
+  (current sheet, zoom and position per sheet) is set with
+  `project.setView(view)` and is written by the next save and when the
+  project is left or the window closes.
+- **Add files…** `session.addFiles()` opens main's dialog
+  (`platform.sources.pick('files')`) and hands the tokens to the importer set
+  with `session.setImporter(...)`: the raster service's `importFiles`
+  (`docs/ARCHITECTURE.md` 8.14). Each file's result comes back through
+  `onFile`; the session dispatches its `importSheets` command or shows its
+  message in a notice. Without an importer, Add files… says that the part is
+  not built.
+- **Closing.** The page cannot be sent to (the preload has no listener), so
+  `shell.onCloseRequested` is two calls: the page keeps `shellCloseRequested`
+  open, main answers it when the window is asked to close, the page flushes
+  its save and answers with `shellCloseAnswer`. Main closes anyway after
+  15 s without an answer, and at once when no page is waiting. A page that
+  calls `window.close()` itself is closed by Chromium without being asked;
+  the program's page never does.
+- **In tests.** `__ptk.document()` and `__ptk.saveState()` are facts;
+  `__ptk.readSource(file)` reads a stored source through
+  `Platform.sources.reader` in pieces; `__ptk.useCopyOnlyImporter()` makes
+  Add files… do the copy alone (sources without sheets), for tests without
+  the rasterizer; `__ptk.stores` calls `Platform.tiles` and `Platform.thumbs`
+  as they are. `app.idle()` also waits until no save is scheduled, in flight
+  or waiting. To choose files in a test: on Electron replace
+  `dialog.showOpenDialog` in the main process
+  (`app.electronApp.evaluate`), on the browser backend answer the
+  `filechooser` event; `addFiles` in `tests/e2e/persistence.spec.ts` does
+  both. To close the window the way its close button does, call
+  `BrowserWindow.close()` in the main process, not `window.close()` in the
+  page.
+- **Unit tests of main's stores** share `tests/unit/main/rig.ts` (a library
+  on a scratch folder under `tmp/`, a log that keeps its lines).
+  `copyCrashChild.ts` there is the child process of the kill-during-the-copy
+  test.
+
+## The workspace screens and the canvas seam (bare slice)
+
+The screens of the slice are built without the canvas. What connects them to
+it is one module and one interface.
+
+```
+src/app/workspace.ts        the workspace session of one open project, and CanvasPort
+src/app/standInImporter.ts  tests only: Add files… without a rasterizer
+src/ui/workspace/           TopBar, ToolBar, ScaleChip, CanvasHost, StatusBar,
+                            CalibrateDialog (+ calibrateWords.ts, its words), keys.ts
+src/ui/rail/                SheetRail, SheetItem
+```
+
+- **The workspace session** (`screen.workspace` while a project is open;
+  made and disposed of by `src/app/session.ts`) holds the document as it is
+  now, the current sheet, the active tool and its step, the status bar's
+  sentence, the save state, the import progress, the zoom the canvas last
+  reported, the calibration whose distance is being asked for, and the
+  thumbnails. Components read it with `useWorkspaceState(workspace)` and
+  call its methods from event handlers; no component calls the platform or
+  the document store from its body.
+- **Sheet rules** (`docs/ARCHITECTURE.md` section 6, "Keeping the session in
+  step"). Every change of current sheet goes one way: the tool's `cancel()`,
+  then the sheet with its saved view (step 5). When the sheet on screen no
+  longer exists after a command, an undo or a redo, the sheet now at its old
+  position becomes current, else the one before, else none (step 1). A saved
+  current sheet that does not resolve at open falls back to the first sheet
+  (step 4). Draw gives way to Calibrate on a sheet without a scale.
+- **Connecting the canvas.** The canvas side implements `CanvasPort`
+  (`hostChanged`, `sheetChanged`, `documentChanged`, `toolChanged`,
+  `cancelTool`, `toolKeyDown`) and is connected once, in `src/app/main.tsx`:
+
+  ```ts
+  session.setCanvasConnector((workspace) => {
+    const detach = workspace.attachCanvas(port); // port: CanvasPort
+    return () => { detach(); /* destroy the engine */ };
+  });
+  ```
+
+  The connector runs for every project that is opened and its return value
+  when the project is left. The order of the calls on the port is written on
+  `CanvasPort`. The element to mount in is the one `hostChanged` hands over
+  (`data-testid="canvas-stage"`); React never puts anything inside it. The
+  canvas calls back with `workspace.viewChanged(view)` (the engine's `view`
+  event; kept and saved with the project), `workspace.setToolStep('next' |
+  'first')` (the status bar's sentence follows), and
+  `workspace.requestCalibration({ a, b, aZoom, bZoom })` when the Calibrate
+  tool has its two points (the dialog opens; Set scale dispatches
+  `setCalibration`, shows the notice with Undo and makes Draw the tool;
+  Cancel calls `cancelTool()`). A thumbnail written after its sheet was
+  imported is read again with `workspace.refreshThumbnail(sheetId)`.
+- **Keys.** `registerWorkspaceKeys(workspace)` (`src/ui/workspace/keys.ts`)
+  registers C, D, Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Enter, Escape, Backspace and
+  Space through `registerShortcut`. Each is offered to the canvas side first
+  (`CanvasPort.toolKeyDown`: the active tool's `onKeyDown`, and for Space the
+  engine's own pan-while-held, with its auto-repeats); only when it is not
+  used there does the workspace act (tool letters, undo, redo; Enter, Escape,
+  Backspace and Space do nothing by themselves). No `keyup` goes through the
+  gate: the engine watches `keyup` and the window's `blur` itself to end the
+  Space pan. The gate has one
+  more rule since this stage: Enter or Space on a button, and Enter on a
+  link, belong to that control and are never a shortcut as well
+  (`isControlsOwnKey`). A press on the canvas stage takes the keyboard away
+  from whatever had it, so Enter after a click on the drawing is the tool's.
+- **The Calibrate distance dialog** (`CalibrateDialog`) is a plain component:
+  the two points and their zooms, the document and the sheet id as props;
+  `onSetScale({ distanceFt, enteredText })` and `onCancel()` as callbacks. It
+  reads the typed text with the core's `parseFeetInches` on every keystroke
+  and shows the core's `normalized` text; the notes come from
+  `calibrationPrecision`, the totals from `calibrationImpact`. It never
+  shows decimal feet.
+- **In tests.** `__ptk.useStandInImporter(script)` makes Add files… do the
+  real copy and then add sheets with no drawing behind them (pages per file
+  name, files to refuse and with which outcome, `hold` to stop before each
+  page until `__ptk.releaseImport()`, thumbnails or none). Switching it on
+  also disconnects the canvas, because such a sheet has nothing a canvas
+  could show; `__ptk.workspace.detachCanvas()` does that alone, and a test
+  that restarts the program calls it (`withoutCanvas(app)`) before it opens
+  a project that holds stand-in sheets.
+  `__ptk.workspace` is the canvas side by hand: `state()`,
+  `requestCalibration(points)`, `viewChanged(view)`, `setToolStep(step)`,
+  `drawRun(points)` (dispatches `createRun` on the current sheet),
+  `attachProbe(handledKeys)` and `probeEvents()` (a stand-in `CanvasPort`
+  that writes down what it is told). `__ptk.failBrowserSaves(cause | null)`
+  makes saves fail on the browser backend. The helpers are in
+  `tests/e2e/support/workspace.ts`; `expectFeetAndInchesOnly(text)` there is
+  the check every length read from the screen goes through.
+
+## The canvas in the program (the join)
+
+`src/app/main.tsx` makes the raster service and gives it to the session
+(`session.setImporter(raster)`: Add files… rasterizes for real and writes the
+thumbnails before each sheet is added), then the canvas connection
+(`createCanvasConnection` in `src/app/canvas.ts`) and gives its `connect` to
+`session.setCanvasConnector`. The raster self-test runs once after start.
+Both backends get the same wiring; on the browser backend a reader has no
+`url` and pdf.js is served from `/pdfjs/` of the page itself.
+
+- `src/app/canvas.ts` implements `CanvasPort` over the engine and the two
+  tools, as the canvas tests' page does (`tests/canvas/page/engineMain.ts`).
+  The engine's `view` event goes to `workspace.viewChanged` (kept per sheet,
+  saved); its `raster` event to the status bar (`data-testid="status-raster"`,
+  "Sharpening this sheet… N%" or the raster's own message). The Calibrate
+  tool's `askDistance` opens the workspace's dialog **in a task after the
+  press**: opened inside the press's `mousedown`, the dialog lost the focus
+  to that `mousedown`'s default action and typing went nowhere (found by the
+  slice spec).
+- **Keys.** Space reaches the engine only through the key gate
+  (`CanvasPort.toolKeyDown` → `Engine.keyDown`); the engine watches `keyup`
+  and `blur` itself. C and D while a run or a calibration is in progress:
+  the active tool's own letter does nothing; the other letter switches tool,
+  which ends the run like Esc (committed segments stay).
+- **Whole device pixels.** `src/ui/workspace/pixelSnap.ts` insets the stage
+  so its edges lie on whole device pixels at any device pixel ratio, again
+  on every resize of the window or the rail and on a change of ratio.
+  Chromium lays out in 1/64 device px and takes an inset down to the unit
+  below, so an inset is rounded to whole units plus a quarter unit (measured;
+  `tests/unit/ui/pixelSnap.spec.ts` models it). The engine's
+  `host-off-device-pixels` warning stays silent in the program.
+- **Under the test switch** `__ptk.canvas.facts()` says what is on screen:
+  the host's box, the backing store, the view, the raster status, the tool
+  and its state, and the length labels the engine drew on its last frame
+  (text and centre in device px); `__ptk.canvas.idle()` waits for the engine.
+  The e2e helpers are in `tests/e2e/support/canvas.ts` (`viewAt` moves the
+  view with the real wheel and middle button, `clickSheet` clicks a sheet
+  point at its unrounded window position, `labelOn` finds a segment's label).
+- **Specs.** `tests/e2e/slice.spec.ts` (the slice end to end, both backends;
+  restart and SIGKILL on Electron), `tests/e2e/registration.spec.ts` (truth
+  marks against the pointer at device scale factors 1, 1.25, 1.5, through a
+  window resize, a rail width change and a page zoom; Electron only),
+  `tests/e2e/owner-shots.spec.ts` (screenshots, only with
+  `PTK_OWNER_SHOTS`), `tests/unit/core/golden.spec.ts` (the golden file).
+  Screenshots in real pixels under a page zoom come from Electron's
+  `capturePage`: Playwright's `scale: 'device'` uses the device scale factor
+  alone.
+
 ## The Windows workflow
 
 `.github/workflows/windows.yml` runs on every push to `main` and on request,
@@ -383,11 +580,18 @@ of the code under test:
   what the page can reach, not the sandbox itself.
 - The browser backend keeps everything in memory: a reload is an empty
   library. It is for tests and previews, not for use.
-- Autosave is not here yet. `project.save` exists and never overlaps itself
-  in main, but nothing calls it on a timer; that controller, the close
-  question (`shell.onCloseRequested`) and `sources.reader` come with the bare
-  slice.
+- Saving in the bare slice (section "Files, saving and the stores" above):
+  nothing is retried on a timer after a failed save, there is no rescue copy
+  and no question on close, and Ctrl+S, the save on window blur and the save
+  on a change of sheet are not wired to a key or an event yet
+  (`SaveController.flush` and `requestSave` are what they will call).
 - A tooltip is drawn inside its control's box and can be clipped by a
   scrolling container.
 - The icon is a placeholder.
+- The project card on Home shows a placeholder, not a picture of a sheet.
+- The status bar keeps the tool's sentence ("Click the other end") while the
+  Calibrate dialog is open.
+- Core ids tell upper from lower case, Windows file names do not: two ids
+  that differ only in case would name the same file. With 12 characters of a
+  62-character alphabet this is not expected to happen; nothing guards it.
 - The installer is not signed. Windows will warn about an unknown publisher.

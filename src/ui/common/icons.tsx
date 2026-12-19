@@ -69,3 +69,30 @@ export function SheetIcon(props: { large?: boolean }): ReactNode {
     </Icon>
   );
 }
+
+/** A tick: the sheet has a scale. */
+export function TickIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="m3 8.5 3.2 3.2L13 4.8" />
+    </Icon>
+  );
+}
+
+/** A dimension line with its two end marks: the Calibrate tool. */
+export function CalibrateIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M2.5 4.5v7M13.5 4.5v7M2.5 8h11M5 6 2.5 8 5 10M11 6l2.5 2-2.5 2" />
+    </Icon>
+  );
+}
+
+/** A line with a corner: the Draw tool. */
+export function DrawIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M2.5 12.5h6v-8h5M2.5 12.6v-.2M8.5 12.6v-.2M8.5 4.6v-.2M13.5 4.6v-.2" />
+    </Icon>
+  );
+}

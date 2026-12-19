@@ -1138,9 +1138,10 @@ describe('totals at the size of a real takeoff (ground truth, exact)', () => {
         sources: [
           {
             id: sourceId,
-            kind: 'pdf',
-            file: `${sourceId}.pdf`,
-            originalName: 'set.pdf',
+            // A TIFF: its pages are image-shaped rasters (rule V4, C103).
+            kind: 'tiff',
+            file: `${sourceId}.tif`,
+            originalName: 'set.tif',
             byteLength: 1,
             sha256: '0'.repeat(64),
             pageCount: sheetCount,

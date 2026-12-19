@@ -17,7 +17,11 @@ import type { ProjectFile } from '../core/index';
 import { IPC, IPC_NAMES, memberOf } from '../shared/ipc';
 import type { AppInfo, IpcContract, IpcName, IpcReply, StartupNotice } from '../shared/ipc';
 import {
+  MAX_THUMB_BYTES,
+  MAX_TILE_BYTES,
   checkBytes,
+  checkCloseAnswer,
+  checkCloseRequestId,
   checkDroppedPaths,
   checkId,
   checkLogLevel,
@@ -32,19 +36,25 @@ import {
   isPlainObject,
 } from '../shared/validate';
 import type { Checked } from '../shared/validate';
+import type { CloseGate } from './closeGate';
 import { NotImplementedInThisStage, Refused } from './errors';
 import type { Library } from './library';
 import type { Logger } from './log';
 import { describeError } from './log';
+import type { SourceStore } from './sources';
+import type { ThumbStore } from './thumbs';
+import type { TileStore } from './tileStore';
 
-/** Byte caps of section 12 rule 5 (named constants, provisional). */
-export const MAX_TILE_BYTES = 4 * 1024 * 1024;
-export const MAX_THUMB_BYTES = 2 * 1024 * 1024;
+export { MAX_THUMB_BYTES, MAX_TILE_BYTES };
 
 /** What a handler needs from the rest of the main process. */
 export interface IpcDeps {
   readonly appInfo: AppInfo;
   readonly library: Library;
+  readonly sources: SourceStore;
+  readonly tiles: TileStore;
+  readonly thumbs: ThumbStore;
+  readonly closeGate: CloseGate;
   readonly log: Logger;
   /** Returns the notice main set when it reloaded the window after a crash, and clears it. */
   takeStartupNotice(): StartupNotice;
@@ -65,7 +75,7 @@ function arity(args: readonly unknown[], min: number, max = min): void {
 }
 
 export function createHandlers(deps: IpcDeps): HandlerTable {
-  const { library, log } = deps;
+  const { library, sources, tiles, thumbs, closeGate, log } = deps;
   /** A member built in a later stage: its arguments are still checked first, then it says so. */
   const later = (name: IpcName): never => {
     throw new NotImplementedInThisStage(memberOf(name));
@@ -104,13 +114,15 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
       const handle = need(checkProjectHandle(args[0]));
       // The content is validated by the core's serializeProjectFile inside library.save.
       if (!isPlainObject(args[1])) throw new Refused('the project file is not an object');
+      // As soon as a save is RECEIVED, the copies it names can no longer be discarded,
+      // whether or not the save then succeeds (section 12, sources.discard).
+      sources.saveReceived(handle, args[1]);
       return library.save(handle, args[1] as unknown as ProjectFile);
     },
 
     sourcesPick: (args) => {
       arity(args, 1);
-      need(checkPickKind(args[0]));
-      return later('sourcesPick');
+      return sources.pick(need(checkPickKind(args[0])));
     },
     sourcesFromDrop: (args) => {
       arity(args, 1);
@@ -119,16 +131,15 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
     },
     sourcesAdd: (args) => {
       arity(args, 3);
-      need(checkProjectHandle(args[0]));
-      need(checkPickedFile(args[1]));
-      need(checkId(args[2], 'the source id'));
-      return later('sourcesAdd');
+      const handle = need(checkProjectHandle(args[0]));
+      const picked = need(checkPickedFile(args[1]));
+      // A source id that is not in the core form is answered with 'could-not-copy' and
+      // logged, inside sources.add (section 12 rule 8); it never becomes part of a path.
+      return sources.add(handle, picked, args[2]);
     },
     sourcesDiscard: (args) => {
       arity(args, 2);
-      need(checkProjectHandle(args[0]));
-      need(checkSourceFileName(args[1]));
-      return later('sourcesDiscard');
+      return sources.discard(need(checkProjectHandle(args[0])), need(checkSourceFileName(args[1])));
     },
     sourcesHash: (args) => {
       arity(args, 2);
@@ -139,24 +150,20 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
 
     tilesIndex: (args) => {
       arity(args, 1);
-      need(checkTileSetKey(args[0]));
-      return later('tilesIndex');
+      return tiles.index(need(checkTileSetKey(args[0])));
     },
     tilesRead: (args) => {
       arity(args, 1);
-      need(checkTileKey(args[0]));
-      return later('tilesRead');
+      return tiles.read(need(checkTileKey(args[0])));
     },
     tilesWrite: (args) => {
       arity(args, 2);
-      need(checkTileKey(args[0]));
-      need(checkBytes(args[1], MAX_TILE_BYTES, 'the tile'));
-      return later('tilesWrite');
+      const key = need(checkTileKey(args[0]));
+      return tiles.write(key, need(checkBytes(args[1], MAX_TILE_BYTES, 'the tile')));
     },
     tilesClear: (args) => {
       arity(args, 1);
-      need(checkTileSetKey(args[0]));
-      return later('tilesClear');
+      return tiles.clear(need(checkTileSetKey(args[0])));
     },
     tilesRetain: (args) => {
       arity(args, 1);
@@ -171,21 +178,28 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
 
     thumbsRead: (args) => {
       arity(args, 2);
-      need(checkProjectHandle(args[0]));
-      need(checkId(args[1], 'the sheet id'));
-      return later('thumbsRead');
+      const handle = need(checkProjectHandle(args[0]));
+      return thumbs.read(handle, need(checkId(args[1], 'the sheet id')));
     },
     thumbsWrite: (args) => {
       arity(args, 3);
-      need(checkProjectHandle(args[0]));
-      need(checkId(args[1], 'the sheet id'));
-      need(checkBytes(args[2], MAX_THUMB_BYTES, 'the thumbnail'));
-      return later('thumbsWrite');
+      const handle = need(checkProjectHandle(args[0]));
+      const sheetId = need(checkId(args[1], 'the sheet id'));
+      return thumbs.write(handle, sheetId, need(checkBytes(args[2], MAX_THUMB_BYTES, 'the thumbnail')));
     },
 
     shellStartupNotice: (args) => {
       arity(args, 0);
       return deps.takeStartupNotice();
+    },
+    shellCloseRequested: (args) => {
+      arity(args, 0);
+      // Answered only when the window is asked to close (src/main/closeGate.ts).
+      return closeGate.wait();
+    },
+    shellCloseAnswer: (args) => {
+      arity(args, 2);
+      closeGate.answer(need(checkCloseRequestId(args[0])), need(checkCloseAnswer(args[1])));
     },
     shellLog: (args) => {
       arity(args, 2);

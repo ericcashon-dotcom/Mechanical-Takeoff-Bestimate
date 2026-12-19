@@ -9,7 +9,9 @@
  *    keys do not exist;
  *  - one running copy: a second launch focuses the window, or creates one when none exists;
  *  - when the window's page crashes, main logs it and reloads the window to Home with a notice;
- *  - nothing here reads a path from the page.
+ *  - before the window closes, the page is asked, so that it can flush its save first
+ *    (src/main/closeGate.ts); quitting goes the same way, because it closes the window;
+ *  - nothing here reads a path from the page. The one file dialog is main's own.
  */
 import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -17,6 +19,8 @@ import path from 'node:path';
 import { APP_ENTRY_URL, APP_NAME, APP_ORIGIN, APP_SCHEME, LOCAL_SCHEME, TEST_DELAY_WINDOW_ENV, TEST_SWITCH } from '../shared/identity';
 import type { AppInfo, StartupNotice } from '../shared/ipc';
 import { createAppProtocolHandler } from './appProtocol';
+import { createCloseGate } from './closeGate';
+import type { CloseGate } from './closeGate';
 import { createHandleTable } from './handles';
 import { createHandlers, registerIpcHandlers } from './ipcHandlers';
 import { createLibrary } from './library';
@@ -26,7 +30,10 @@ import type { Logger } from './log';
 import { createRealPathGuard } from './pathGuard';
 import { createKeyedQueue } from './saveQueue';
 import { describeBlockedUrl, lockDownSession } from './session';
+import { createSourceStore } from './sources';
 import { resolveStorageRoots } from './storageRoots';
+import { createThumbStore } from './thumbs';
+import { createTileStore } from './tileStore';
 
 /** Compiled in by scripts/build-main.mjs from package.json. */
 declare const __APP_VERSION__: string;
@@ -82,6 +89,8 @@ let startupNotice: StartupNotice = null;
 /** True once app:// and ptk:// are served and the IPC handlers are registered: a window can be created. */
 let protocolsReady = false;
 const crashTimes: number[] = [];
+/** How the page is asked before the window closes. Made in `start`, before the first window. */
+let closeGate: CloseGate | null = null;
 
 function isAppUrl(url: string): boolean {
   return url.startsWith(`${APP_ORIGIN}/`);
@@ -97,6 +106,10 @@ function isTrustedSender(event: IpcMainInvokeEvent): boolean {
 /** Section 13: the page crashed or ran out of memory. Log it, then reload the window to Home with a notice. */
 function onRenderProcessGone(win: BrowserWindow, details: Electron.RenderProcessGoneDetails, logger: Logger): void {
   logger.error(`the window's page is gone: reason=${details.reason} exitCode=${String(details.exitCode)}`);
+  // The page that was waiting for a close request is gone and cannot answer one: forget its
+  // wait first, so that closing the window (below, or by the user) never waits for it. A
+  // reloaded page waits anew.
+  closeGate?.pageGone();
   if (details.reason === 'clean-exit' || win.isDestroyed()) return;
 
   const now = Date.now();
@@ -138,12 +151,38 @@ async function createWindow(logger: Logger): Promise<void> {
   });
   mainWindow = win;
   win.once('ready-to-show', () => win.show());
+  // Section 6: the save is flushed before the window closes. The page is asked first and
+  // main closes only on its answer 'close' (which, in the bare slice, it always gives once
+  // the save has been flushed). Quitting closes the window, so it comes through here too.
+  // (A page that calls window.close() itself is closed by Chromium without this event; the
+  // program's page never does.)
+  let closeAllowed = false;
+  let asking = false;
+  win.on('close', (event) => {
+    if (closeAllowed || closeGate === null) return;
+    event.preventDefault();
+    if (asking) return;
+    asking = true;
+    void closeGate.request().then((answer) => {
+      asking = false;
+      if (answer !== 'close' || win.isDestroyed()) return;
+      closeAllowed = true;
+      win.close();
+    });
+  });
   win.on('closed', () => {
+    closeGate?.pageGone();
     if (mainWindow === win) mainWindow = null;
   });
 
   const contents = win.webContents;
   contents.on('render-process-gone', (_event, details) => onRenderProcessGone(win, details, logger));
+  // Another page is being loaded into the window (only main does that: the reload after a
+  // crash): the page that was waiting to be asked before the window closes is gone with it
+  // and can never answer, so its wait is forgotten. The new page waits anew.
+  contents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) closeGate?.pageGone();
+  });
   contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
     if (isMainFrame) logger.error(`the page failed to load: ${description} (${String(code)})`);
   });
@@ -206,6 +245,23 @@ function testWindowDelayMs(): number {
   return Number.isFinite(value) ? Math.min(Math.max(value, 0), 5000) : 0;
 }
 
+/**
+ * Main's own Add files dialog (section 12 rule 1): the only way a path of the user's
+ * choosing enters the program, and it never reaches the page. The bare slice offers PDF
+ * files (docs/PLAN.md stage 1b).
+ */
+async function pickFiles(): Promise<string[]> {
+  const options: Electron.OpenDialogOptions = {
+    title: 'Add files',
+    buttonLabel: 'Add',
+    properties: ['openFile', 'multiSelections'],
+    filters: [{ name: 'PDF files', extensions: ['pdf'] }],
+  };
+  const win = mainWindow;
+  const result = win !== null && !win.isDestroyed() ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+  return result.canceled ? [] : result.filePaths;
+}
+
 async function start(logger: Logger): Promise<void> {
   logger.info(
     `Pipe Takeoff ${__APP_VERSION__} starting (Electron ${process.versions.electron ?? '?'}, Chromium ${process.versions.chrome ?? '?'}, ${process.platform}, ${app.isPackaged ? 'packaged' : 'unpackaged'}${TEST_MODE ? ', test switch' : ''})`,
@@ -220,7 +276,13 @@ async function start(logger: Logger): Promise<void> {
 
   const handles = createHandleTable();
   const guard = createRealPathGuard();
-  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue: createKeyedQueue() });
+  const queue = createKeyedQueue();
+  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue });
+  const sources = createSourceStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue, pickFiles });
+  const thumbs = createThumbStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue });
+  const tiles = createTileStore({ cacheDir: roots.cacheDir, guard, log: logger });
+  const gate = createCloseGate({ log: logger });
+  closeGate = gate;
 
   protocol.handle(APP_SCHEME, createAppProtocolHandler(RENDERER_DIR));
   protocol.handle(LOCAL_SCHEME, createLocalFileHandler({ libraryDir: roots.libraryDir, handles, guard, log: logger }));
@@ -237,6 +299,10 @@ async function start(logger: Logger): Promise<void> {
     createHandlers({
       appInfo,
       library,
+      sources,
+      tiles,
+      thumbs,
+      closeGate: gate,
       log: logger,
       takeStartupNotice: () => {
         const notice = startupNotice;

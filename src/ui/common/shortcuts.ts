@@ -1,7 +1,8 @@
 /**
  * Keyboard shortcuts: the ONE place that decides whether a shortcut may fire
- * (docs/ui-notes.md, Top bar, "Keys"): never while the cursor is in a text box, and never
- * while a dialog or a menu is open. Every shortcut of the program is registered here; no
+ * (docs/ui-notes.md, Top bar, "Keys"): never while the cursor is in a text box, never while
+ * a dialog or a menu is open, and never for a key that presses the control which has the
+ * keyboard (Enter on a button). Every shortcut of the program is registered here; no
  * component listens for shortcut keys on its own.
  *
  * `mayFireShortcut` and `isTypingTarget` are pure, so the rule is unit-tested without a page.
@@ -28,9 +29,33 @@ export function isTypingTarget(target: KeyTarget | null): boolean {
   return false;
 }
 
+/** Input types that Enter presses. */
+const ENTER_INPUT_TYPES = ['button', 'submit', 'reset', 'image', 'file', 'color'];
+/** Input types that Space presses or toggles. */
+const SPACE_INPUT_TYPES = [...ENTER_INPUT_TYPES, 'checkbox', 'radio'];
+
+/**
+ * True when the key belongs to the control that has the keyboard: Enter or Space on a
+ * button, Enter on a link. Such a key presses the control; it is never a shortcut as well
+ * (a control's own keys are its own business).
+ */
+export function isControlsOwnKey(key: string, target: KeyTarget | null): boolean {
+  if (target === null) return false;
+  const enter = key === 'Enter';
+  const space = key === ' ' || key === 'Spacebar';
+  if (!enter && !space) return false;
+  const tag = (target.tagName ?? '').toLowerCase();
+  if (tag === 'button' || tag === 'summary') return true;
+  if (tag === 'a') return enter;
+  if (tag === 'input') return (enter ? ENTER_INPUT_TYPES : SPACE_INPUT_TYPES).includes((target.type ?? 'text').toLowerCase());
+  return false;
+}
+
 export interface ShortcutSituation {
   /** The element that has the keyboard, or null. */
   readonly target: KeyTarget | null;
+  /** `KeyboardEvent.key`. Without it, no key counts as the control's own. */
+  readonly key?: string;
   /** True while a modal dialog or a menu is open. */
   readonly overlayOpen: boolean;
   /** True while an input method is composing text. */
@@ -44,6 +69,7 @@ export function mayFireShortcut(situation: ShortcutSituation): boolean {
   if (situation.defaultPrevented === true) return false;
   if (situation.composing === true) return false;
   if (situation.overlayOpen) return false;
+  if (situation.key !== undefined && isControlsOwnKey(situation.key, situation.target)) return false;
   return !isTypingTarget(situation.target);
 }
 
@@ -81,6 +107,7 @@ function onKeyDown(event: KeyboardEvent): void {
   const target = event.target instanceof Element ? (event.target as HTMLElement & { type?: string }) : null;
   const allowed = mayFireShortcut({
     target,
+    key: event.key,
     overlayOpen: overlayIsOpen(),
     composing: event.isComposing,
     defaultPrevented: event.defaultPrevented,

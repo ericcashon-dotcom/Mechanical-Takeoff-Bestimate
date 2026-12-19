@@ -1774,22 +1774,33 @@ describe('INVALID: sheets (rule V4)', () => {
     });
   });
 
-  describe('what rule V4 does not tie together (C103)', () => {
-    // Version 1 ties the raster fields to one another (pdfPage with pxPerPoint, orientationTag with pdfPage)
-    // and to nothing else. These documents are valid, and must stay readable for as long as version 1 is.
-    it('the raster is not tied to the kind of its source', () => {
+  describe('the ties of a raster to its source (C103)', () => {
+    // Settled before version 1 froze: a sheet of a PDF source is a PDF page (pxPerPoint given), a sheet
+    // of an image or TIFF source is not, and a PDF page's pxPerInch is exactly 72 x pxPerPoint, which is
+    // what the import writes (ARCHITECTURE 8.4). Reported at the raster field that breaks the tie.
+    it('the raster is tied to the kind of its source', () => {
       const pdfShaped = validFile().doc.sheets[SHEET_A]?.raster;
       const imageShaped = validFile().doc.sheets[SHEET_B]?.raster;
       // an image-shaped raster on a sheet of the PDF, a PDF-shaped raster on sheets of the PNG and the TIFF
-      expectValid(withValue(`${A}.raster`, imageShaped));
-      expectValid(withValue(`${B}.raster`, pdfShaped));
-      expectValid(withValue(`${C}.raster`, pdfShaped));
+      expectInvalidAt(withValue(`${A}.raster`, imageShaped), `${A}.raster.pxPerPoint`);
+      expectInvalidAt(withValue(`${B}.raster`, pdfShaped), `${B}.raster.pxPerPoint`);
+      expectInvalidAt(withValue(`${C}.raster`, pdfShaped), `${C}.raster.pxPerPoint`);
     });
 
-    it('pxPerInch is not tied to pxPerPoint', () => {
-      expectValid(withValue(`${A}.raster.pxPerInch`, 150)); // pxPerPoint stays 300 / 72
-      expectValid(withValue(`${A}.raster.pxPerInch`, null));
-      expectValid(withValue(`${A}.raster.pxPerPoint`, 1)); // pxPerInch stays 300
+    it('a PDF page has pxPerInch, exactly 72 x pxPerPoint', () => {
+      expectInvalidAt(withValue(`${A}.raster.pxPerInch`, 150), `${A}.raster.pxPerInch`); // pxPerPoint stays 300 / 72
+      expectInvalidAt(withValue(`${A}.raster.pxPerInch`, null), `${A}.raster.pxPerInch`);
+      expectInvalidAt(withValue(`${A}.raster.pxPerPoint`, 1), `${A}.raster.pxPerInch`); // pxPerInch stays 300
+      expectInvalidAt(withValue(`${A}.raster.pxPerInch`, 300.00000000000006), `${A}.raster.pxPerInch`); // compared exactly
+      // Both changed together, the tie holds.
+      const raster = { ...validFile().doc.sheets[SHEET_A]?.raster, pxPerPoint: 2, pxPerInch: 144 };
+      expectValid(withValue(`${A}.raster`, raster));
+    });
+
+    it('an image or TIFF sheet may have any pxPerInch, or none', () => {
+      expectValid(withValue(`${B}.raster.pxPerInch`, null));
+      expectValid(withValue(`${B}.raster.pxPerInch`, 72));
+      expectValid(withValue(`${C}.raster.pxPerInch`, 333.3));
     });
   });
 

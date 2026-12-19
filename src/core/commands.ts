@@ -232,7 +232,9 @@ export type ProjectInfoPatch = Partial<Pick<ProjectInfo, 'name' | 'jobNumber' | 
  *   `userUnit`; `view` is not an array of four numbers; `rotate` is not 0,
  *   90, 180 or 270; `userUnit` is not a number greater than 0; `pdfPage` is
  *   `null` while `pxPerPoint` is not, or the reverse; `orientationTag` is not
- *   `null` while `pdfPage` is not `null`.
+ *   `null` while `pdfPage` is not `null`; `pxPerPoint` is `null` on a sheet
+ *   of a `pdf` source or given on a sheet of an `image` or `tiff` source; a
+ *   PDF page's `pxPerInch` is not exactly `72 × pxPerPoint` (C103).
  * - `INVALID_ID` — a source id or sheet id is not a well-formed id.
  * - `DUPLICATE_ID` — a source id or a sheet id is already in use anywhere
  *   in the document (rule 10 above), or the same id occurs twice among the
@@ -1091,6 +1093,20 @@ function readNewSheet(
   }
   if (pdfPage !== null && orientationTag !== null) {
     throw invalidArgument(`${where}.raster.orientationTag must be null for a PDF page (pdfPage is given)`);
+  }
+  // The ties to the source (rule V4, C103): a sheet of a PDF source is a PDF page, a sheet of
+  // an image or TIFF source is not, and a PDF page's pxPerInch is exactly 72 x pxPerPoint.
+  if ((shownSource.kind === 'pdf') !== (pxPerPoint !== null)) {
+    throw invalidArgument(
+      shownSource.kind === 'pdf'
+        ? `${where}.raster.pxPerPoint must be given for a page of a PDF source`
+        : `${where}.raster.pxPerPoint must be null for a sheet of a ${shownSource.kind} source`,
+    );
+  }
+  if (pxPerPoint !== null && pxPerInch !== 72 * pxPerPoint) {
+    throw invalidArgument(
+      `${where}.raster.pxPerInch must be exactly 72 x pxPerPoint (${describeValue(72 * pxPerPoint)}) for a PDF page, got ${describeValue(pxPerInch)}`,
+    );
   }
 
   return {

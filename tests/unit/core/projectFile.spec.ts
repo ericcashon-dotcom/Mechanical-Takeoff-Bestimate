@@ -1561,6 +1561,7 @@ describe('an invalid file is refused with the path of the problem: sources (V3, 
     expectChangeValid((file) => {
       set(file, `${SRC_B}.kind`, 'pdf');
       set(file, `${SRC_B}.file`, `${ID.srcB}.pdf`);
+      set(file, `${SH3}.raster`, pdfRaster(4000, 3000)); // a page of a PDF is a PDF page (C103)
     });
     expectChangeInvalid((file) => {
       set(file, `${SRC_B}.kind`, 'tiff');
@@ -1717,29 +1718,32 @@ describe('an invalid file is refused with the path of the problem: rasters (V4, 
     }, `${SH1}.raster.pdfPage`);
   });
 
-  it('ties the raster fields to one another only: not to the kind of the source, and not pxPerInch to pxPerPoint (C103)', () => {
-    // SH1 and SH2 are pages of the PDF source, SH3 is the PNG (helpers.ts). Each of these files is valid
-    // at version 1, is written, and reads back unchanged.
-    expectChangeValid((file) => {
+  it('ties the raster to the kind of its source, and pxPerInch to 72 x pxPerPoint on a PDF page (C103)', () => {
+    // SH1 and SH2 are pages of the PDF source, SH3 is the PNG (helpers.ts). Settled before version 1 froze:
+    // each tie is reported at the raster field that breaks it.
+    expectChangeInvalid((file) => {
       set(file, `${SH1}.raster`, imageRaster(14400, 10800, 300, 6)); // an image-shaped raster on a PDF page
-    });
-    expectChangeValid((file) => {
+    }, `${SH1}.raster.pxPerPoint`);
+    expectChangeInvalid((file) => {
       set(file, `${SH3}.raster`, pdfRaster(4000, 3000)); // a PDF-shaped raster on the PNG
-    });
-    expectChangeValid((file) => {
-      set(file, `${SH1}.raster.pxPerInch`, 150); // pxPerPoint is still 300 / 72
-    });
-    expectChangeValid((file) => {
-      set(file, `${SH1}.raster.pxPerInch`, null); // a PDF page without a pxPerInch
-    });
-    expectChangeValid((file) => {
-      set(file, `${SH2}.raster.pxPerPoint`, 1); // pxPerInch is still 300
-    });
+    }, `${SH3}.raster.pxPerPoint`);
+    expectEachInvalid(`${SH1}.raster.pxPerInch`, [150, null, 300 + 2 ** -44], `${SH1}.raster.pxPerInch`); // pxPerPoint is still 300 / 72
+    expectEachInvalid(`${SH2}.raster.pxPerPoint`, [1], `${SH2}.raster.pxPerInch`); // pxPerInch is still 300
     // and for a source of kind tiff
-    expectChangeValid((file) => {
+    expectChangeInvalid((file) => {
       set(file, `${SRC_B}.kind`, 'tiff');
       set(file, `${SRC_B}.file`, `${ID.srcB}.tif`);
       set(file, `${SH3}.raster`, pdfRaster(4000, 3000));
+    }, `${SH3}.raster.pxPerPoint`);
+    // what holds every tie is valid: a PDF page at another resolution, an image with any resolution or none
+    expectChangeValid((file) => {
+      set(file, `${SH2}.raster.pxPerPoint`, 2);
+      set(file, `${SH2}.raster.pxPerInch`, 144);
+    });
+    expectChangeValid((file) => {
+      set(file, `${SRC_B}.kind`, 'tiff');
+      set(file, `${SRC_B}.file`, `${ID.srcB}.tif`);
+      set(file, `${SH3}.raster.pxPerInch`, null);
     });
   });
 
@@ -1772,6 +1776,7 @@ describe('an invalid file is refused with the path of the problem: rasters (V4, 
     expectChangeValid((file) => {
       const raster = pdfRaster();
       raster.pxPerPoint = 5e-324;
+      raster.pxPerInch = 72 * 5e-324; // the tie of C103
       raster.pdfPage = { view: [0, 0, 0, 0], rotate: 0, userUnit: 1 };
       set(file, `${SH1}.raster`, raster);
     });

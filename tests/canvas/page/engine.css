@@ -1,0 +1,43 @@
+/* The engine tests' page (tests/canvas/page/engine.html), as a file: the program's policy
+   allows no inline style. The canvas host sits under a bar and beside a rail, as in the
+   workspace, at (52, 36) CSS px: whole device pixels at 100 %, 125 % and 150 %.
+   With the class "fractional" on the body (engine.html?layout=fractional) it sits at
+   (53, 37), which at 150 % is (79.5, 55.5) device px: the layout the engine warns about. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #f3f4f6;
+  font: 12px system-ui, sans-serif;
+}
+#bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 36px;
+  line-height: 36px;
+  padding-left: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+#rail {
+  position: absolute;
+  left: 0;
+  top: 36px;
+  bottom: 0;
+  width: 52px;
+  background: #ffffff;
+}
+#host {
+  position: absolute;
+  left: 52px;
+  top: 36px;
+  right: 0;
+  bottom: 0;
+}
+body.fractional #host {
+  left: 53px;
+  top: 37px;
+}

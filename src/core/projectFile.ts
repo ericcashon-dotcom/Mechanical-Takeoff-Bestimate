@@ -1147,6 +1147,7 @@ function checkSheet(
   if (!isNonBlankString(name)) fail(at(path, 'name'), 'must be a string that is not empty or only white space');
   const source = checkSheetSource(objectProperty(sheet, path, 'source'), at(path, 'source'), sources);
   const raster = checkRaster(objectProperty(sheet, path, 'raster'), at(path, 'raster'));
+  checkRasterAgainstSource(raster, at(path, 'raster'), sources.get(source.sourceId));
   const rotation = property(sheet, path, 'rotation');
   if (!isRotation(rotation)) fail(at(path, 'rotation'), `must be 0, 90, 180 or 270, is ${describeValue(rotation)}`);
   const calibrationPath = at(path, 'calibration');
@@ -1166,6 +1167,24 @@ function checkSheet(
 
   // `rotation === 0` is also true for -0, which is stored as 0.
   return { id, name, source, raster, rotation: rotation === 0 ? 0 : rotation, calibration, nextRunNumber };
+}
+
+/**
+ * The ties of a raster to its source (rule V4, C103): a sheet of a PDF source is a PDF page
+ * (`pxPerPoint` given) and a sheet of an image or TIFF source is not; a PDF page's
+ * `pxPerInch` is exactly `72 x pxPerPoint`, the value the import writes (8.4).
+ */
+function checkRasterAgainstSource(raster: SheetRaster, path: string, source: Source | undefined): void {
+  if (source === undefined) return;
+  if (source.kind === 'pdf' && raster.pxPerPoint === null) {
+    fail(at(path, 'pxPerPoint'), 'must not be null for a page of a PDF source');
+  }
+  if (source.kind !== 'pdf' && raster.pxPerPoint !== null) {
+    fail(at(path, 'pxPerPoint'), `must be null for a sheet of a ${source.kind} source (only a PDF page has it)`);
+  }
+  if (raster.pxPerPoint !== null && raster.pxPerInch !== 72 * raster.pxPerPoint) {
+    fail(at(path, 'pxPerInch'), `must be exactly 72 x pxPerPoint (${describeValue(72 * raster.pxPerPoint)}) for a PDF page, is ${describeValue(raster.pxPerInch)}`);
+  }
 }
 
 function checkSheetSource(ref: Unchecked, path: string, sources: ReadonlyMap<Id, Source>): SheetSourceRef {

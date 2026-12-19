@@ -472,10 +472,10 @@ describe('importSheets', () => {
     return newSheet(1, { raster: { ...imageRaster(100, 100), ...overrides } });
   }
 
-  /** A sheet whose raster is `pdfRaster()` with `pdfPageOverrides` on top of its `pdfPage`. */
+  /** A sheet of the document's PDF source whose raster is `pdfRaster()` with `pdfPageOverrides` on top of its `pdfPage`. */
   function sheetWithPdfPage(pdfPageOverrides: Record<string, unknown>): NewSheet {
     const raster = pdfRaster();
-    return newSheet(1, { raster: { ...raster, pdfPage: { ...raster.pdfPage, ...pdfPageOverrides } } });
+    return newSheet(1, { source: { sourceId: SRC_PDF, pageIndex: 1 }, raster: { ...raster, pdfPage: { ...raster.pdfPage, ...pdfPageOverrides } } });
   }
 
   it('adds sources and sheets, unrotated, uncalibrated and with run numbers starting at 1, in the order given', () => {
@@ -513,7 +513,7 @@ describe('importSheets', () => {
   });
 
   it('lets a sheet show a page of a source already in the document, and allows a source without sheets', () => {
-    const sheet = newSheet(1, { source: { sourceId: SRC_PDF, pageIndex: 1 } });
+    const sheet = newSheet(1, { source: { sourceId: SRC_PDF, pageIndex: 1 }, raster: pdfRaster() });
     const doc = after(baseDoc(), importSheets({ sources: [newSource()], sheets: [sheet] }));
     expect(doc.sheets[freshId(1)]?.source).toEqual({ sourceId: SRC_PDF, pageIndex: 1 });
     expect(Object.keys(doc.sources)).toContain(NEW_SRC);
@@ -521,7 +521,7 @@ describe('importSheets', () => {
   });
 
   it('stores fresh copies of exactly the documented fields and leaves the caller objects unfrozen', () => {
-    const source = newSource({ colour: 'red' });
+    const source = newSource({ colour: 'red', kind: 'pdf', file: 'New000000010.pdf' });
     const sheet = newSheet(1, {
       rotation: 90,
       calibration: CAL_A,
@@ -892,27 +892,36 @@ describe('importSheets', () => {
     }
   });
 
-  // C103: what rule V4 does not tie together
+  // C103: the raster is tied to the kind of its source, and a PDF page's pxPerInch to its pxPerPoint
 
-  it('does not tie the raster to the kind of its source, nor pxPerInch to pxPerPoint (C103)', () => {
+  it('ties the raster to the kind of its source, and pxPerInch to 72 x pxPerPoint on a PDF page (C103, INVALID_ARGUMENT)', () => {
     const sources = [
       newSource({ id: freshId(11), kind: 'pdf', file: `${freshId(11)}.pdf` }),
       newSource({ id: freshId(12), kind: 'image', file: `${freshId(12)}.png` }),
       newSource({ id: freshId(13), kind: 'tiff', file: `${freshId(13)}.tif` }),
     ];
-    const sheets = [
-      newSheet(1, { source: { sourceId: freshId(11), pageIndex: 0 }, raster: imageRaster(100, 100, 72) }), // image-shaped, on the PDF
-      newSheet(2, { source: { sourceId: freshId(12), pageIndex: 0 }, raster: pdfRaster() }), // PDF-shaped, on the PNG
-      newSheet(3, { source: { sourceId: freshId(13), pageIndex: 0 }, raster: pdfRaster() }), // PDF-shaped, on the TIFF
-      newSheet(4, { source: { sourceId: freshId(11), pageIndex: 1 }, raster: { ...pdfRaster(), pxPerInch: 150 } }), // not 72 x pxPerPoint
-      newSheet(5, { source: { sourceId: freshId(11), pageIndex: 2 }, raster: { ...pdfRaster(), pxPerInch: null } }),
+    const refused: [string, NewSheet][] = [
+      ['image-shaped, on the PDF', newSheet(1, { source: { sourceId: freshId(11), pageIndex: 0 }, raster: imageRaster(100, 100, 72) })],
+      ['PDF-shaped, on the PNG', newSheet(2, { source: { sourceId: freshId(12), pageIndex: 0 }, raster: pdfRaster() })],
+      ['PDF-shaped, on the TIFF', newSheet(3, { source: { sourceId: freshId(13), pageIndex: 0 }, raster: pdfRaster() })],
+      ['pxPerInch not 72 x pxPerPoint', newSheet(4, { source: { sourceId: freshId(11), pageIndex: 1 }, raster: { ...pdfRaster(), pxPerInch: 150 } })],
+      ['pxPerInch null on a PDF page', newSheet(5, { source: { sourceId: freshId(11), pageIndex: 2 }, raster: { ...pdfRaster(), pxPerInch: null } })],
+      ['a sheet of a source already in the document', newSheet(6, { source: { sourceId: SRC_IMG, pageIndex: 0 }, raster: pdfRaster() })],
     ];
-    const doc = after(baseDoc(), importSheets({ sources, sheets }));
+    for (const [what, sheet] of refused) {
+      // Refused for the tie itself, not for something else about the sheet.
+      expect(() => importSheets({ sources, sheets: [sheet] }).apply(structuredClone(baseDoc()) as Draft<ProjectDoc>), what).toThrow(/raster\.(pxPerPoint|pxPerInch)/);
+      expectRefused(baseDoc(), importSheets({ sources, sheets: [sheet] }), 'INVALID_ARGUMENT');
+    }
+    const accepted = [
+      newSheet(1, { source: { sourceId: freshId(11), pageIndex: 0 }, raster: pdfRaster() }),
+      newSheet(2, { source: { sourceId: freshId(12), pageIndex: 0 }, raster: imageRaster(100, 100, 72) }),
+      newSheet(3, { source: { sourceId: freshId(13), pageIndex: 0 }, raster: imageRaster(100, 100, null) }),
+      newSheet(4, { source: { sourceId: freshId(11), pageIndex: 1 }, raster: { ...pdfRaster(), pxPerPoint: 0.1, pxPerInch: 72 * 0.1 } }),
+    ];
+    const doc = after(baseDoc(), importSheets({ sources, sheets: accepted }));
     expect(isValidDoc(doc)).toBe(true);
-    expect(doc.sheets[freshId(1)]?.raster).toEqual(imageRaster(100, 100, 72));
-    expect(doc.sheets[freshId(2)]?.raster).toEqual(pdfRaster());
-    expect(doc.sheets[freshId(4)]?.raster.pxPerInch).toBe(150);
-    expect(doc.sheets[freshId(5)]?.raster.pxPerInch).toBeNull();
+    expect(doc.sheets[freshId(4)]?.raster.pxPerInch).toBe(72 * 0.1);
   });
 
   // C104: a hole in an array is an entry whose value is undefined

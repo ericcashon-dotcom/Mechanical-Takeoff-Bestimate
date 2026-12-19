@@ -6,11 +6,20 @@
  */
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
+import type { ProjectDoc } from '../core/index';
 import type { Platform } from '../platform/types';
+import type { SaveState } from './autosave';
+import type { OpenProject } from './project';
 import type { SessionState, SessionStore } from './session';
+import type { WorkspaceSession, WorkspaceState } from './workspace';
 
-export type { ErrorReport, Notice, ProjectList, Screen, SessionState, SessionStore } from './session';
+export type { ErrorReport, Notice, NoticeAction, ProjectList, Screen, SessionState, SessionStore } from './session';
 export { cannotOpenSentence } from './session';
+export type { SaveState } from './autosave';
+export type { ImportProgress } from './importer';
+export type { OpenProject } from './project';
+export { DRAW_NEEDS_SCALE, TOOL_IDS } from './workspace';
+export type { CalibrationEntry, CalibrationPoints, PendingCalibration, PictureNote, ToolId, ToolStep, WorkspaceSession, WorkspaceState } from './workspace';
 
 export interface AppServices {
   readonly platform: Platform;
@@ -45,4 +54,23 @@ export function useSessionState(): SessionState {
 
 export function useSession(): SessionStore {
   return useServices().session;
+}
+
+/** The document of an open project; the component renders again after every change. */
+export function useProjectDoc(project: OpenProject): ProjectDoc {
+  return useSyncExternalStore(project.store.subscribe, project.store.getState);
+}
+
+/** The save state of an open project (docs/ui-notes.md, Top bar). */
+export function useSaveState(project: OpenProject): SaveState {
+  return useSyncExternalStore(project.saver.subscribe, project.saver.getState);
+}
+
+/**
+ * Everything the workspace screens show: the document, the current sheet, the active tool,
+ * the save state and the import state (src/app/workspace.ts). The component renders again
+ * when any of it changes.
+ */
+export function useWorkspaceState(workspace: WorkspaceSession): WorkspaceState {
+  return useSyncExternalStore(workspace.subscribe, workspace.getState);
 }
