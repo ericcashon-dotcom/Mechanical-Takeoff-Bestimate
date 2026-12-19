@@ -569,3 +569,7 @@ Nine answers needed. The first three change what gets built; the rest can be set
 7. **Equipment.** Pumps, water heaters, fixtures, air handlers — counted here, or taken off separately? Fixtures in particular drive a lot of plumbing scope.
 8. **Sleeves, penetrations, core drilling.** Same question. They are clicked-in counts and would fit easily, but they are not in this spec.
 9. **Does the drawing markup need to print?** A marked-up PDF showing what was taken off, for a reviewer or for a file copy, is a real piece of work and is not in the five phases above.
+
+---
+
+Ideas for a later version are kept separately in `docs/V2.md`. They are not part of this spec.
