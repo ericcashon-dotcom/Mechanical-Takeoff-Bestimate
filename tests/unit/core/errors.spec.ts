@@ -176,6 +176,7 @@ describe('the public API of src/core (index.ts)', () => {
       'updateProjectInfo',
       // store
       'createDocStore',
+      'sheetsTouchedBy', // C91 (coded 2026-12-19)
       // derive
       'calibrationImpact',
       'distanceFt', // C90
@@ -207,8 +208,8 @@ describe('the public API of src/core (index.ts)', () => {
     expect(names).not.toContain('isSourceFileName');
     expect(names).not.toContain('isSha256Hex');
     expect(names).not.toContain('isBareFileName');
-    // later in Phase 1 (C91 to C94): not before their time
-    for (const later of ['sheetsTouchedBy', 'paperScaleBasis', 'MAX_PLAUSIBLE_PAPER_IN', 'DEVIATION_SHOWN_ABOVE_PCT', 'parseHint', 'tidyFileView']) {
+    // later in Phase 1 (C92 to C94): not before their time (C91 is coded)
+    for (const later of ['paperScaleBasis', 'MAX_PLAUSIBLE_PAPER_IN', 'DEVIATION_SHOWN_ABOVE_PCT', 'parseHint', 'tidyFileView']) {
       expect(names, later).not.toContain(later);
     }
   });

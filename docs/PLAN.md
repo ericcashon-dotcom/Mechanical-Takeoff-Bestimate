@@ -264,6 +264,21 @@ the program from Task Manager and reopening, installing over an earlier
 version, and acceptance A13 on scanned (not CAD) sheets. The owner noticed
 that runs cannot yet be given a size or a system; that is Phase 2 of the spec.
 
+**Fixes after the first try: the screens and tools (2026-12-19, Linux build
+machine only, branch `wip/p1-work`).** Built from three reviews of what an
+estimator would hit: undo and redo that go to the sheet the change was on,
+with a notice and Undo/Redo buttons in the top bar (core C91); "+ Add" on the
+sheet rail; Space over the drawing always pans, and a press while Space is
+held never adds a point (the trap: a clicked rail item or tool button kept
+the keyboard, so Space pressed it); the Lengths panel (This sheet / Whole
+project, a row per run, totals, a row click goes to the run); Measure (M),
+which becomes the tool after Set scale; Select (V) with Delete; and small
+fixes (the last tool comes back, Backspace takes back a segment, a distance
+that reads back as 0'-0" is refused, the calibration request carries its
+sheet, Ctrl+S, the import words in the status bar, a file named .pdf that is
+not a PDF is told so). Tests: unit tests per item and
+`tests/e2e/tools.spec.ts` on both backends. Not tried on Windows.
+
 ## Stage 2 — Two tracks in parallel (disjoint folders)
 
 | Track | Steps | Owns |

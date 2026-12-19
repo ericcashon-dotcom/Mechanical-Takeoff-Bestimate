@@ -204,6 +204,15 @@ test('Space pans whatever was clicked last and never adds a point; Esc and C cle
   expect(Object.keys(docAfterAdd.sources)).toHaveLength(2);
   await expect(page.getByTestId('sheet-item').nth(0)).toHaveAttribute('data-calibrated', 'true');
   await expect(page.getByTestId('save-status')).toHaveAttribute('data-state', 'saved');
+
+  // ---- Undo of the import while another sheet is open (C91 (c)): the sheet stays, the notice names no file
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-current-sheet', first);
+  await expect(page.getByTestId('btn-undo')).toHaveAttribute('data-label', /^Undo Add sheets/);
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('sheet-item')).toHaveCount(6);
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-current-sheet', first);
+  await expect(page.getByTestId('notice').filter({ hasText: 'Undid' }).getByTestId('notice-text')).toHaveText('Undid Add sheets');
+  expect((await documentNow(app)).sheets[first]?.calibration).toEqual(docBeforeAdd.sheets[first]?.calibration);
 });
 
 test('Backspace while drawing, the Lengths panel against the ground truth, Select and Delete, Ctrl+S, and undo and redo that follow their sheet', async ({ app }) => {
@@ -357,6 +366,18 @@ test('Backspace while drawing, the Lengths panel against the ground truth, Selec
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-current-sheet', first);
   // The next undo is a change on this sheet: its words name no other sheet.
   await expect(page.getByTestId('btn-undo')).toHaveAttribute('data-label', /^Undo [^(]+$/);
+
+  // A drawing change undone from another sheet (C91 (a)): its sheet comes back, with the notice.
+  await page.getByTestId('sheet-item').nth(1).click();
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-current-sheet', second);
+  const words = (await page.getByTestId('btn-undo').getAttribute('data-label')) ?? '';
+  const step = /^Undo (.+) \(P-001\)$/.exec(words);
+  if (step === null) throw new Error(`the undo button says "${words}"`);
+  const revisionBefore = runsOn(await documentNow(app), first);
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-current-sheet', first);
+  await expect(page.getByTestId('notice').filter({ hasText: `Undid ${step[1] ?? ''} on P-001` })).toHaveCount(1);
+  expect(runsOn(await documentNow(app), first), 'the undo changed the runs of P-001').not.toEqual(revisionBefore);
 });
 
 test('a file called .pdf that is not a PDF is told it is damaged or not a PDF; another file is told this version adds PDF files only', async ({ app }) => {
