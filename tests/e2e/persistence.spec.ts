@@ -437,6 +437,21 @@ test('tiles, the tile manifest and a thumbnail go through the platform, come bac
   if (app.kind === 'electron' && app.storage !== null) expect(fs.existsSync(path.join(app.storage.cacheDir, projectId, sheetId, set.recipeId))).toBe(false);
 });
 
+/**
+ * The cause the program gives when a folder stands where project.json must go. The same
+ * obstacle fails differently on each system: on Linux the rename meets a folder (EISDIR); on
+ * Windows the copy of the old file for the backup is refused (EPERM), which the program treats
+ * as a sharing violation and retries. Seen on the Windows workflow, 2026-12-19.
+ */
+const BLOCKED_CAUSE =
+  process.platform === 'win32'
+    ? 'file in use by another program, or Windows did not allow the change (EPERM), retrying'
+    : 'something else is in the way of the project file (EISDIR)';
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 test('with the latest changes not saved, ← Projects and closing the window ask Try again / Close anyway / Stay; a rescue copy is kept; Try again saves and closes', async ({ app }) => {
   test.skip(app.kind !== 'electron', 'the window and the disk are the Electron program\'s');
   test.setTimeout(180_000);
@@ -472,7 +487,7 @@ test('with the latest changes not saved, ← Projects and closing the window ask
   await page.getByTestId('back-to-projects').click();
   await expect(dialog).toBeVisible();
   await expect(page.getByTestId('unsaved-message')).toHaveText(
-    `Your latest changes to Rescue Me are not saved in the project (something else is in the way of the project file (EISDIR)). A copy is kept in Pipe Takeoff's rescue folder, next to its log files, as ${rescued[0] ?? ''}.`,
+    `Your latest changes to Rescue Me are not saved in the project (${BLOCKED_CAUSE}). A copy is kept in Pipe Takeoff's rescue folder, next to its log files, as ${rescued[0] ?? ''}.`,
   );
   await expect(page.getByTestId('unsaved-message')).toHaveAttribute('data-leaving', 'project');
   await page.getByTestId('unsaved-stay').click();
@@ -522,7 +537,7 @@ test('Close anyway leaves the project with its work in the rescue copy only', as
   await page.getByTestId('back-to-projects').click();
   await page.getByTestId('unsaved-close-anyway').click();
   await expect(page.getByTestId('home-screen')).toBeVisible();
-  expect(app.readLog()).toMatch(/left with changes that are not saved \(something else is in the way of the project file \(EISDIR\)\); rescue copy: Close Anyway-\d{8}T\d{6}Z\.json/);
+  expect(app.readLog()).toMatch(new RegExp(`left with changes that are not saved \\(${escapeRegExp(BLOCKED_CAUSE)}\\); rescue copy: Close Anyway-\\d{8}T\\d{6}Z\\.json`));
   expect(fs.readdirSync(path.join(app.storage.userDataDir, 'rescue'))).toHaveLength(1);
   fs.rmdirSync(projectFile);
 });
