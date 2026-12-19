@@ -490,6 +490,39 @@ src/ui/rail/                SheetRail, SheetItem
   `tests/e2e/support/workspace.ts`; `expectFeetAndInchesOnly(text)` there is
   the check every length read from the screen goes through.
 
+### After the first try: the screens and tools (2026-12-19)
+
+- **Tools.** Four tools: Select (V), Calibrate (C), Draw (D), Measure (M)
+  (`src/engine/tools/select.ts`, `measure.ts`). The workspace keeps the
+  tool the owner chose last; on a sheet without a scale Draw gives way to
+  Calibrate, and the chosen tool comes back on a calibrated sheet. After
+  Set scale the tool is Measure. Measure stores nothing: it reports to
+  `workspace.measured(result)` and the status bar shows it
+  (`status-measure`). Select reports clicks through `ToolHost.select`; the
+  workspace keeps the selection and tells the engine
+  (`CanvasPort.selectionChanged`, `highlightChanged`).
+- **Undo follows its sheet** (core C91). `workspace.undo()`/`redo()` read
+  `store.undoTarget`/`redoTarget` before the step, switch to the first
+  touched sheet that still exists when the current one was not touched, and
+  give the one notice "Undid <label> on <sheet>" whenever the change was not
+  on the sheet on screen. The top bar's buttons (`HistoryButtons.tsx`) show
+  the same words as their tooltip.
+- **Space and focus.** A mouse click on a rail item, a tool button, a
+  Lengths row or the history buttons gives the keyboard back
+  (`src/ui/common/focus.ts`), so Space cannot press the button again. Space
+  is claimed for the canvas whenever the pointer is over the drawing
+  (`claimsControlKey` on the shortcut), and the input router remembers a
+  physical Space from a capture-phase listener, so a left press while Space
+  is held always pans and never reaches the tool.
+- **Lengths panel** (`LengthsPanel.tsx`, words and numbers in
+  `lengthsWords.ts`). Every number comes from the core (`runLengthFt`,
+  `sheetTotalFt`, `projectTotalFt`, `formatFeetInches`); nothing is stored.
+- **Ctrl+S** goes through the gate with `everywhere: true` (it works from a
+  text box too) and calls the open project's `saver.flush()`.
+- **Tests.** `tests/e2e/tools.spec.ts` drives all of it on the real canvas
+  with the six-page fixture; `chooseFiles(app, files, 'add-sheets')` uses
+  "+ Add" in place of "Add files…".
+
 ## The canvas in the program (the join)
 
 `src/app/main.tsx` makes the raster service and gives it to the session

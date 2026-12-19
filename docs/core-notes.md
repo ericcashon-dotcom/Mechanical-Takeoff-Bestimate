@@ -1717,8 +1717,9 @@ container (Linux, Node 22); nothing here was run on Windows.
 The design review of the architecture decided the changes below. The first
 two groups (C80 to C90) **are coded** (2026-12-18): their wording has moved
 into the sections above, under the same clause numbers, and each has one
-line here as a record. **Nothing of the other groups (C91 to C96, Phase 2)
-is in `src/core` yet.** For those, this section is the work list for the
+line here as a record. C91 is coded too (2026-12-19, see its entry).
+**Nothing else of the other groups (C92 to C96, Phase 2) is in `src/core`
+yet.** For those, this section is the work list for the
 next build session: what changes in the core contract or in the project
 file, when it must be in, and the tests that prove it. Where an entry and
 the text above differ, the entry is the decision and the text above is what
@@ -1776,7 +1777,17 @@ Coded and tested in `src/core` before the bare slice is built.
 
 ### Later in Phase 1
 
-- **C91. History targets** (`store.ts`). New exported type
+- **C91. History targets** (`store.ts`). **Coded 2026-12-19** as written
+  below: `HistoryTarget`, `undoTarget`/`redoTarget` and `sheetsTouchedBy`
+  are exported from `index.ts`; the tests are `src/core/history.test.ts`
+  (one case per command type, with a guard that fails for a type without a
+  case). The workspace side is in `src/app/workspace.ts` (`undoOrRedo`) and
+  the end-to-end checks are in `tests/e2e/tools.spec.ts` ((a), with Delete
+  and with a drawing change, and (c)); (b) needs a way to delete a sheet,
+  which this version does not have on screen, so it is covered by the unit
+  tests of the workspace only. The wording stays here rather than moving
+  into the `store.ts` section, to keep this pass small.
+  New exported type
   `HistoryTarget = { readonly label: string; readonly sheetIds: readonly Id[] }`
   (sheet ids in order of first appearance, no duplicates). `DocStore` gains
   the live read-only properties `undoTarget: HistoryTarget | null` and

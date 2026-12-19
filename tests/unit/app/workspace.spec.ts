@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createOpenProject } from '../../../src/app/project';
 import type { OpenProject } from '../../../src/app/project';
 import { STAND_IN_RASTER } from '../../../src/app/standInImporter';
-import { DRAW_NEEDS_SCALE, SCALE_SET_NOTICE, TOOL_HINTS, createWorkspaceSession, neighbourSheet, resolveCurrentSheet } from '../../../src/app/workspace';
+import { DRAW_NEEDS_SCALE, MEASURE_NO_SCALE, SCALE_SET_NOTICE, TOOL_HINTS, createWorkspaceSession, neighbourSheet, resolveCurrentSheet } from '../../../src/app/workspace';
 import type { CanvasPort, NoticeOptions, WorkspaceSession } from '../../../src/app/workspace';
 import { createDocStore, createRun, importSheets, newProjectDoc, parseProjectFile, serializeProjectFile, setCalibration, sheetTotalFt, updateProjectInfo } from '../../../src/core/index';
 import type { Id, ProjectDoc, ProjectFile, ProjectFileView } from '../../../src/core/index';
@@ -264,7 +264,7 @@ describe('the tools of the slice', () => {
     const rig = await open(withCommands(importA(), setCalibration(S1, calibration(100))), { currentSheetId: S1, sheets: {} });
     expect(rig.workspace.getState().hint).toBe('Click to start a run');
     rig.workspace.setToolStep('next');
-    expect(rig.workspace.getState().hint).toBe('Click to add a segment · double-click or Enter to finish · Esc to stop');
+    expect(rig.workspace.getState().hint).toBe('Click to add a segment · double-click or Enter to finish · Backspace takes back a segment · Esc to stop');
     rig.told.length = 0;
     expect(rig.workspace.selectTool('calibrate')).toBe(true);
     expect(rig.told).toEqual(['cancel', 'tool:calibrate']);
@@ -281,7 +281,7 @@ describe('the tools of the slice', () => {
     expect(rig.told).toEqual([]);
   });
 
-  it('switching to a sheet without a scale takes Draw away; Calibrate stays on a sheet that has one', async () => {
+  it('switching to a sheet without a scale takes Draw away; back on a sheet with a scale, the tool the user chose comes back', async () => {
     const rig = await open(withCommands(importA(), setCalibration(S1, calibration(100))), { currentSheetId: S1, sheets: {} });
     expect(rig.workspace.getState().tool).toBe('draw');
     rig.told.length = 0;
@@ -290,8 +290,17 @@ describe('the tools of the slice', () => {
     expect(rig.told).toEqual(['cancel', `sheet:${S2}:fit`, 'tool:calibrate']);
     rig.told.length = 0;
     rig.workspace.selectSheet(S1);
-    expect(rig.workspace.getState().tool).toBe('calibrate');
-    expect(rig.told).toEqual(['cancel', `sheet:${S1}:fit`]);
+    expect(rig.workspace.getState().tool).toBe('draw');
+    expect(rig.told).toEqual(['cancel', `sheet:${S1}:fit`, 'tool:draw']);
+
+    // A tool chosen by the user on the sheet without a scale is the chosen one from then on.
+    rig.workspace.selectSheet(S2);
+    expect(rig.workspace.selectTool('measure')).toBe(true);
+    rig.workspace.selectSheet(S1);
+    expect(rig.workspace.getState().tool).toBe('measure');
+    expect(rig.workspace.selectTool('select')).toBe(true);
+    rig.workspace.selectSheet(S3);
+    expect(rig.workspace.getState().tool).toBe('select');
   });
 
   it('a key that passed the gate is offered to the tool', async () => {
@@ -314,7 +323,7 @@ describe('the tools of the slice', () => {
 describe('calibrating through the session', () => {
   const points = { a: { x: 1000.25, y: 2000.5 }, b: { x: 2875.25, y: 2000.5 }, aZoom: 1.5, bZoom: 2 };
 
-  it('Set scale stores exactly what was clicked and typed, shows the notice and makes Draw the tool', async () => {
+  it('Set scale stores exactly what was clicked and typed, shows the notice and makes Measure the tool', async () => {
     const rig = await open(withCommands(importA()), { currentSheetId: S2, sheets: {} });
     rig.workspace.setToolStep('next');
     rig.workspace.requestCalibration(points);
@@ -323,16 +332,16 @@ describe('calibrating through the session', () => {
 
     rig.workspace.applyCalibration({ distanceFt: 125.5, enteredText: "125.50'" });
     expect(rig.doc().sheets[S2]?.calibration).toEqual({ ...points, distanceFt: 125.5, enteredText: "125.50'", calibratedAt: WHEN });
-    expect(rig.workspace.getState()).toMatchObject({ calibrating: null, tool: 'draw', toolStep: 'first', hint: TOOL_HINTS.draw.first });
-    expect(rig.told).toEqual(['document', 'cancel', 'tool:draw']);
+    expect(rig.workspace.getState()).toMatchObject({ calibrating: null, tool: 'measure', toolStep: 'first', hint: TOOL_HINTS.measure.first });
+    expect(rig.told).toEqual(['document', 'cancel', 'tool:measure']);
     expect(rig.notices).toHaveLength(1);
-    expect(rig.notices[0]?.text).toBe('Scale set. Check it: draw a line along another dimension you know and read its length.');
+    expect(rig.notices[0]?.text).toBe('Scale set. Check it: measure another dimension you know that runs the other way from the one you used.');
     expect(rig.notices[0]?.text).toBe(SCALE_SET_NOTICE);
     expect(rig.notices[0]?.options).toMatchObject({ sticky: true, action: { label: 'Undo' } });
     expect(rig.errors).toEqual([]);
   });
 
-  it('the Undo link takes the calibration back, and Draw gives way again', async () => {
+  it('the Undo link takes the calibration back; Measure stays and says the sheet has no scale', async () => {
     const rig = await open(withCommands(importA()), { currentSheetId: S2, sheets: {} });
     rig.workspace.requestCalibration(points);
     rig.workspace.applyCalibration({ distanceFt: 40.5, enteredText: '40-6' });
@@ -341,8 +350,10 @@ describe('calibrating through the session', () => {
     rig.notices[0]?.options?.action?.run();
     expect(rig.doc().sheets[S2]?.calibration).toBeNull();
     expect(rig.dismissed).toEqual([1]);
-    expect(rig.workspace.getState()).toMatchObject({ tool: 'calibrate', hint: TOOL_HINTS.calibrate.first });
-    expect(rig.told).toEqual(['cancel', 'tool:calibrate', 'document']);
+    expect(rig.workspace.getState()).toMatchObject({ tool: 'measure', hint: `${MEASURE_NO_SCALE} · ${TOOL_HINTS.measure.first}` });
+    expect(rig.told).toEqual(['document']);
+    // The undo was of the sheet on screen: no notice beyond the one that went.
+    expect(rig.notices).toHaveLength(1);
     // It is one undo step like any other: redo sets the scale again.
     expect(rig.workspace.redo()).toBe(true);
     expect(rig.doc().sheets[S2]?.calibration?.distanceFt).toBe(40.5);
@@ -533,5 +544,188 @@ describe('thumbnails, the save state and the import state', () => {
     expect(calls).toBe(0);
     expect(rig.workspace.getState().currentSheetId).toBe(S1);
     expect(rig.doc().sheets[S1]?.calibration?.distanceFt).toBe(10);
+  });
+});
+
+describe('undo and redo follow their sheet (ARCHITECTURE.md section 6, steps 2 and 3)', () => {
+  const run = (id: string, sheetId: Id) =>
+    createRun({
+      id,
+      sheetId,
+      vertices: [
+        { id: `${id.slice(0, 9)}V01`, x: 0, y: 0 },
+        { id: `${id.slice(0, 9)}V02`, x: 400, y: 0 },
+      ],
+    });
+
+  it('(a) a run drawn on one sheet, Ctrl+Z on another: that sheet comes on screen, the run goes, the notice names the sheet', async () => {
+    const rig = await open(withCommands(importA(), setCalibration(S1, calibration(100))), { currentSheetId: S1, sheets: {} });
+    rig.project.store.dispatch(run('RunAAAAAA001', S1));
+    rig.workspace.selectSheet(S3);
+    expect(rig.workspace.getState().undo).toEqual({ label: 'Draw run', otherSheetName: 'M-101' });
+    rig.told.length = 0;
+    expect(rig.workspace.undo()).toBe(true);
+    expect(rig.workspace.getState().currentSheetId).toBe(S1);
+    expect(rig.doc().runs.RunAAAAAA001).toBeUndefined();
+    expect(rig.notices.map((n) => n.text)).toEqual(['Undid Draw run on M-101']);
+    // The switch went the one way (cancel, the sheet) and came after the document changed.
+    expect(rig.told).toEqual(['document', 'cancel', `sheet:${S1}:fit`, 'tool:draw']);
+    // Redo on the same sheet: no notice.
+    expect(rig.workspace.getState().redo).toEqual({ label: 'Draw run', otherSheetName: null });
+    expect(rig.workspace.redo()).toBe(true);
+    expect(rig.notices).toHaveLength(1);
+    // From another sheet, the redo comes back with its own notice.
+    rig.workspace.undo();
+    rig.workspace.selectSheet(S2);
+    rig.workspace.redo();
+    expect(rig.workspace.getState().currentSheetId).toBe(S1);
+    expect(rig.notices.at(-1)?.text).toBe('Redid Draw run on M-101');
+    expect(rig.errors).toEqual([]);
+  });
+
+  it('an undo on the sheet on screen gives no notice, and changes no sheet', async () => {
+    const rig = await open(withCommands(importA(), setCalibration(S1, calibration(100))), { currentSheetId: S1, sheets: {} });
+    rig.project.store.dispatch(run('RunAAAAAA001', S1));
+    expect(rig.workspace.getState().undo).toEqual({ label: 'Draw run', otherSheetName: null });
+    rig.workspace.undo();
+    expect(rig.workspace.getState().currentSheetId).toBe(S1);
+    expect(rig.notices).toEqual([]);
+  });
+
+  it('(c) the undo of an import while another sheet is open: the sheets go, the current one stays, "Undid Add sheets"', async () => {
+    const rig = await open(withCommands(importA()), { currentSheetId: S2, sheets: {} });
+    rig.project.store.dispatch(importB());
+    expect(rig.workspace.getState().undo).toEqual({ label: 'Add sheets', otherSheetName: 'P-201' });
+    rig.workspace.undo();
+    expect(rig.doc().sheets[S4]).toBeUndefined();
+    expect(rig.workspace.getState().currentSheetId).toBe(S2);
+    expect(rig.notices.map((n) => n.text)).toEqual(['Undid Add sheets']);
+    // Redo brings the sheet back and shows it.
+    rig.workspace.redo();
+    expect(rig.workspace.getState().currentSheetId).toBe(S4);
+    expect(rig.notices.at(-1)?.text).toBe('Redid Add sheets on P-201');
+  });
+
+  it('(b) a deleted current sheet comes back on screen with Ctrl+Z; Ctrl+Y shows its neighbour', async () => {
+    const { deleteSheets } = await import('../../../src/core/index');
+    const rig = await open(withCommands(importA()), { currentSheetId: S2, sheets: {} });
+    rig.project.store.dispatch(deleteSheets([S2]));
+    expect(rig.workspace.getState().currentSheetId).toBe(S3);
+    rig.workspace.undo();
+    expect(rig.workspace.getState().currentSheetId).toBe(S2);
+    expect(rig.notices.at(-1)?.text).toBe('Undid Delete sheets on M-102');
+    rig.workspace.redo();
+    expect(rig.workspace.getState().currentSheetId).toBe(S3);
+    expect(rig.notices.at(-1)?.text).toBe('Redid Delete sheets');
+    expect(rig.errors).toEqual([]);
+  });
+
+  it('a change that is on no sheet says so when undone', async () => {
+    const rig = await open(withCommands(importA()), { currentSheetId: S1, sheets: {} });
+    rig.project.store.dispatch(updateProjectInfo({ jobNumber: '7' }));
+    rig.workspace.undo();
+    expect(rig.notices.map((n) => n.text)).toEqual(['Undid Edit project info']);
+    expect(rig.workspace.getState().currentSheetId).toBe(S1);
+  });
+});
+
+describe('selection, highlight and measurement', () => {
+  const twoRuns = () =>
+    withCommands(
+      importA(),
+      setCalibration(S1, calibration(100)),
+      setCalibration(S2, calibration(100)),
+      createRun({ id: 'RunAAAAAA001', sheetId: S1, vertices: [{ id: 'VtxAAAAAA001', x: 0, y: 0 }, { id: 'VtxAAAAAA002', x: 400, y: 0 }] }),
+      createRun({ id: 'RunBBBBBB001', sheetId: S2, vertices: [{ id: 'VtxBBBBBB001', x: 0, y: 0 }, { id: 'VtxBBBBBB002', x: 0, y: 400 }] }),
+    );
+
+  it('Delete removes the selected run: undoable, with a notice; the selection goes to the canvas and is dropped with the run', async () => {
+    const rig = await open(twoRuns(), { currentSheetId: S1, sheets: {} });
+    const seen: string[][] = [];
+    rig.port.selectionChanged = (ids) => void seen.push([...ids]);
+    rig.workspace.selectTool('select');
+    expect(rig.workspace.deleteSelection()).toBe(false);
+    // A run on another sheet cannot be selected here.
+    rig.workspace.selectRuns(['RunBBBBBB001']);
+    expect(rig.workspace.getState().selection).toEqual([]);
+    rig.workspace.selectRuns(['RunAAAAAA001']);
+    expect(rig.workspace.getState()).toMatchObject({ selection: ['RunAAAAAA001'], hint: TOOL_HINTS.select.next });
+    expect(rig.workspace.deleteSelection()).toBe(true);
+    expect(rig.doc().runs.RunAAAAAA001).toBeUndefined();
+    expect(rig.workspace.getState().selection).toEqual([]);
+    expect(rig.notices.map((n) => n.text)).toEqual(['Deleted Run 1. Ctrl+Z brings it back.']);
+    expect(seen).toEqual([['RunAAAAAA001'], []]);
+    rig.workspace.undo();
+    expect(rig.doc().runs.RunAAAAAA001).toBeDefined();
+    expect(rig.project.store.redoLabel).toBe('Delete runs');
+  });
+
+  it('Esc clears the selection; another tool or another sheet drops it', async () => {
+    const rig = await open(twoRuns(), { currentSheetId: S1, sheets: {} });
+    rig.workspace.selectTool('select');
+    rig.workspace.selectRuns(['RunAAAAAA001']);
+    expect(rig.workspace.clearSelection()).toBe(true);
+    expect(rig.workspace.clearSelection()).toBe(false);
+    rig.workspace.selectRuns(['RunAAAAAA001']);
+    rig.workspace.selectTool('measure');
+    expect(rig.workspace.getState().selection).toEqual([]);
+    rig.workspace.selectTool('select');
+    rig.workspace.selectRuns(['RunAAAAAA001']);
+    rig.workspace.selectSheet(S2);
+    expect(rig.workspace.getState().selection).toEqual([]);
+  });
+
+  it('a Lengths row highlights its run and brings its sheet on screen; again: the highlight goes; hover is separate', async () => {
+    const rig = await open(twoRuns(), { currentSheetId: S1, sheets: {} });
+    const lit: string[][] = [];
+    rig.port.highlightChanged = (ids) => void lit.push([...ids].sort());
+    rig.workspace.highlightRun('RunBBBBBB001');
+    expect(rig.workspace.getState()).toMatchObject({ currentSheetId: S2, highlight: 'RunBBBBBB001', tool: 'draw' });
+    rig.workspace.hoverRun('RunAAAAAA001');
+    expect(lit.at(-1)).toEqual(['RunAAAAAA001', 'RunBBBBBB001']);
+    rig.workspace.hoverRun(null);
+    rig.workspace.highlightRun('RunBBBBBB001');
+    expect(rig.workspace.getState().highlight).toBeNull();
+    expect(lit.at(-1)).toEqual([]);
+    rig.workspace.highlightRun('RunBBBBBB001');
+    rig.workspace.selectSheet(S1);
+    expect(rig.workspace.getState().highlight).toBeNull();
+  });
+
+  it('a measurement is shown until it is cleared, a tool is chosen or the sheet changes', async () => {
+    const rig = await open(twoRuns(), { currentSheetId: S1, sheets: {} });
+    rig.workspace.selectTool('measure');
+    rig.workspace.measured({ kind: 'length', feet: 28 });
+    expect(rig.workspace.getState().measurement).toEqual({ kind: 'length', feet: 28 });
+    rig.workspace.selectSheet(S2);
+    expect(rig.workspace.getState().measurement).toBeNull();
+    expect(rig.workspace.getState().tool).toBe('measure');
+    rig.workspace.measured({ kind: 'no-scale' });
+    rig.workspace.selectTool('draw');
+    expect(rig.workspace.getState().measurement).toBeNull();
+  });
+
+  it('a calibration asked for on a sheet that is not on screen is refused', async () => {
+    const rig = await open(withCommands(importA()), { currentSheetId: S1, sheets: {} });
+    rig.workspace.requestCalibration({ a: { x: 1000, y: 1000 }, b: { x: 2000, y: 1000 }, aZoom: 1, bZoom: 1, sheetId: S2 });
+    expect(rig.workspace.getState().calibrating).toBeNull();
+    expect(rig.notices.map((n) => n.options?.kind)).toEqual(['error']);
+    rig.workspace.requestCalibration({ a: { x: 1000, y: 1000 }, b: { x: 2000, y: 1000 }, aZoom: 1, bZoom: 1, sheetId: S1 });
+    expect(rig.workspace.getState().calibrating?.sheetId).toBe(S1);
+    // The sheet changes while the dialog is open: Set scale sets nothing.
+    const pending = rig.workspace.getState().calibrating;
+    rig.workspace.selectSheet(S2);
+    expect(rig.workspace.getState().calibrating).toBeNull();
+    expect(pending).not.toBeNull();
+    expect(rig.doc().sheets[S1]?.calibration).toBeNull();
+  });
+
+  it('Ctrl+S saves now', async () => {
+    const rig = await open(withCommands(importA()), { currentSheetId: S1, sheets: {} });
+    rig.project.store.dispatch(updateProjectInfo({ jobNumber: '9' }));
+    rig.workspace.saveNow();
+    await Promise.all(rig.pending);
+    expect(rig.project.saver.getState().kind).toBe('saved');
+    expect(rig.project.store.isDirty).toBe(false);
   });
 });

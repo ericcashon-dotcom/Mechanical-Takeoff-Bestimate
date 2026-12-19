@@ -398,3 +398,170 @@
 .ptk-controls__field {
   width: 320px;
 }
+
+/* Undo and redo in the top bar. */
+.ptk-history {
+  display: flex;
+  flex: none;
+  gap: var(--ptk-space-1);
+}
+
+/* The rail's heading line with "+ Add". */
+.ptk-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ptk-space-2);
+}
+.ptk-rail__add {
+  height: 24px;
+  padding: 0 var(--ptk-space-2);
+}
+.ptk-sheet__runs {
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size-small);
+}
+
+.ptk-statusbar__measure {
+  flex: none;
+  color: var(--ptk-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ptk-statusbar__import {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ptk-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The Lengths panel, right of the canvas. */
+.ptk-lengths {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-2);
+  flex: none;
+  width: 236px;
+  min-height: 0;
+  padding: var(--ptk-space-3);
+  border-left: 1px solid var(--ptk-border);
+  background: var(--ptk-panel);
+}
+.ptk-lengths__heading {
+  font-size: var(--ptk-font-size);
+  font-weight: 600;
+}
+.ptk-lengths__scopes {
+  display: flex;
+}
+.ptk-lengths__scope {
+  flex: 1;
+  height: 26px;
+  border: 1px solid var(--ptk-border);
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ptk-lengths__scope:first-child {
+  border-radius: var(--ptk-radius) 0 0 var(--ptk-radius);
+}
+.ptk-lengths__scope:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--ptk-radius) var(--ptk-radius) 0;
+}
+.ptk-lengths__scope--active {
+  border-color: var(--ptk-accent);
+  background: var(--ptk-accent-soft);
+  font-weight: 600;
+}
+.ptk-lengths__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ptk-lengths__empty,
+.ptk-lengths__note,
+.ptk-lengths__runs {
+  margin: 0;
+  color: var(--ptk-muted);
+}
+.ptk-lengths__problem {
+  margin: 0;
+  color: var(--ptk-danger);
+}
+.ptk-lengths__group + .ptk-lengths__group {
+  margin-top: var(--ptk-space-2);
+}
+.ptk-lengths__group-head {
+  display: flex;
+  gap: var(--ptk-space-2);
+  margin: 0 0 var(--ptk-space-1);
+  font-size: var(--ptk-font-size);
+  font-weight: 600;
+}
+.ptk-lengths__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ptk-lengths__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ptk-space-2);
+  width: 100%;
+  padding: 3px var(--ptk-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--ptk-radius);
+  background: none;
+  color: var(--ptk-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ptk-lengths__row:hover {
+  background: var(--ptk-hover);
+}
+.ptk-lengths__row--highlighted,
+.ptk-lengths__row--highlighted:hover {
+  border-color: var(--ptk-accent);
+  background: var(--ptk-accent-soft);
+}
+.ptk-lengths__row--selected .ptk-lengths__name {
+  color: var(--ptk-accent);
+}
+.ptk-lengths__name {
+  flex: none;
+  font-weight: 600;
+}
+.ptk-lengths__sheet {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptk-lengths__count {
+  flex: 1;
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size-small);
+}
+.ptk-lengths__length {
+  flex: none;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ptk-lengths__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-1);
+  padding-top: var(--ptk-space-2);
+  border-top: 1px solid var(--ptk-border);
+}
+.ptk-lengths__total {
+  display: flex;
+  margin: 0;
+  font-weight: 600;
+}

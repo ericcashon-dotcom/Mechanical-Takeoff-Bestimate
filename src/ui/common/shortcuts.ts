@@ -62,14 +62,22 @@ export interface ShortcutSituation {
   readonly composing?: boolean;
   /** True when something else has already handled the key. */
   readonly defaultPrevented?: boolean;
+  /** The shortcut works everywhere, in a text box and under a dialog too (Ctrl+S). */
+  readonly everywhere?: boolean;
+  /**
+   * The shortcut takes a key that would otherwise press the focused button (Space held over
+   * the canvas pans, whatever has the keyboard). Never in a text box or under a dialog.
+   */
+  readonly controlKeyClaimed?: boolean;
 }
 
 /** The rule itself. */
 export function mayFireShortcut(situation: ShortcutSituation): boolean {
   if (situation.defaultPrevented === true) return false;
   if (situation.composing === true) return false;
+  if (situation.everywhere === true) return true;
   if (situation.overlayOpen) return false;
-  if (situation.key !== undefined && isControlsOwnKey(situation.key, situation.target)) return false;
+  if (situation.key !== undefined && situation.controlKeyClaimed !== true && isControlsOwnKey(situation.key, situation.target)) return false;
   return !isTypingTarget(situation.target);
 }
 
@@ -78,6 +86,10 @@ export interface ShortcutSpec {
   readonly key: string;
   readonly ctrl?: boolean;
   readonly shift?: boolean;
+  /** Works in a text box and under a dialog too. Only Ctrl+S (ARCHITECTURE.md section 10). */
+  readonly everywhere?: boolean;
+  /** Asked at the moment of the key: true when the key should not press the focused button but act as the shortcut. */
+  readonly claimsControlKey?: () => boolean;
 }
 
 interface Registered {
@@ -105,16 +117,17 @@ function overlayIsOpen(): boolean {
 function onKeyDown(event: KeyboardEvent): void {
   if (registered.size === 0) return;
   const target = event.target instanceof Element ? (event.target as HTMLElement & { type?: string }) : null;
-  const allowed = mayFireShortcut({
+  const situation: ShortcutSituation = {
     target,
     key: event.key,
     overlayOpen: overlayIsOpen(),
     composing: event.isComposing,
     defaultPrevented: event.defaultPrevented,
-  });
-  if (!allowed) return;
+  };
   for (const entry of [...registered]) {
     if (!matches(entry.spec, event)) continue;
+    const claimed = entry.spec.claimsControlKey?.() ?? false;
+    if (!mayFireShortcut({ ...situation, everywhere: entry.spec.everywhere === true, controlKeyClaimed: claimed })) continue;
     event.preventDefault();
     entry.handler(event);
   }

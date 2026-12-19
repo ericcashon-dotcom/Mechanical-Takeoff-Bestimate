@@ -5,6 +5,7 @@
  *   TopBar           src/ui/workspace/TopBar.tsx       (ToolBar, ScaleChip, SaveStatus)
  *   SheetRail        src/ui/rail/SheetRail.tsx         (SheetItem)
  *   CanvasHost       src/ui/workspace/CanvasHost.tsx   (the element the canvas is mounted in)
+ *   LengthsPanel     src/ui/workspace/LengthsPanel.tsx
  *   StatusBar        src/ui/workspace/StatusBar.tsx
  *   CalibrateDialog  src/ui/workspace/CalibrateDialog.tsx
  *
@@ -20,6 +21,7 @@ import { SheetRail } from '../rail/SheetRail';
 import { CalibrateDialog } from './CalibrateDialog';
 import { CanvasHost } from './CanvasHost';
 import { registerWorkspaceKeys } from './keys';
+import { LengthsPanel } from './LengthsPanel';
 import { StatusBar } from './StatusBar';
 import { TopBar } from './TopBar';
 
@@ -49,9 +51,13 @@ export function Workspace(props: { workspace: WorkspaceSession }): ReactNode {
         sheet={sheet !== undefined ? { calibrated: sheet.calibration !== null } : null}
         scaleFlash={state.scaleFlash}
         onSelectTool={workspace.selectTool}
+        undo={state.undo}
+        redo={state.redo}
+        onUndo={workspace.undo}
+        onRedo={workspace.redo}
       />
       <div className="ptk-workspace__middle">
-        <SheetRail doc={doc} currentSheetId={currentSheetId} thumbnails={state.thumbnails} importing={state.importing} onSelect={workspace.selectSheet} />
+        <SheetRail doc={doc} currentSheetId={currentSheetId} thumbnails={state.thumbnails} importing={state.importing} onSelect={workspace.selectSheet} onAdd={() => void session.addFiles()} />
         <CanvasHost
           sheetCount={doc.sheetOrder.length}
           adding={state.importing !== null}
@@ -59,8 +65,20 @@ export function Workspace(props: { workspace: WorkspaceSession }): ReactNode {
           onStage={workspace.setCanvasHost}
           onPress={workspace.sheetPressed}
         />
+        {doc.sheetOrder.length > 0 ? (
+          <LengthsPanel
+            doc={doc}
+            currentSheetId={currentSheetId}
+            scope={state.lengthsScope}
+            highlight={state.highlight}
+            selection={state.selection}
+            onScope={workspace.setLengthsScope}
+            onRow={workspace.highlightRun}
+            onHover={workspace.hoverRun}
+          />
+        ) : null}
       </div>
-      <StatusBar hint={state.hint} zoom={state.zoom} picture={state.picture} />
+      <StatusBar hint={state.hint} zoom={state.zoom} picture={state.picture} importing={state.importing} measurement={state.measurement} />
       {calibrating !== null ? (
         <CalibrateDialog
           a={calibrating.a}

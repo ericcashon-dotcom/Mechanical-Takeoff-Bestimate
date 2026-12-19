@@ -75,6 +75,9 @@ test('screenshots of the bare slice for the owner, at 200 %', async ({ app }) =>
   await shot(app, '3-calibrate-dialog-read-back.png');
   await page.getByTestId('cal-apply').click();
   await expect(page.getByTestId('scale-chip')).toHaveText('Scale set');
+  // Measure is the tool after Set scale; Draw is chosen for the runs.
+  await page.keyboard.press('d');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
 
   for (const name of ['RUN-2', 'RUN-3']) {
     const run = tp.runs.find((r) => r.name === name);

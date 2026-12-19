@@ -49,7 +49,7 @@ import type { Draft, Patch } from 'immer';
 import { describeValue, isRecord } from './checks';
 import type { Command } from './commands';
 import { CoreError } from './errors';
-import type { DocValidationResult, ProjectDoc } from './model';
+import type { DocValidationResult, Id, ProjectDoc } from './model';
 
 // Immer records patches only once its patches plugin has been switched on.
 // That is global to Immer and has to happen once, before the first dispatch.
@@ -68,6 +68,20 @@ const immer = new Immer({ autoFreeze: true });
  * out, so they need no freezing.
  */
 const replayImmer = new Immer({ autoFreeze: false });
+
+/**
+ * What the next undo or redo would change (core-notes C91): the command's
+ * fixed label, and the ids of the sheets the history entry changed, in order
+ * of first appearance in its patches, without duplicates. Worked out from the
+ * patches when the entry is recorded ({@link sheetsTouchedBy}); no command
+ * names its sheets. The workspace uses it to bring that sheet on screen before
+ * an undo changes it (ARCHITECTURE.md section 6, "Keeping the session in
+ * step").
+ */
+export interface HistoryTarget {
+  readonly label: string;
+  readonly sheetIds: readonly Id[];
+}
 
 /** A function the store calls after every change of the document. It gets no arguments. */
 export type StoreListener = () => void;
@@ -243,6 +257,15 @@ export interface DocStore {
 
   /** The label of the entry `redo()` would re-apply, or `null` if there is none. A live value. */
   readonly redoLabel: string | null;
+
+  /**
+   * The next undo: its label and the sheets it changes (C91), or `null` when
+   * there is nothing to undo. `undoLabel` equals `undoTarget?.label ?? null`.
+   */
+  readonly undoTarget: HistoryTarget | null;
+
+  /** The next redo, as {@link DocStore.undoTarget}; `null` when there is nothing to redo. */
+  readonly redoTarget: HistoryTarget | null;
 
   /**
    * A counter of document changes: 0 for a new store, plus 1 for every
@@ -487,9 +510,11 @@ export function createDocStore(initialDoc: ProjectDoc, options?: DocStoreOptions
 
       const top = undoStack[undoStack.length - 1];
       const mergeInto = coalesceKey !== null && coalesceKey === lastChangeKey ? top : undefined;
+      // Worked out before the commit: `state` is still the document before the change.
+      const touched = sheetsTouchedBy(state, next, patches);
       commit(next, coalesceKey, () => {
         if (mergeInto === undefined) {
-          undoStack.push({ label, patches, inversePatches });
+          undoStack.push({ label, patches, inversePatches, sheetIds: touched });
         } else {
           // One undo step for the whole chain: redo replays the older changes
           // first, undo takes back the newer ones first. The first label stays.
@@ -497,6 +522,7 @@ export function createDocStore(initialDoc: ProjectDoc, options?: DocStoreOptions
             label: mergeInto.label,
             patches: [...mergeInto.patches, ...patches],
             inversePatches: [...inversePatches, ...mergeInto.inversePatches],
+            sheetIds: unionOf(mergeInto.sheetIds, touched),
           };
         }
         redoStack.length = 0;
@@ -568,6 +594,12 @@ export function createDocStore(initialDoc: ProjectDoc, options?: DocStoreOptions
     get redoLabel(): string | null {
       return redoStack[redoStack.length - 1]?.label ?? null;
     },
+    get undoTarget(): HistoryTarget | null {
+      return targetOf(undoStack[undoStack.length - 1]);
+    },
+    get redoTarget(): HistoryTarget | null {
+      return targetOf(redoStack[redoStack.length - 1]);
+    },
     get revision(): number {
       return revision;
     },
@@ -588,6 +620,59 @@ interface HistoryEntry {
   readonly patches: readonly Patch[];
   /** Applied to the document after the step, these give the document before it. */
   readonly inversePatches: readonly Patch[];
+  /** The sheets the step changed (C91), worked out once when it was recorded. */
+  readonly sheetIds: readonly Id[];
+}
+
+function targetOf(entry: HistoryEntry | undefined): HistoryTarget | null {
+  return entry === undefined ? null : { label: entry.label, sheetIds: [...entry.sheetIds] };
+}
+
+/** The ids of `a`, then those of `b` that are not in `a`. */
+function unionOf(a: readonly Id[], b: readonly Id[]): Id[] {
+  const out = [...a];
+  for (const id of b) if (!out.includes(id)) out.push(id);
+  return out;
+}
+
+/**
+ * The sheets a change touched (core-notes C91), in order of first appearance
+ * in `patches`, without duplicates. `before` and `after` are the documents
+ * before and after the change; `patches` lead from one to the other.
+ *
+ * - A patch under `sheets/<id>` touches that sheet. A patch that replaces the
+ *   whole `sheets` map touches every sheet that differs between the two maps.
+ * - A patch under `runs/<runId>` touches the run's `sheetId`, read from
+ *   `after`, or from `before` when the run was removed. A patch that replaces
+ *   the whole `runs` map touches the sheets of every run that differs.
+ * - The order lists (`sheetOrder`, `runOrder`), `info`, `sources` and `id`
+ *   touch no sheet.
+ *
+ * A later phase that adds a top-level map of drawn objects extends this rule
+ * (the unit test has a case per command type). Never throws: a path it does
+ * not know touches no sheet.
+ */
+export function sheetsTouchedBy(before: ProjectDoc, after: ProjectDoc, patches: readonly Patch[]): Id[] {
+  const out: Id[] = [];
+  const add = (id: unknown): void => {
+    if (typeof id === 'string' && !out.includes(id)) out.push(id);
+  };
+  const sheetOfRun = (runId: unknown): Id | undefined => {
+    if (typeof runId !== 'string') return undefined;
+    const run = Object.hasOwn(after.runs, runId) ? after.runs[runId] : Object.hasOwn(before.runs, runId) ? before.runs[runId] : undefined;
+    return run?.sheetId;
+  };
+  for (const patch of patches) {
+    const [top, key] = patch.path;
+    if (top === 'sheets') {
+      if (key !== undefined) add(key);
+      else for (const id of new Set([...Object.keys(before.sheets), ...Object.keys(after.sheets)])) if (before.sheets[id] !== after.sheets[id]) add(id);
+    } else if (top === 'runs') {
+      if (key !== undefined) add(sheetOfRun(key));
+      else for (const id of new Set([...Object.keys(before.runs), ...Object.keys(after.runs)])) if (before.runs[id] !== after.runs[id]) add(sheetOfRun(id));
+    }
+  }
+  return out;
 }
 
 /** One call of `subscribe`. */

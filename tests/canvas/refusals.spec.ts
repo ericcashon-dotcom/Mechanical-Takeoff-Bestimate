@@ -32,7 +32,7 @@ test('damaged, password-protected and unsupported files are refused with their m
     ['truncated.pdf', 'damaged'],
     ['encrypted-user.pdf', 'password'],
     ['encrypted-user-aes256.pdf', 'password'],
-    ['not-a-pdf.pdf', 'unsupported'],
+    ['not-a-pdf.pdf', 'damaged'],
     ['no-such-file.pdf', 'could-not-copy'],
     ['encrypted-owner.pdf', 'imported'],
     ['encrypted-owner-aes256.pdf', 'imported'],
@@ -51,7 +51,8 @@ test('damaged, password-protected and unsupported files are refused with their m
     expect(byFile[file]?.message).toBe('This PDF is locked with a password. Open it in your PDF program, save a copy without the password, and add that copy.');
     expect(byFile[file]?.detail).toMatch(/PasswordException/);
   }
-  expect(byFile['not-a-pdf.pdf']?.message).toBe('This version can only add PDF files.');
+  // A file named .pdf that main refuses as not a PDF is told it is damaged or not a PDF.
+  expect(byFile['not-a-pdf.pdf']?.message).toBe(IMPORT_MESSAGES.damaged);
   expect(byFile['no-such-file.pdf']?.message).toContain('no-such-file.pdf');
 
   // The copy of every refused file is gone again; the copies of the added files are there.

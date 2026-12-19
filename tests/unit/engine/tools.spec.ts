@@ -78,15 +78,19 @@ describe('the tool letters while a tool is in progress', () => {
     expect(tool.state()).toBe('idle');
   });
 
-  it('Calibrate: C is taken between the two clicks and keeps the first end; D is left to the workspace', () => {
+  it('Calibrate: C between the two clicks clears the first end (start again), as Esc does; D is left to the workspace', () => {
     const tool = createCalibrateTool(rig().host, { askDistance: () => new Promise(() => undefined), now: () => NOW });
     expect(tool.onKeyDown?.(key('c'))).toBe(false);
     tool.onPointerDown?.(press({ x: 100, y: 100 }));
     expect(tool.state()).toBe('first');
-    expect(tool.onKeyDown?.(key('c'))).toBe(true);
-    expect(tool.state()).toBe('first');
     expect(tool.onKeyDown?.(key('d'))).toBe(false);
+    expect(tool.state()).toBe('first');
+    expect(tool.onKeyDown?.(key('c'))).toBe(true);
+    expect(tool.state()).toBe('idle');
+    tool.onPointerDown?.(press({ x: 100, y: 100 }));
+    expect(tool.state()).toBe('first');
     expect(tool.onKeyDown?.(key('Escape'))).toBe(true);
     expect(tool.state()).toBe('idle');
+    expect(tool.onKeyDown?.(key('Escape'))).toBe(false);
   });
 });

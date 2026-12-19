@@ -88,6 +88,7 @@ const PUBLIC_API = [
   'updateProjectInfo',
   // store
   'createDocStore',
+  'sheetsTouchedBy',
   // derive
   'calibrationImpact',
   'distanceFt',

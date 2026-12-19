@@ -96,3 +96,35 @@ export function DrawIcon(): ReactNode {
     </Icon>
   );
 }
+
+export function SelectIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M4 2.5v10l2.8-2.6 1.9 4 1.6-.8-1.9-3.9 3.6-.2z" />
+    </Icon>
+  );
+}
+
+export function MeasureIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M2 11 11 2l3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5" />
+    </Icon>
+  );
+}
+
+export function UndoIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="M5 3 2 6l3 3M2 6h7.5a3.5 3.5 0 0 1 0 7H6" />
+    </Icon>
+  );
+}
+
+export function RedoIcon(): ReactNode {
+  return (
+    <Icon>
+      <path d="m11 3 3 3-3 3M14 6H6.5a3.5 3.5 0 0 0 0 7H10" />
+    </Icon>
+  );
+}

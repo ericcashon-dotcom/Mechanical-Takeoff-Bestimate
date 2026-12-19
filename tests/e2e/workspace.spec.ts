@@ -32,7 +32,8 @@ import {
 const HINT_CALIBRATE = 'Click one end of a long dimension you can read (one running straight across or straight up and down is best)';
 const HINT_DRAW = 'Click to start a run';
 const DRAW_NEEDS_SCALE = 'Calibrate this sheet first (C)';
-const SCALE_SET = 'Scale set. Check it: draw a line along another dimension you know and read its length.';
+const HINT_MEASURE = 'Click where the measurement starts. Nothing is drawn or counted';
+const SCALE_SET = 'Scale set. Check it: measure another dimension you know that runs the other way from the one you used.';
 
 test('the empty workspace: Add files…, the progress line page by page, and a notice for each file that was not added', async ({ app }) => {
   const { page } = app;
@@ -72,10 +73,13 @@ test('the empty workspace: Add files…, the progress line page by page, and a n
   // The third file is added page by page, and the rail says where it is.
   const progress = page.getByTestId('import-progress');
   await expect(progress).toHaveText('Adding Bid Set.pdf: page 1 of 3');
+  // The status bar says the same words, wherever the owner is looking.
+  await expect(page.getByTestId('status-import')).toHaveText('Adding Bid Set.pdf: page 1 of 3');
   await expect(page.getByTestId('add-files')).toBeDisabled();
   await expect(page.getByTestId('sheet-item')).toHaveCount(0);
   await releaseImport(app);
   await expect(progress).toHaveText('Adding Bid Set.pdf: page 2 of 3');
+  await expect(page.getByTestId('status-import')).toHaveText('Adding Bid Set.pdf: page 2 of 3');
   await releaseImport(app);
   await expect(progress).toHaveText('Adding Bid Set.pdf: page 3 of 3');
   await releaseImport(app);
@@ -83,6 +87,7 @@ test('the empty workspace: Add files…, the progress line page by page, and a n
   // The file's sheets appear when the file is finished: one per page.
   await expect(page.getByTestId('sheet-item')).toHaveCount(3);
   await expect(progress).toHaveCount(0);
+  await expect(page.getByTestId('status-import')).toHaveCount(0);
   await expect(page.getByTestId('sheet-rail')).toContainText('Sheets (3)');
   await expect(page.locator('[data-testid="notice"][data-kind="info"]').getByTestId('notice-text')).toHaveText('3 sheets added.');
   await expect(page.getByTestId('sheet-item').nth(0)).toHaveAttribute('data-sheet-name', 'Bid Set p. 1');
@@ -209,7 +214,7 @@ test('when an undo removes the sheet on screen, a neighbouring sheet becomes cur
   await expect(page.getByTestId('save-status')).toHaveAttribute('data-state', 'saved');
 });
 
-test('Draw is disabled, with its message, until the sheet has a scale; after Set scale the chip reads "Scale set" and Draw is the tool', async ({ app }) => {
+test('Draw is disabled, with its message, until the sheet has a scale; after Set scale the chip reads "Scale set" and Measure is the tool', async ({ app }) => {
   const { page } = app;
   const sheets = await projectWithSheets(app, 'Scale', { 'M-101.pdf': 1, 'M-102.pdf': 1 });
   const [first, second] = sheets.map((s) => s.id);
@@ -263,10 +268,12 @@ test('Draw is disabled, with its message, until the sheet has a scale; after Set
   expect(await calibrationOf(app, first)).toMatchObject({ a: { x: 1000.25, y: 2000.5 }, b: { x: 2875.25, y: 2000.5 }, aZoom: 1, bZoom: 1, distanceFt: 40.5, enteredText: `40' 6"` });
   await expect(chip).toHaveText('Scale set');
   await expect(chip).toHaveAttribute('data-calibrated', 'true');
-  await expect(draw).toHaveAttribute('aria-pressed', 'true');
+  // Measure is the tool, so the check the notice asks for can be made at once (ARCHITECTURE.md section 10).
+  await expect(page.getByTestId('tool-measure')).toHaveAttribute('aria-pressed', 'true');
+  await expect(draw).toHaveAttribute('aria-pressed', 'false');
   await expect(draw).not.toHaveAttribute('aria-disabled', 'true');
   await expect(draw).toBeEnabled();
-  await expect(hint).toHaveText(HINT_DRAW);
+  await expect(hint).toHaveText(HINT_MEASURE);
   await expect(page.getByTestId('sheet-item').nth(0)).toHaveAttribute('data-calibrated', 'true');
   await expect(page.getByTestId('sheet-item').nth(0).getByTestId('sheet-scale-mark')).toHaveAccessibleName('Scale set');
   await expect(page.getByTestId('sheet-item').nth(1)).toHaveAttribute('data-calibrated', 'false');
@@ -276,7 +283,11 @@ test('Draw is disabled, with its message, until the sheet has a scale; after Set
   await draw.hover();
   await expect(page.getByRole('tooltip', { name: 'Draw (D)', includeHidden: true })).toBeVisible();
 
-  // The other sheet has no scale: there Draw gives way, and comes back by choice on the first.
+  // Draw is chosen; the other sheet has no scale: there Draw gives way to Calibrate, and the
+  // chosen tool comes back on the first sheet.
+  await page.keyboard.press('d');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
+  await expect(hint).toHaveText(HINT_DRAW);
   await page.getByTestId('sheet-item').nth(1).click();
   await expect(draw).toHaveAttribute('aria-disabled', 'true');
   await expect(chip).toHaveText('No scale');
@@ -284,10 +295,10 @@ test('Draw is disabled, with its message, until the sheet has a scale; after Set
   await page.getByTestId('sheet-item').nth(0).click();
   await expect(chip).toHaveText('Scale set');
   await expect(draw).not.toHaveAttribute('aria-disabled', 'true');
-  await page.getByTestId('canvas-stage').click();
-  await page.keyboard.press('d');
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
   await expect(draw).toHaveAttribute('aria-pressed', 'true');
+  // The rail item gave the keyboard back after the click.
+  await expect(page.getByTestId('sheet-item').nth(0)).not.toBeFocused();
   await page.keyboard.press('c');
   await expect(calibrate).toHaveAttribute('aria-pressed', 'true');
   await expect(hint).toHaveText(HINT_CALIBRATE);
@@ -318,12 +329,13 @@ test('the notice after Set scale has an Undo link, and stays until it is closed 
   await expect(notice.getByTestId('notice-text')).toHaveText(SCALE_SET);
   await expect(notice.getByTestId('notice-action')).toHaveText('Undo');
 
-  // Undo in the notice takes the calibration back; Draw gives way again.
+  // Undo in the notice takes the calibration back; Draw is not available again, Measure stays and says why.
   await notice.getByTestId('notice-action').click();
   await expect(notice).toHaveCount(0);
   await expect(chip).toHaveText('No scale');
   await expect(page.getByTestId('tool-draw')).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'calibrate');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'measure');
+  await expect(page.getByTestId('status-hint')).toHaveText(`No scale on this sheet: calibrate it to measure in feet · ${HINT_MEASURE}`);
   expect(await calibrationOf(app, sheet.id)).toBeNull();
 
   // Set again: this time a click on the sheet sends the notice away, and the scale stays.
@@ -373,8 +385,24 @@ test('the keys go through the one gate: to the tool first, then undo and redo; n
   expect((await since()).filter((e) => e.startsWith('key:')).at(-1)).toBe('key: ');
   expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(8);
 
-  // Enter or Space on a button presses the button; it is not also the tool's Enter or the canvas's Space.
-  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'calibrate');
+  // Space held over the drawing is the canvas's even while a button has the keyboard: the
+  // button is not pressed (a review found Space pressing the rail item and the left press
+  // becoming a Calibrate point).
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'measure');
+  await page.getByTestId('tool-calibrate').focus();
+  await expect(page.getByTestId('canvas-stage')).toBeVisible();
+  const stage = await page.getByTestId('canvas-stage').boundingBox();
+  if (stage === null) throw new Error('no stage');
+  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'measure');
+  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(9);
+  expect((await since()).filter((e) => e.startsWith('key:')).at(-1)).toBe('key: ');
+
+  // Away from the drawing, Enter or Space on a button presses the button; it is not also the tool's Enter or the canvas's Space.
+  const rail = await page.getByTestId('sheet-rail').boundingBox();
+  if (rail === null) throw new Error('no rail');
+  await page.mouse.move(rail.x + rail.width / 2, rail.y + rail.height - 20);
   await page.getByTestId('tool-draw').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
@@ -384,7 +412,7 @@ test('the keys go through the one gate: to the tool first, then undo and redo; n
   await page.getByTestId('tool-draw').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
-  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(8);
+  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(9);
 
   // A press on the drawing takes the keyboard from the button, also when the canvas keeps
   // the press to itself (as an engine that pans by dragging does): Enter is the tool's again.
@@ -397,7 +425,7 @@ test('the keys go through the one gate: to the tool first, then undo and redo; n
   await expect(page.getByTestId('tool-draw')).not.toBeFocused();
   await page.keyboard.press('Enter');
   expect((await since()).filter((e) => e.startsWith('key:')).at(-1)).toBe('key:Enter');
-  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(9);
+  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(10);
 
   // Under the dialog and in its text box, no shortcut fires: the letters and the space are typed, Ctrl+Z is the box's own.
   await openCalibrateDialog(app);
@@ -410,7 +438,7 @@ test('the keys go through the one gate: to the tool first, then undo and redo; n
   // Esc belongs to the dialog: it closes, and the tool is cancelled (not handed the key).
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('cal-dialog')).toHaveCount(0);
-  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(9);
+  expect((await since()).filter((e) => e.startsWith('key:'))).toHaveLength(10);
   expect((await since()).at(-1)).toBe('cancel');
   expect((await workspaceFacts(app)).calibrating).toBe(false);
   await app.idle();

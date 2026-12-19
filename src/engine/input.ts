@@ -156,6 +156,12 @@ export class InputRouter {
   readonly #target: InputTarget;
   #pan: { pointerId: number; x: number; y: number } | null = null;
   #space = false;
+  /**
+   * Space is down on the keyboard, whether or not the one keyboard handler gave it to the
+   * canvas (a focused button keeps its own Space). Only used so that a left press while
+   * Space is held is never a tool's press: it pans instead.
+   */
+  #spaceDown = false;
   /** A press waiting for its compatibility mousedown. */
   #pending: PointerSample | null = null;
   /** A press the tool was given, until its release. */
@@ -203,7 +209,7 @@ export class InputRouter {
     this.#last = s;
     this.#target.pointerAt(this.#screenOf(s));
     if (this.#pan !== null) return;
-    if (e.button === 1 || (e.button === 0 && this.#space)) {
+    if (e.button === 1 || (e.button === 0 && (this.#space || this.#spaceDown))) {
       // Navigation: never reaches the tool. NOT default-prevented (see the header).
       this.#pan = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
       this.#pending = null;
@@ -338,7 +344,17 @@ export class InputRouter {
     return true;
   }
 
+  /**
+   * Space went down anywhere in the window (not in a text box or under a dialog). It does not
+   * make Space the canvas's: that is `keyDown`, through the one keyboard handler. It only
+   * makes sure a left press while Space is held pans and never reaches the tool.
+   */
+  spaceSeen(): void {
+    this.#spaceDown = true;
+  }
+
   keyUp(e: KeyLike): void {
+    if (e.code === 'Space') this.#spaceDown = false;
     if (e.code !== 'Space' || !this.#space) return;
     // Also the key-up: Space released over a focused button would press it.
     e.preventDefault();
@@ -349,6 +365,7 @@ export class InputRouter {
   /** The window lost the focus: Space is no longer held, and a pan in progress ends. */
   windowBlur(): void {
     this.#space = false;
+    this.#spaceDown = false;
     this.#pending = null;
     const pan = this.#pan;
     if (pan !== null) {
@@ -412,6 +429,14 @@ export function bindInput(host: HTMLElement, router: InputRouter): () => void {
   host.addEventListener('pointerleave', () => router.pointerLeave(), on);
   const win = host.ownerDocument.defaultView;
   win?.addEventListener('keyup', (e) => router.keyUp(e), on);
+  // Only notes that Space is down (see `InputRouter.spaceSeen`); it decides nothing about the key.
+  win?.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.code === 'Space' && !keyboardIsElsewhere(host.ownerDocument)) router.spaceSeen();
+    },
+    { capture: true, signal: stop.signal },
+  );
   win?.addEventListener('blur', () => router.windowBlur(), on);
   return () => stop.abort();
 }

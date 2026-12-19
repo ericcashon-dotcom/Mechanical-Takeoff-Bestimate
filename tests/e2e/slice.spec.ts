@@ -9,8 +9,9 @@
  *   2. zoom with the wheel (the point under the pointer stays), pan with the middle button;
  *   3. Calibrate: two clicks on the ends of a dimension whose true length the fixture's
  *      ground truth gives, the length typed in feet and inches, the read-back, Set scale:
- *      the notice, the chip, Draw is the tool;
- *   4. Draw: the dimension the notice asks for, a run ended with a double-click, a run
+ *      the notice, the chip, Measure is the tool;
+ *   4. Measure: the dimension the notice asks for, read from the status bar, and nothing is
+ *      stored; Draw: a run ended with a double-click, a run
  *      ended with Enter, a run stopped with Esc before its first segment; every label on
  *      screen against the ground truth (0.1 % + 0.5 in), feet and inches only;
  *   5. a click at a fractional window position stores the point at that unrounded position
@@ -38,9 +39,10 @@ import type { SentClick } from './support/canvas';
 import { chooseFiles, documentNow, expectFeetAndInchesOnly } from './support/workspace';
 
 const FIXTURE = 'mixed-orientation.pdf';
-const SCALE_SET = 'Scale set. Check it: draw a line along another dimension you know and read its length.';
+const SCALE_SET = 'Scale set. Check it: measure another dimension you know that runs the other way from the one you used.';
+const HINT_MEASURE = 'Click where the measurement starts. Nothing is drawn or counted';
 const HINT_DRAW = 'Click to start a run';
-const HINT_DRAWING = 'Click to add a segment · double-click or Enter to finish · Esc to stop';
+const HINT_DRAWING = 'Click to add a segment · double-click or Enter to finish · Backspace takes back a segment · Esc to stop';
 
 const missing = fixtureMissing(FIXTURE);
 test.skip(missing !== null, missing ?? '');
@@ -201,9 +203,9 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   const notice = page.getByTestId('notice').filter({ hasText: 'Scale set.' });
   await expect(notice.getByTestId('notice-text')).toHaveText(SCALE_SET);
   await expect(page.getByTestId('scale-chip')).toHaveText('Scale set');
-  await expect(page.getByTestId('tool-draw')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
-  await expect(page.getByTestId('status-hint')).toHaveText(HINT_DRAW);
+  await expect(page.getByTestId('tool-measure')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'measure');
+  await expect(page.getByTestId('status-hint')).toHaveText(HINT_MEASURE);
   const afterCal = await documentNow(app);
   const cal = afterCal.sheets[sheetId]?.calibration;
   if (cal === null || cal === undefined) throw new Error('no calibration');
@@ -214,21 +216,32 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   expect(Math.hypot(cal.b.x - calB.x, cal.b.y - calB.y), 'calibration point b on its truth point, sheet px').toBeLessThan(0.01);
   await expect(page.getByTestId('sheet-item').nth(0)).toHaveAttribute('data-calibrated', 'true');
 
-  // ---- 4. Draw ---------------------------------------------------------------------------------------
-  // The check the notice asks for: a line along another dimension that is known (28'-0").
+  // ---- 4. Measure the check the notice asks for, then Draw ------------------------------------------
+  // A dimension that is known (28'-0"), measured with Measure: its length is read from the
+  // status bar, and nothing is drawn, counted or stored.
   const check = tp.distances.find((d) => d.name === 'overall-width');
   if (check === undefined) throw new Error('no overall-width dimension in the truth');
+  // Let the save of the scale finish first, so a save started by Measure would show.
+  await expect.poll(async () => (await app.page.evaluate(() => window.__ptk?.saveState()))?.kind).toBe('saved');
   let before = await documentNow(app);
+  const revisionBefore = await app.page.evaluate(() => window.__ptk?.saveState());
   await viewAt(app, pointOf(at, check.a), 1);
-  const checkClicks = [await clickSheet(app, pointOf(at, check.a))];
+  await clickSheet(app, pointOf(at, check.a));
   await viewAt(app, pointOf(at, check.b), 1);
-  checkClicks.push(await clickSheet(app, pointOf(at, check.b)));
-  await page.keyboard.press('Enter');
+  await clickSheet(app, pointOf(at, check.b));
+  const measured = page.getByTestId('status-measure');
+  await expect(measured).toHaveText(`Measured 28'-0"`);
+  const measuredFt = Number(await measured.getAttribute('data-length-ft'));
+  expect(Math.abs(measuredFt - check.feet) * 12, 'the measurement against the truth, inches').toBeLessThanOrEqual(0.001 * check.feet * 12 + 0.5);
+  expectFeetAndInchesOnly((await measured.textContent()) ?? '');
+  expect(await documentNow(app), 'Measure creates nothing').toEqual(before);
+  expect(await app.page.evaluate(() => window.__ptk?.saveState())).toEqual(revisionBefore);
+  await expect(page.getByTestId('lengths-empty')).toHaveText('Nothing drawn on this sheet yet.');
+  await page.keyboard.press('Escape');
+  await expect(measured).toHaveCount(0);
+  await page.keyboard.press('d');
+  await expect(page.getByTestId('workspace')).toHaveAttribute('data-tool', 'draw');
   await expect(page.getByTestId('status-hint')).toHaveText(HINT_DRAW);
-  const afterCheck = await documentNow(app);
-  const checkRun = newRun(before, afterCheck);
-  const checkTexts = await readRunLabels(app, afterCheck, checkRun, [check.feet], 0.8, 'the check line', lengths);
-  expect(checkTexts).toEqual([`28'-0"`]);
 
   // A run of seven points, ended with a double-click on the last.
   const run2 = tp.runs.find((r) => r.name === 'RUN-2');
@@ -255,7 +268,6 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   const run3Texts = await readRunLabels(app, afterRun3, drawn3, run3.segmentFeet, 2, 'RUN-3 (Enter)', lengths);
 
   for (const [clicks, run] of [
-    [checkClicks, checkRun],
     [run2Clicks, drawn2],
     [run3Clicks, drawn3],
   ] as const) {
@@ -337,7 +349,7 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   await expect(dialog).toBeVisible();
   await page.keyboard.type('10.5');
   await expect(page.getByTestId('cal-parse-echo')).toHaveText(`= 10'-6"`);
-  await expect(page.getByTestId('cal-impact')).toContainText('3 runs on this sheet total');
+  await expect(page.getByTestId('cal-impact')).toContainText('2 runs on this sheet total');
   expectFeetAndInchesOnly((await dialog.textContent()) ?? '');
   await page.getByTestId('cal-cancel').click();
   await expect(dialog).toHaveCount(0);
@@ -403,7 +415,7 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   const reopened = await documentNow(app);
   expect(reopened.sheets).toEqual(docBefore.sheets);
   expect(reopened.runs).toEqual(docBefore.runs);
-  expect(runsOn(reopened, sheetId)).toHaveLength(3);
+  expect(runsOn(reopened, sheetId)).toHaveLength(2);
   // The labels of each run, read again.
   expect(await readRunLabels(app, reopened, drawn2, run2.segmentFeet, 2, 'RUN-2 after a restart', [])).toEqual(run2Texts);
   expect(await readRunLabels(app, reopened, drawn3, run3.segmentFeet, 2, 'RUN-3 after a restart', [])).toEqual(run3Texts);
@@ -426,7 +438,7 @@ test('the bare slice end to end: import, pan and zoom, calibrate, draw, lengths 
   await canvasIdle(app);
   const afterKill = await documentNow(app);
   expect(afterKill.runs[lastRun.id], 'the run saved just before the kill is there').toEqual(lastRun);
-  expect(runsOn(afterKill, sheetId)).toHaveLength(4);
+  expect(runsOn(afterKill, sheetId)).toHaveLength(3);
   expect(await readRunLabels(app, afterKill, lastRun, run1.segmentFeet, 0.9, 'RUN-1 after SIGKILL', lengths)).toEqual([`24'-0"`]);
 
   const golden = process.env.PTK_WRITE_GOLDEN;
