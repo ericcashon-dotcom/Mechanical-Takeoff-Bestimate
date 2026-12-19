@@ -246,8 +246,9 @@ against the ground truth, sheet switch, reopen; on Electron also a restart
 and a SIGKILL right after a save). `tests/e2e/registration.spec.ts` shows the
 drawing within 1 device pixel of the pointer at scale factors 1, 1.25 and
 1.5 in the program. The golden file is `tests/golden/v1/project.json`
-(test: `tests/unit/core/golden.spec.ts`). Not done: anything on Windows,
-and the hand-over to the owner.
+(test: `tests/unit/core/golden.spec.ts`). `npm run verify`, `npm run
+test:canvas` and `npm run gate` pass on the build machine at commit time.
+Not done: anything on Windows, and the hand-over to the owner.
 
 ## Stage 2 — Two tracks in parallel (disjoint folders)
 
