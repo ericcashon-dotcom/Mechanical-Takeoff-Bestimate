@@ -68,6 +68,8 @@ async function setContentSize(app: AppUnderTest, size: readonly [number, number]
   const got = await electronApp.evaluate(({ BrowserWindow }, [w, h]) => {
     const win = BrowserWindow.getAllWindows()[0];
     if (win === undefined) throw new Error('no window');
+    // The window opens maximised (section 15); a maximised window keeps its size.
+    if (win.isMaximized()) win.unmaximize();
     win.setContentSize(w, h);
     return win.getContentSize();
   }, size);

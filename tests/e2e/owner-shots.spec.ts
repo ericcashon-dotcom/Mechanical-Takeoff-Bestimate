@@ -37,7 +37,10 @@ async function windowSize(app: AppUnderTest, w: number, h: number): Promise<void
   const electronApp = app.electronApp;
   if (electronApp === null) throw new Error('no Electron application');
   await electronApp.evaluate(({ BrowserWindow }, [width, height]) => {
-    BrowserWindow.getAllWindows()[0]?.setContentSize(width, height);
+    const win = BrowserWindow.getAllWindows()[0];
+    // The window opens maximised (section 15); a maximised window keeps its size.
+    if (win?.isMaximized() === true) win.unmaximize();
+    win?.setContentSize(width, height);
   }, [w, h] as const);
   await app.page.waitForFunction(([width, height]) => window.innerWidth === width && window.innerHeight === height, [w, h] as const);
 }
