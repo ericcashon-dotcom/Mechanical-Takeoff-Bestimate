@@ -209,10 +209,11 @@ describe('sources.add: the copy', () => {
             // opened as a file, so its flush is recorded here instead of being done.
             steps.push(`open ${label} ${String(flags)}`);
             return {
-              sync: async () => {
+              sync: () => {
                 steps.push(`sync ${label}`);
+                return Promise.resolve();
               },
-              close: async () => {},
+              close: () => Promise.resolve(),
             } as unknown as Awaited<ReturnType<typeof nodeFs.open>>;
           }
           const handle = await nodeFs.open(file, flags, mode);
