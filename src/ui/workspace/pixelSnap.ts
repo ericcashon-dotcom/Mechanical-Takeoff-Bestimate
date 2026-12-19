@@ -18,8 +18,21 @@
  * (docs/dev-notes.md, "Conventions").
  */
 
-/** How close to a whole device pixel an edge must already be to stay where it is: the layout's own rounding (1/64 CSS px) stays under it. */
-const SLACK_DEVICE_PX = 0.02;
+/**
+ * Chromium lays out in units of 1/64 of a device pixel (its layout works in device pixels,
+ * the CSS px scaled by the device pixel ratio), and an inset given in CSS px is taken down to
+ * the unit below. MEASURED in the pinned Electron at 125 % and 150 % (tests/e2e/registration
+ * .spec.ts): an inset worked out as exactly 0.375 device px arrived as 0.29999695 CSS px, was
+ * taken to 23/64 instead of 24/64, and left the edge 1/64 device px short of the whole pixel.
+ */
+export const LAYOUT_UNITS_PER_DEVICE_PX = 64;
+
+/**
+ * How close to a whole device pixel an edge must already be to stay where it is: less than a
+ * third of a layout unit, so only the noise of floating point stays, never a unit off. (The
+ * engine reports a host more than 0.01 device px off: src/engine/viewport.ts.)
+ */
+const SLACK_DEVICE_PX = 0.005;
 
 export interface Insets {
   readonly left: number;
@@ -32,6 +45,10 @@ export interface Insets {
  * The insets, in CSS px, that put a box laid at `rect` (CSS px, viewport coordinates) onto
  * whole device pixels at `dpr`: left and top move right and down, right and bottom move left
  * and up, each by less than one device pixel. Zero for an edge already on a device pixel.
+ *
+ * The box's edges lie on the layout's grid of 1/64 device px, so the inset that is wanted is
+ * a whole number of those units: it is rounded to that number and a quarter of a unit is
+ * added, so that the layout, which takes an inset down to the unit below, lands on it.
  */
 export function snapInsets(rect: { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }, dpr: number): Insets {
   if (!(dpr > 0) || !Number.isFinite(dpr)) return { left: 0, top: 0, right: 0, bottom: 0 };
@@ -40,7 +57,9 @@ export function snapInsets(rect: { readonly left: number; readonly top: number; 
     const whole = Math.round(device);
     if (Math.abs(device - whole) <= SLACK_DEVICE_PX) return 0;
     const target = up ? Math.ceil(device) : Math.floor(device);
-    return Math.abs(target / dpr - css);
+    const units = Math.round(Math.abs(target - device) * LAYOUT_UNITS_PER_DEVICE_PX);
+    if (units === 0) return 0;
+    return (units + 0.25) / LAYOUT_UNITS_PER_DEVICE_PX / dpr;
   };
   return { left: inward(rect.left, true), top: inward(rect.top, true), right: inward(rect.right, false), bottom: inward(rect.bottom, false) };
 }

@@ -1,0 +1,361 @@
+{
+  "format": "pipe-takeoff-project",
+  "schemaVersion": 1,
+  "appVersion": "0.1.0",
+  "savedAt": "2026-12-19T01:49:34.684Z",
+  "doc": {
+    "id": "xta2Arhn3sVu",
+    "info": {
+      "name": "Slice check",
+      "jobNumber": "",
+      "takeoffBy": "",
+      "notes": "",
+      "createdAt": "2026-12-19T01:49:11.931Z"
+    },
+    "sources": {
+      "8SLla1SHbwXU": {
+        "id": "8SLla1SHbwXU",
+        "kind": "pdf",
+        "file": "8SLla1SHbwXU.pdf",
+        "originalName": "mixed-orientation.pdf",
+        "byteLength": 64943,
+        "sha256": "817ee2fcdd996db049f71f70eb11417a018c9a4d4205a18dc6d80a6d1c178c45",
+        "pageCount": 6,
+        "importedAt": "2026-12-19T01:49:12.630Z"
+      }
+    },
+    "sheets": {
+      "Z38mHRI6jksk": {
+        "id": "Z38mHRI6jksk",
+        "name": "P-001",
+        "source": {
+          "sourceId": "8SLla1SHbwXU",
+          "pageIndex": 0
+        },
+        "raster": {
+          "widthPx": 1650,
+          "heightPx": 1275,
+          "pxPerInch": 150,
+          "pxPerPoint": 2.0833333333333335,
+          "orientationTag": null,
+          "orientationApplied": false,
+          "pdfPage": {
+            "view": [
+              0,
+              0,
+              792,
+              612
+            ],
+            "rotate": 0,
+            "userUnit": 1
+          }
+        },
+        "rotation": 0,
+        "calibration": {
+          "a": {
+            "x": 555.0000003146218,
+            "y": 495.0000051744077
+          },
+          "b": {
+            "x": 986.2499993691926,
+            "y": 495.0000051744077
+          },
+          "aZoom": 2.0000000043845967,
+          "bZoom": 2.0000000043845967,
+          "distanceFt": 11.5,
+          "enteredText": "11' 6\"",
+          "calibratedAt": "2026-12-19T01:49:16.314Z"
+        },
+        "nextRunNumber": 5
+      },
+      "oR5GTXj2l7kM": {
+        "id": "oR5GTXj2l7kM",
+        "name": "P-002",
+        "source": {
+          "sourceId": "8SLla1SHbwXU",
+          "pageIndex": 1
+        },
+        "raster": {
+          "widthPx": 1275,
+          "heightPx": 1650,
+          "pxPerInch": 150,
+          "pxPerPoint": 2.0833333333333335,
+          "orientationTag": null,
+          "orientationApplied": false,
+          "pdfPage": {
+            "view": [
+              0,
+              0,
+              612,
+              792
+            ],
+            "rotate": 0,
+            "userUnit": 1
+          }
+        },
+        "rotation": 0,
+        "calibration": null,
+        "nextRunNumber": 1
+      },
+      "okEtVIj6DVF7": {
+        "id": "okEtVIj6DVF7",
+        "name": "P-003",
+        "source": {
+          "sourceId": "8SLla1SHbwXU",
+          "pageIndex": 2
+        },
+        "raster": {
+          "widthPx": 1650,
+          "heightPx": 1275,
+          "pxPerInch": 150,
+          "pxPerPoint": 2.0833333333333335,
+          "orientationTag": null,
+          "orientationApplied": false,
+          "pdfPage": {
+            "view": [
+              0,
+              0,
+              612,
+              792
+            ],
+            "rotate": 270,
+            "userUnit": 1
+          }
+        },
+        "rotation": 0,
+        "calibration": null,
+        "nextRunNumber": 1
+      },
+      "g9JZDvYG4Xjx": {
+        "id": "g9JZDvYG4Xjx",
+        "name": "P-004",
+        "source": {
+          "sourceId": "8SLla1SHbwXU",
+          "pageIndex": 3
+        },
+        "raster": {
+          "widthPx": 1650,
+          "heightPx": 1275,
+          "pxPerInch": 150,
+          "pxPerPoint": 2.0833333333333335,
+          "orientationTag": null,
+          "orientationApplied": false,
+          "pdfPage": {
+            "view": [
+              0,
+              0,
+              792,
+              612
+            ],
+            "rotate": 180,
+            "userUnit": 1
+          }
+        },
+        "rotation": 0,
+        "calibration": null,
+        "nextRunNumber": 1
+      },
+      "1fLXBCwOcGbJ": {
+        "id": "1fLXBCwOcGbJ",
+        "name": "P-005",
+        "source": {
+          "sourceId": "8SLla1SHbwXU",
+          "pageIndex": 4
+        },
+        "raster": {
+          "widthPx": 1650,
+          "heightPx": 1275,
+          "pxPerInch": 150,
+          "pxPerPoint": 2.0833333333333335,
+          "orientationTag": null,
+          "orientationApplied": false,
+          "pdfPage": {
+            "view": [
+              0,
+              0,
+              792,
+              612
+            ],
+            "rotate": 180,
+            "userUnit": 1
+          }
+        },
+        "rotation": 0,
+        "calibration": null,
+        "nextRunNumber": 1
+      },
+      "GwZA6staMGVd": {
+        "id": "GwZA6staMGVd",
+        "name": "P-006",
+        "source": {
+          "sourceId": "8SLla1SHbwXU",
+          "pageIndex": 5
+        },
+        "raster": {
+          "widthPx": 1275,
+          "heightPx": 1650,
+          "pxPerInch": 150,
+          "pxPerPoint": 2.0833333333333335,
+          "orientationTag": null,
+          "orientationApplied": false,
+          "pdfPage": {
+            "view": [
+              0,
+              0,
+              792,
+              612
+            ],
+            "rotate": 90,
+            "userUnit": 1
+          }
+        },
+        "rotation": 0,
+        "calibration": null,
+        "nextRunNumber": 1
+      }
+    },
+    "sheetOrder": [
+      "Z38mHRI6jksk",
+      "oR5GTXj2l7kM",
+      "okEtVIj6DVF7",
+      "g9JZDvYG4Xjx",
+      "1fLXBCwOcGbJ",
+      "GwZA6staMGVd"
+    ],
+    "runs": {
+      "z73QG2NWDOEr": {
+        "id": "z73QG2NWDOEr",
+        "sheetId": "Z38mHRI6jksk",
+        "number": 1,
+        "vertices": [
+          {
+            "id": "ikRUn7GEXeZz",
+            "x": 330.00000080788834,
+            "y": 165.0000058978662
+          },
+          {
+            "id": "yIxX9Y1f1qGh",
+            "x": 1380.0000125221586,
+            "y": 165.0000058978662
+          }
+        ],
+        "props": null
+      },
+      "BiwVPutgqaQY": {
+        "id": "BiwVPutgqaQY",
+        "sheetId": "Z38mHRI6jksk",
+        "number": 2,
+        "vertices": [
+          {
+            "id": "X0XVFOVUPyB7",
+            "x": 611.2500066199591,
+            "y": 701.2499903660607
+          },
+          {
+            "id": "tzG77GcsAgfB",
+            "x": 611.2500066199591,
+            "y": 588.7500055496183
+          },
+          {
+            "id": "fLRVFoOt5d2U",
+            "x": 723.7500066951906,
+            "y": 588.7500055496183
+          },
+          {
+            "id": "61PSAtN3ZvJw",
+            "x": 723.7500066951906,
+            "y": 532.5000055120026
+          },
+          {
+            "id": "NcSHl7Ioq09Y",
+            "x": 817.5000067578835,
+            "y": 532.5000055120026
+          },
+          {
+            "id": "MyXosyE0LOtm",
+            "x": 817.5000067578835,
+            "y": 663.7499903409836
+          },
+          {
+            "id": "YYbQShMIH0dQ",
+            "x": 929.9999763155369,
+            "y": 663.7499903409836
+          }
+        ],
+        "props": null
+      },
+      "4uk9KEsrrWkU": {
+        "id": "4uk9KEsrrWkU",
+        "sheetId": "Z38mHRI6jksk",
+        "number": 3,
+        "vertices": [
+          {
+            "id": "qrRqVxRgnPKB",
+            "x": 1042.500006908347,
+            "y": 541.8750055182715
+          },
+          {
+            "id": "CD3OeU5vT7wg",
+            "x": 1136.25000697104,
+            "y": 541.8750055182715
+          },
+          {
+            "id": "FdKXSbs9zezu",
+            "x": 1192.5000070086558,
+            "y": 598.1250055558871
+          },
+          {
+            "id": "DYhplmjxAxzA",
+            "x": 1267.50000705881,
+            "y": 598.1250055558871
+          },
+          {
+            "id": "MmLpVDBlN0Gt",
+            "x": 1323.7500070964256,
+            "y": 654.3749903347139
+          }
+        ],
+        "props": null
+      },
+      "PpM1KDfOAfwf": {
+        "id": "PpM1KDfOAfwf",
+        "sheetId": "Z38mHRI6jksk",
+        "number": 4,
+        "vertices": [
+          {
+            "id": "s7OHbqQwtHNz",
+            "x": 404.99998794538584,
+            "y": 429.3749979203839
+          },
+          {
+            "id": "oKOPk3sYXafc",
+            "x": 1305.0000648877128,
+            "y": 429.3749979203839
+          }
+        ],
+        "props": null
+      }
+    },
+    "runOrder": [
+      "z73QG2NWDOEr",
+      "BiwVPutgqaQY",
+      "4uk9KEsrrWkU",
+      "PpM1KDfOAfwf"
+    ]
+  },
+  "view": {
+    "currentSheetId": "Z38mHRI6jksk",
+    "sheets": {
+      "Z38mHRI6jksk": {
+        "zoom": 0.8999999908745141,
+        "cx": 854.6555507728656,
+        "cy": 428.8527743365298
+      },
+      "oR5GTXj2l7kM": {
+        "zoom": 0.42303030303030303,
+        "cx": 637.5,
+        "cy": 825
+      }
+    }
+  }
+}

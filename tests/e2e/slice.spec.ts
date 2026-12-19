@@ -24,7 +24,7 @@
  * The browser backend runs 1 to 7 (its storage is in memory: nothing outlives the page).
  *
  * PTK_WRITE_GOLDEN=<file> (Electron only) copies the project.json of the finished flow to
- * that file: tests/golden/project-v1.json was made that way.
+ * that file: tests/golden/v1/project.json was made that way.
  */
 import fs from 'node:fs';
 import path from 'node:path';

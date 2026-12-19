@@ -32,8 +32,12 @@ export interface TruthPoint {
 export interface TruthPage {
   readonly index: number;
   readonly sheetNumber: string;
+  /** The radius of the white disc round each mark, in pixels at the page's own resolution (below). */
   readonly markClearRadiusPx: number;
-  readonly scanDpi: number;
+  /** The page's picture, for a scanned page; null for a vector page. */
+  readonly image: { readonly dpi: number } | null;
+  /** The resolution of a vector page's pixels in this file (300 when not given). */
+  readonly verifyDpi?: number;
   readonly points: readonly TruthPoint[];
   readonly distances: readonly { readonly name: string; readonly a: string; readonly b: string; readonly feet: number; readonly label: string }[];
   readonly runs: readonly { readonly name: string; readonly points: readonly string[]; readonly segmentFeet: readonly number[]; readonly totalFeet: number }[];
@@ -61,6 +65,11 @@ export function loadTruth(name: string): Truth {
 /** The truth points of a page in sheet pixels of a sheet of this size (as tests/canvas does). */
 export function truthPoints(page: TruthPage, sheet: { readonly widthPx: number; readonly heightPx: number }): Map<string, Point> {
   return new Map(page.points.map((p) => [p.name, { x: p.xFrac * sheet.widthPx, y: p.yFrac * sheet.heightPx }]));
+}
+
+/** The clear radius of a page's marks in sheet px of a sheet of `pxPerInch` (as tests/canvas does). */
+export function clearRadiusSheetPx(page: TruthPage, pxPerInch: number): number {
+  return (page.markClearRadiusPx * pxPerInch) / (page.image?.dpi ?? page.verifyDpi ?? 300);
 }
 
 export function pointOf(points: ReadonlyMap<string, Point>, name: string): Point {

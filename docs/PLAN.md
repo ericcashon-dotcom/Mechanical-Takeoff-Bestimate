@@ -236,6 +236,19 @@ The slice is the first release of the project file. From this hand-over on,
 bump and a migration (`ARCHITECTURE.md` section 4). The slice's golden file
 (Stage 5, Golden files) is committed before the slice is handed over.
 
+**Status of 1b (2026-12-19, Linux build machine only).** The two tracks are
+joined: the raster service and the canvas run in the program on both
+backends. `tests/e2e/slice.spec.ts` drives the slice with real mouse and
+keyboard on a six-page fixture PDF (import with thumbnails, pan and zoom,
+Calibrate with a typed feet-and-inches distance, runs ended by double-click
+and Enter, one stopped with Esc, every length label read from the screen
+against the ground truth, sheet switch, reopen; on Electron also a restart
+and a SIGKILL right after a save). `tests/e2e/registration.spec.ts` shows the
+drawing within 1 device pixel of the pointer at scale factors 1, 1.25 and
+1.5 in the program. The golden file is `tests/golden/v1/project.json`
+(test: `tests/unit/core/golden.spec.ts`). Not done: anything on Windows,
+and the hand-over to the owner.
+
 ## Stage 2 — Two tracks in parallel (disjoint folders)
 
 | Track | Steps | Owns |

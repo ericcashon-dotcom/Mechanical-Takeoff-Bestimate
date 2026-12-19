@@ -266,7 +266,9 @@ that should have the keyboard first with `autoFocus` on `Button` or
 | `PTK_TMP_DIR` | tests | Test results, scratch folders, screenshots. Default `tmp`. |
 | `PTK_E2E_EXECUTABLE` | end-to-end tests | A packaged program to test instead of the build. |
 | `PTK_KILL_TRIALS` | `atomicSave.spec.ts` | How many times the save is killed half-way, per runtime. Default 20. |
-| `PTK_FIXTURES_DIR` | the gate, later the fixture tests | Where the generated test drawings are. Default `fixtures/generated`. |
+| `PTK_FIXTURES_DIR` | the gate, `test:canvas`, the slice and registration e2e specs | Where the generated test drawings are. Default `fixtures/generated`. The e2e specs that need one are skipped, with the reason in the report, when it is missing (the Windows CI does not generate them). |
+| `PTK_WRITE_GOLDEN` | `tests/e2e/slice.spec.ts` | Electron: copy the project.json of the finished flow to this file (how `tests/golden/v1/project.json` was made). |
+| `PTK_OWNER_SHOTS` | `tests/e2e/owner-shots.spec.ts` | Folder for the owner's screenshots at 200 %; the spec runs only when it is set (with `PTK_XVFB_SCREEN=2600x1700x24`). |
 | `PTK_FIXTURES_PYTHON` | `npm run fixtures` | The Python that runs the fixture generator. Default `tools/fixtures/.venv`. |
 | `PTK_XVFB_SCREEN` | `scripts/run-e2e.mjs` | Size of the virtual display on Linux, as `WxHxDEPTH`. Default `1600x1000x24`; the gate sets `3840x2160x24`. |
 
@@ -488,6 +490,54 @@ src/ui/rail/                SheetRail, SheetItem
   `tests/e2e/support/workspace.ts`; `expectFeetAndInchesOnly(text)` there is
   the check every length read from the screen goes through.
 
+## The canvas in the program (the join)
+
+`src/app/main.tsx` makes the raster service and gives it to the session
+(`session.setImporter(raster)`: Add files… rasterizes for real and writes the
+thumbnails before each sheet is added), then the canvas connection
+(`createCanvasConnection` in `src/app/canvas.ts`) and gives its `connect` to
+`session.setCanvasConnector`. The raster self-test runs once after start.
+Both backends get the same wiring; on the browser backend a reader has no
+`url` and pdf.js is served from `/pdfjs/` of the page itself.
+
+- `src/app/canvas.ts` implements `CanvasPort` over the engine and the two
+  tools, as the canvas tests' page does (`tests/canvas/page/engineMain.ts`).
+  The engine's `view` event goes to `workspace.viewChanged` (kept per sheet,
+  saved); its `raster` event to the status bar (`data-testid="status-raster"`,
+  "Sharpening this sheet… N%" or the raster's own message). The Calibrate
+  tool's `askDistance` opens the workspace's dialog **in a task after the
+  press**: opened inside the press's `mousedown`, the dialog lost the focus
+  to that `mousedown`'s default action and typing went nowhere (found by the
+  slice spec).
+- **Keys.** Space reaches the engine only through the key gate
+  (`CanvasPort.toolKeyDown` → `Engine.keyDown`); the engine watches `keyup`
+  and `blur` itself. C and D while a run or a calibration is in progress:
+  the active tool's own letter does nothing; the other letter switches tool,
+  which ends the run like Esc (committed segments stay).
+- **Whole device pixels.** `src/ui/workspace/pixelSnap.ts` insets the stage
+  so its edges lie on whole device pixels at any device pixel ratio, again
+  on every resize of the window or the rail and on a change of ratio.
+  Chromium lays out in 1/64 device px and takes an inset down to the unit
+  below, so an inset is rounded to whole units plus a quarter unit (measured;
+  `tests/unit/ui/pixelSnap.spec.ts` models it). The engine's
+  `host-off-device-pixels` warning stays silent in the program.
+- **Under the test switch** `__ptk.canvas.facts()` says what is on screen:
+  the host's box, the backing store, the view, the raster status, the tool
+  and its state, and the length labels the engine drew on its last frame
+  (text and centre in device px); `__ptk.canvas.idle()` waits for the engine.
+  The e2e helpers are in `tests/e2e/support/canvas.ts` (`viewAt` moves the
+  view with the real wheel and middle button, `clickSheet` clicks a sheet
+  point at its unrounded window position, `labelOn` finds a segment's label).
+- **Specs.** `tests/e2e/slice.spec.ts` (the slice end to end, both backends;
+  restart and SIGKILL on Electron), `tests/e2e/registration.spec.ts` (truth
+  marks against the pointer at device scale factors 1, 1.25, 1.5, through a
+  window resize, a rail width change and a page zoom; Electron only),
+  `tests/e2e/owner-shots.spec.ts` (screenshots, only with
+  `PTK_OWNER_SHOTS`), `tests/unit/core/golden.spec.ts` (the golden file).
+  Screenshots in real pixels under a page zoom come from Electron's
+  `capturePage`: Playwright's `scale: 'device'` uses the device scale factor
+  alone.
+
 ## The Windows workflow
 
 `.github/workflows/windows.yml` runs on every push to `main` and on request,
@@ -538,4 +588,10 @@ of the code under test:
 - A tooltip is drawn inside its control's box and can be clipped by a
   scrolling container.
 - The icon is a placeholder.
+- The project card on Home shows a placeholder, not a picture of a sheet.
+- The status bar keeps the tool's sentence ("Click the other end") while the
+  Calibrate dialog is open.
+- Core ids tell upper from lower case, Windows file names do not: two ids
+  that differ only in case would name the same file. With 12 characters of a
+  62-character alphabet this is not expected to happen; nothing guards it.
 - The installer is not signed. Windows will warn about an unknown publisher.
