@@ -416,7 +416,7 @@ export function resolve(model: MutableDoc, intent: Intent, fresh: () => string):
     case 'import': {
       const sources: MutableSource[] = [];
       const existing = Object.keys(model.sources).sort();
-      let source: { id: string; pageCount: number };
+      let source: { id: string; pageCount: number; kind: MutableSource['kind'] };
       if (intent.newSource || existing.length === 0) {
         const id = fresh();
         const made: MutableSource = {
@@ -438,7 +438,8 @@ export function resolve(model: MutableDoc, intent: Intent, fresh: () => string):
         id: fresh(),
         name: at(SHEET_NAMES, s.name),
         source: { sourceId: source.id, pageIndex: s.page % source.pageCount },
-        raster: clone(at(RASTERS, s.raster)),
+        // A page of a PDF is a PDF page; a sheet of an image or TIFF is not (rule V4, C103).
+        raster: clone(at(RASTERS.filter((r) => (r.pxPerPoint !== null) === (source.kind === 'pdf')), s.raster)),
       }));
       return { type: 'importSheets', sources, sheets };
     }

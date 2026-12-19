@@ -11,7 +11,8 @@
  *   canvas     `createEngine(host, { raster, styles: constantStyles, hooks })`;
  *   tools      `createCalibrateTool` and `createDrawRunTool` on a `ToolHost`; the Calibrate
  *              dialog is stood in for by an answer the test gives;
- *   keys       one handler on the window hands a key to the active tool's `onKeyDown`.
+ *   keys       one handler on the window hands Space to `engine.keyDown` and any other key
+ *              to the active tool's `onKeyDown`.
  *
  * Tests act through real pointer and keyboard events on the host element.
  */
@@ -338,6 +339,8 @@ const api: EngineTestApi = {
     window.addEventListener('keydown', (e) => {
       const active = document.activeElement;
       if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || document.querySelector('dialog[open]') !== null) return;
+      // Space is the engine's own (pan while held); it listens to no keydown itself.
+      if (s.engine.keyDown(e)) return;
       if (s.tool?.onKeyDown?.(e) === true) {
         events.keysHandled.push(e.key);
         e.preventDefault();

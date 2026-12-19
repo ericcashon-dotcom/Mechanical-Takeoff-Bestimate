@@ -14,7 +14,6 @@
  */
 import { ancestorTile, chooseLevel, sheetToScreen, tileKey, tileRectLevel, visibleSheetBounds, visibleTiles } from '../core/index';
 import type { Point, PyramidInfo, Rect, Rotation, Size, TileCoord, View } from '../core/index';
-// eslint-disable-next-line boundaries/imports -- docs/ARCHITECTURE.md section 9: "The engine imports core, raster/api.ts types" (and 9.14 names hidesTakeoff of 8.14); the lint rule follows section 3 and does not name raster/api yet
 import type { SheetRasterHandle } from '../raster/api';
 import { PAPER_COLOR } from './styles';
 

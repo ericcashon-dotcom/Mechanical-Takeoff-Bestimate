@@ -9,7 +9,7 @@
 export { FIT_PADDING_CSS_PX, createEngine } from './engine';
 export type { Engine, EngineDeps, EngineFrameReport, EngineSheetArgs, EngineTestHooks } from './engine';
 export { drawGeometry } from './geometry';
-export type { GeometryDrawParams } from './geometry';
+export type { DrawnLabel, GeometryDrawParams } from './geometry';
 export { HAIRLINE_BELOW_ZOOM } from './geometryLayer';
 export type { Hit, RunHit } from './hitTest';
 export type { ToolPointerEvent } from './input';

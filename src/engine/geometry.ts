@@ -42,6 +42,15 @@ export interface GeometryDrawParams {
   readonly highlight: ReadonlySet<Id>;
   /** Culling grid; built from doc if absent. */
   readonly index?: SheetGeometryIndex;
+  /** Test switch only: every label drawn is added here (its text and its centre, device px). */
+  readonly drawnLabels?: DrawnLabel[];
+}
+
+/** A length label as it was drawn: its text and where its centre is, in device px of the canvas. */
+export interface DrawnLabel {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
 }
 
 /** What `drawGeometry` needs of a 2D context (a `CanvasRenderingContext2D` or the offscreen one). */
@@ -427,7 +436,9 @@ export function drawGeometry(ctx: GeometryContext, p: GeometryDrawParams): { run
         const onScreen = Math.hypot(b.x - a.x, b.y - a.y) * p.view.zoom;
         if (!(onScreen > width)) continue;
         // Drawn in CSS-pixel units about the segment's middle, snapped to a whole device pixel.
-        ctx.setTransform(scale, 0, 0, scale, Math.round((da.x + db.x) / 2), Math.round((da.y + db.y) / 2));
+        const centreX = Math.round((da.x + db.x) / 2);
+        const centreY = Math.round((da.y + db.y) / 2);
+        ctx.setTransform(scale, 0, 0, scale, centreX, centreY);
         ctx.fillStyle = style.fill;
         ctx.fillRect(-width / 2, -height / 2, width, height);
         ctx.strokeStyle = style.border;
@@ -436,6 +447,7 @@ export function drawGeometry(ctx: GeometryContext, p: GeometryDrawParams): { run
         ctx.fillStyle = style.text;
         ctx.fillText(text, 0, 0);
         result.labelsDrawn++;
+        p.drawnLabels?.push({ text, x: centreX, y: centreY });
       }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);

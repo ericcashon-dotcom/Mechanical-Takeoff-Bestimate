@@ -323,13 +323,19 @@ export class InputRouter {
     this.viewChanged();
   }
 
-  keyDown(e: KeyLike): void {
-    if (e.code !== 'Space' || !this.#target.keysAllowed()) return;
+  /**
+   * A key press handed over by the window's one keyboard handler (section 10, "Where keys
+   * act"); the engine listens to no `keydown` itself. Only Space is the engine's: true when it
+   * was used (auto-repeats included, which change nothing).
+   */
+  keyDown(e: KeyLike): boolean {
+    if (e.code !== 'Space' || !this.#target.keysAllowed()) return false;
     e.preventDefault();
     // Auto-repeat is ignored.
-    if (e.repeat || this.#space) return;
+    if (e.repeat || this.#space) return true;
     this.#space = true;
     if (this.#pan === null) this.#target.setCursorMode('grab');
+    return true;
   }
 
   keyUp(e: KeyLike): void {
@@ -386,7 +392,11 @@ export function keyboardIsElsewhere(doc: Document): boolean {
   return doc.querySelector('dialog[open]') !== null;
 }
 
-/** Attaches a router to the canvas host (and, for Space and blur, to the window). Returns the function that detaches it. */
+/**
+ * Attaches a router to the canvas host (and, for the end of a Space press and for blur, to the
+ * window). The press of Space is not listened to here: it reaches `InputRouter.keyDown` through
+ * `Engine.keyDown`, from the window's one keyboard handler. Returns the function that detaches it.
+ */
 export function bindInput(host: HTMLElement, router: InputRouter): () => void {
   const stop = new AbortController();
   const on = { signal: stop.signal };
@@ -401,7 +411,6 @@ export function bindInput(host: HTMLElement, router: InputRouter): () => void {
   host.addEventListener('lostpointercapture', (e) => router.pointerLost(e), on);
   host.addEventListener('pointerleave', () => router.pointerLeave(), on);
   const win = host.ownerDocument.defaultView;
-  win?.addEventListener('keydown', (e) => router.keyDown(e), on);
   win?.addEventListener('keyup', (e) => router.keyUp(e), on);
   win?.addEventListener('blur', () => router.windowBlur(), on);
   return () => stop.abort();

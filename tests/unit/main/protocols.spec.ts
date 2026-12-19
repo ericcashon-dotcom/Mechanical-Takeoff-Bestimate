@@ -19,6 +19,8 @@ const rendererDir = path.join(TMP, 'renderer');
 const libraryDir = path.join(TMP, 'Projects');
 const projectDir = path.join(libraryDir, 'Job');
 const ID = 'abcdefghjkmn';
+/** Well formed, and not ID in any letter case. */
+const ABSENT_ID = 'zyxwvu234567';
 const PDF = Buffer.from('%PDF-1.7 0123456789 the rest of a source file');
 
 beforeAll(async () => {
@@ -123,7 +125,10 @@ describe('ptk://', () => {
 
   it('answers 404 for a well-formed address whose file is not there', async () => {
     const { handler, handle } = rig();
-    expect((await handler(new Request(`ptk://project/${handle}/sources/ABCDEFGHJKMN.pdf`))).status).toBe(404);
+    // An id that differs from the stored one by more than letter case: Windows file names
+    // ignore case, so an upper-case copy of ID names the same file there and answers 200.
+    expect((await handler(new Request(`ptk://project/${handle}/sources/${ABSENT_ID}.pdf`))).status).toBe(404);
+    expect((await handler(new Request(`ptk://project/${handle}/thumbs/${ABSENT_ID}.png`))).status).toBe(404);
   });
 
   it('refuses everything that is not exactly a source or thumbnail of a project it knows', async () => {

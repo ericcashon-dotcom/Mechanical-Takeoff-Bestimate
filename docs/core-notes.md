@@ -28,8 +28,9 @@ under their numbers, and the last section keeps one line for each. Places
 where the core pass had to settle something a decision left open are marked
 **[assumed 2026-12-18, reported]**; the reconciliation let them stand (C98).
 The second reconciliation (C103 to C107) settled what the independent suite
-found open once it was complete; C103 holds one decision that is still the
-owner's or a review's to make **before the bare slice is handed over**.
+found open once it was complete; C103 held one decision to make **before
+the bare slice is handed over**; it was made at the join of the slice
+(2026-12-19, written under C103).
 The core review (C108 to C118) is what three adversarial reviews of the
 finished core changed: where one of its clauses replaces older wording, the
 older clause says so and points to it. C114 holds a second decision that is
@@ -1299,6 +1300,40 @@ changed code, and say where.
   `null` against `pxPerPoint` 300/72, are each accepted by `importSheets`
   (also on a store with the check), by `validateProjectDoc` and by a
   serialize and parse round trip.
+  **Decided 2026-12-19, at the join of the bare slice, before version 1
+  froze; this replaces the two bullets above and the open paragraph.** Both
+  ties are in version 1:
+  - a sheet's raster is tied to the `kind` of its source: `pxPerPoint` is
+    not `null` exactly when the source is a `pdf` (so a PDF page has
+    `pdfPage` and no orientation tag, by the ties above, and a sheet of an
+    `image` or `tiff` source has neither);
+  - on a PDF page `pxPerInch` is exactly `72 × pxPerPoint`, compared with
+    `===` (so it is never `null` there). On an image or TIFF sheet
+    `pxPerInch` stays free: a number, or `null` when the file said nothing.
+  Why, from the code: the only writer of a raster is the import, and it
+  writes exactly this. `src/raster/level0.ts` makes `pxPerInch: 72 * s`
+  from the `pxPerPoint` `s` it renders at, and `src/raster/import.ts`
+  stores both from the same page, with `kind: 'pdf'` on the source; the
+  image and TIFF paths (later in Phase 1) have no page in points to give.
+  `src/raster/service.ts` already refuses to render a sheet whose
+  `pxPerPoint` or `pdfPage` is null ("this version draws PDF pages only"),
+  so a PDF source with an image-shaped raster was a document the program
+  could store but never show. A tie added now can be dropped later without
+  a schema bump; one added after files of version 1 exist could not.
+  Where: the sheet checks of `importSheets` (`commands.ts`, so a store
+  never holds a document the save would refuse) and `validateProjectDoc`
+  (`projectFile.ts`, reported at `doc.sheets.<id>.raster.pxPerPoint` for
+  the kind tie and at `.pxPerInch` for the resolution tie; the store's
+  own field checks run first, so a malformed field is still reported as
+  before). Error code `INVALID_ARGUMENT`; no new code.
+  Tests turned round: `commands.test.ts` and `commands.spec.ts` ("ties the
+  raster to the kind of its source, and pxPerInch to 72 x pxPerPoint"),
+  `projectFile.test.ts` ("the ties of a raster to its source (C103)"),
+  `projectFile.spec.ts` (the same, plus the limits case now pairs
+  `pxPerPoint` 5e-324 with `pxPerInch` 72 × 5e-324). Test documents that
+  put an image raster on a PDF source were given the right kind
+  (`derive.spec.ts` uses a TIFF source; the reference model of
+  `docModel.ts` picks a raster of the source's kind).
 - **C104. A hole in an array is an entry whose value is `undefined`.** An
   array can have a length and still lack an entry (`delete list[1]`,
   `new Array(4)`, `list.length = 3`). No JSON text carries a hole, but a

@@ -421,7 +421,7 @@ describe('importSheets', () => {
       raster: {
         widthPx: Number.MAX_SAFE_INTEGER,
         heightPx: 1,
-        pxPerInch: 1e-9,
+        pxPerInch: 72e9, // exactly 72 x pxPerPoint, as on every PDF page (C103)
         pxPerPoint: 1e9,
         orientationTag: null,
         orientationApplied: false,
@@ -851,27 +851,24 @@ describe('importSheets', () => {
         }
       });
 
-      it('does not tie the raster to the kind of its source, nor pxPerInch to pxPerPoint (C103)', () => {
-        // Version 1 ties the raster fields to one another only. These imports are accepted, also by a store
-        // that checks every result, and what they store is exactly what was given.
+      it('ties the raster to the kind of its source, and pxPerInch to 72 x pxPerPoint on a PDF page (C103)', () => {
+        // Settled before version 1 froze. Refused by the command itself, so a store never holds a document
+        // that validateProjectDoc (and so the save) would refuse.
+        expectRefusedIn(baseDoc(), withRaster(imageRaster(800, 600, 96, 6)), ['INVALID_ARGUMENT']); // image-shaped, on a PDF source
+        expectRefusedIn(baseDoc(), withImageRaster(pdfRaster()), ['INVALID_ARGUMENT']); // PDF-shaped, on an image source
+        expectRefusedIn(baseDoc(), withRaster({ ...pdfRaster(), pxPerInch: 150 }), ['INVALID_ARGUMENT']); // not 72 x pxPerPoint
+        expectRefusedIn(baseDoc(), withRaster({ ...pdfRaster(), pxPerInch: null }), ['INVALID_ARGUMENT']); // a PDF page without pxPerInch
+        // What the import writes is accepted, also by a store that checks every result.
         const checkedImport = (command: Command): MutableDoc => {
           const store = createDocStore(clone(baseDoc()), { validate: validateProjectDoc });
           expect(store.dispatch(command)).toBe(true);
           expect(validateProjectDoc(store.getState())).toStrictEqual({ ok: true });
           return clone(store.getState());
         };
-        // an image-shaped raster on a sheet of a PDF source
-        const onPdf = checkedImport(withRaster(imageRaster(800, 600, 96, 6)));
-        expectSameData(sheetOf(onPdf, NEW.sht).raster, imageRaster(800, 600, 96, 6), 'raster');
-        // a PDF-shaped raster on a sheet of an image source
-        const onImage = checkedImport(withImageRaster(pdfRaster()));
-        expectSameData(sheetOf(onImage, NEW.sht).raster, pdfRaster(), 'raster');
-        // a PDF raster whose pxPerInch is not 72 x pxPerPoint, and one without a pxPerInch
-        const half = checkedImport(withRaster({ ...pdfRaster(), pxPerInch: 150 }));
-        expect(sheetOf(half, NEW.sht).raster.pxPerInch).toBe(150);
-        expect(sheetOf(half, NEW.sht).raster.pxPerPoint).toBe(300 / 72);
-        const none = checkedImport(withRaster({ ...pdfRaster(), pxPerInch: null }));
-        expect(sheetOf(none, NEW.sht).raster.pxPerInch).toBeNull();
+        const onPdf = checkedImport(withRaster({ ...pdfRaster(), pxPerPoint: 2.5, pxPerInch: 72 * 2.5 }));
+        expect(sheetOf(onPdf, NEW.sht).raster.pxPerInch).toBe(180);
+        const onImage = checkedImport(withImageRaster(imageRaster(800, 600, 96, 6)));
+        expectSameData(sheetOf(onImage, NEW.sht).raster, imageRaster(800, 600, 96, 6), 'raster');
       });
     });
 

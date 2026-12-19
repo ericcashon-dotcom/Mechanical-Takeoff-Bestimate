@@ -10,11 +10,10 @@
 import { clampView, fitView, panBy, screenToSheet, visibleSheetBounds, zoomAt, zoomLimits } from '../core/index';
 import type { Id, Point, ProjectDoc, Sheet, Size, Source, TileCoord, View } from '../core/index';
 import type { ProjectHandle } from '../platform/types';
-// eslint-disable-next-line boundaries/imports -- docs/ARCHITECTURE.md section 9: "The engine imports core, raster/api.ts types" (and 9.14 names hidesTakeoff of 8.14); the lint rule follows section 3 and does not name raster/api yet
 import { hidesTakeoff } from '../raster/api';
-// eslint-disable-next-line boundaries/imports -- docs/ARCHITECTURE.md section 9: "The engine imports core, raster/api.ts types" (and 9.14 names hidesTakeoff of 8.14); the lint rule follows section 3 and does not name raster/api yet
 import type { RasterService, RasterStatus, SheetRasterHandle } from '../raster/api';
 import { SheetGeometryIndex, drawGeometry } from './geometry';
+import type { DrawnLabel } from './geometry';
 import { GEOMETRY_REDRAW_INTERVAL_MS, GeometryScheduler, HAIRLINE_BELOW_ZOOM, sameView } from './geometryLayer';
 import { hitTestRuns } from './hitTest';
 import type { Hit } from './hitTest';
@@ -41,6 +40,8 @@ export interface EngineFrameReport {
   /** `drawn`: a real `drawGeometry`. `moved`: the CSS transform of 9.8. `cleared`: takeoff hidden or no sheet. null: not dirty. */
   readonly geometry: 'drawn' | 'moved' | 'cleared' | null;
   readonly geometryCounts: { readonly runsDrawn: number; readonly segmentsDrawn: number; readonly labelsDrawn: number } | null;
+  /** The length labels drawn by this frame's real geometry draw (text, and its centre in device px of the backing store); null when there was none. */
+  readonly labels: readonly DrawnLabel[] | null;
   readonly overlay: boolean;
   readonly view: View | null;
   readonly backing: { readonly width: number; readonly height: number };
@@ -98,6 +99,13 @@ export interface Engine {
   takeoffHiddenReason(): string | null;
   hitTest(screen: Point, options: { tolerancePx: number }): Hit[];
   invalidateOverlay(): void;
+  /**
+   * A key press handed over by the window's one keyboard handler, after its focus rule
+   * (section 10, "Where keys act"). Space is the engine's own: held, the left button pans
+   * (9.11). True when the engine used the key. The end of the press (`keyup`) and the
+   * window's `blur` the engine watches itself.
+   */
+  keyDown(event: Pick<KeyboardEvent, 'code' | 'repeat' | 'preventDefault'>): boolean;
   on(event: 'view', cb: (view: View) => void): () => void;
   on(event: 'cursor', cb: (sheet: Point | null) => void): () => void;
   on(event: 'raster', cb: (status: RasterStatus) => void): () => void;
@@ -463,6 +471,11 @@ class EngineImpl implements Engine, InputTarget {
     this.#mark('overlay');
   }
 
+  keyDown(event: Pick<KeyboardEvent, 'code' | 'repeat' | 'preventDefault'>): boolean {
+    if (this.#destroyed) return false;
+    return this.#router.keyDown(event);
+  }
+
   keysAllowed(): boolean {
     return !keyboardIsElsewhere(this.#host.ownerDocument);
   }
@@ -639,6 +652,7 @@ class EngineImpl implements Engine, InputTarget {
     let tilesReport: TileFrameReport | null = null;
     let geometry: EngineFrameReport['geometry'] = null;
     let counts: EngineFrameReport['geometryCounts'] = null;
+    let labels: DrawnLabel[] | null = null;
     let overlay = false;
 
     if (this.#dirty.tiles) {
@@ -678,6 +692,7 @@ class EngineImpl implements Engine, InputTarget {
             selection: this.#selection,
             highlight: this.#highlight,
             index: open.index,
+            ...(this.#deps.hooks?.frame !== undefined ? { drawnLabels: (labels = []) } : {}),
           });
           canvas.style.transform = '';
           geometry = 'drawn';
@@ -702,7 +717,7 @@ class EngineImpl implements Engine, InputTarget {
     }
 
     this.#frames++;
-    this.#deps.hooks?.frame?.({ frame: this.#frames, tiles: tilesReport, geometry, geometryCounts: counts, overlay, view: this.#view, backing: { width: backing.width, height: backing.height } });
+    this.#deps.hooks?.frame?.({ frame: this.#frames, tiles: tilesReport, geometry, geometryCounts: counts, labels, overlay, view: this.#view, backing: { width: backing.width, height: backing.height } });
     this.#resolveIdle();
   }
 

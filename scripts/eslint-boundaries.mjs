@@ -8,7 +8,9 @@
 //   platform  imports core and shared; no electron, no node: modules
 //   engine, raster, ui
 //             import core and platform/types; ui also the one module src/app/context,
-//             through which the app hands it the platform and the session
+//             through which the app hands it the platform and the session; engine also
+//             the one module src/raster/api (section 9.2: "The engine imports core,
+//             raster/api.ts types"; 9.14 uses its hidesTakeoff)
 //   app       start-up: may import every page folder (ui, platform, engine, raster),
 //             shared and core
 //
@@ -36,7 +38,7 @@ export const RULES = {
   main: { zones: ['shared', 'core'], packages: ['electron', 'node:*'] },
   preload: { zones: ['shared', 'core'], packages: ['electron'] },
   platform: { zones: ['core', 'shared'], packages: [] },
-  engine: { zones: ['core', 'platform'], only: { platform: ['platform/types'] }, packages: PAGE_PACKAGES },
+  engine: { zones: ['core', 'platform', 'raster'], only: { platform: ['platform/types'], raster: ['raster/api'] }, packages: PAGE_PACKAGES },
   raster: { zones: ['core', 'platform'], only: { platform: ['platform/types'] }, packages: PAGE_PACKAGES },
   ui: { zones: ['core', 'platform', 'app'], only: { platform: ['platform/types'], app: ['app/context'] }, packages: PAGE_PACKAGES },
   app: { zones: ['core', 'shared', 'platform', 'engine', 'raster', 'ui'], packages: PAGE_PACKAGES },

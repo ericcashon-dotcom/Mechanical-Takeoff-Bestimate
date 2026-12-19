@@ -2,7 +2,8 @@
  * Where the drawing is shown (docs/ARCHITECTURE.md section 9). This component draws
  * nothing itself: while the project has a sheet it holds one empty element, the stage, that
  * the canvas engine is mounted into, and it hands that element to the workspace session
- * (`onStage`). React never puts anything inside the stage.
+ * (`onStage`). React never puts anything inside the stage. The stage is kept on whole
+ * device pixels at any display scale (./pixelSnap.ts).
  *
  * A project without sheets shows the way to add its drawings instead, so the region is
  * never an empty box (docs/ui-notes.md, "New project dialog"; bare slice: "Add files…"
@@ -12,6 +13,7 @@ import { useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../common/Button';
 import { PlusIcon } from '../common/icons';
+import { keepOnDevicePixels } from './pixelSnap';
 
 export interface CanvasHostProps {
   readonly sheetCount: number;
@@ -29,9 +31,13 @@ export function CanvasHost(props: CanvasHostProps): ReactNode {
   const stageRef = useCallback(
     (stage: HTMLDivElement | null) => {
       if (stage === null) return undefined;
+      // On whole device pixels before the canvas is mounted in it, and from then on (9.5).
+      const container = stage.parentElement;
+      const stopSnapping = container !== null ? keepOnDevicePixels(stage, container) : () => undefined;
       onStage(stage);
       return () => {
         onStage(null);
+        stopSnapping();
       };
     },
     [onStage],

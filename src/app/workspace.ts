@@ -93,6 +93,18 @@ export interface WorkspaceState {
   readonly thumbnails: Readonly<Record<Id, string>>;
   /** Goes up by one each time Draw is refused for want of a scale: the scale chip flashes. */
   readonly scaleFlash: number;
+  /**
+   * What the status bar says about the picture of the sheet on screen (sharpening, or why it
+   * cannot be shown as recorded), or null when there is nothing to say.
+   */
+  readonly picture: PictureNote | null;
+}
+
+/** A sentence about the picture of the sheet on screen. */
+export interface PictureNote {
+  readonly text: string;
+  /** True when something is wrong (the drawing changed, its file is missing, ...), false while it only sharpens. */
+  readonly problem: boolean;
 }
 
 /** A change of sheet as the canvas is told of it. */
@@ -188,6 +200,13 @@ export interface WorkspaceSession {
   requestCalibration(points: CalibrationPoints): void;
   /** Reads a sheet's stored thumbnail again (after it was written late). */
   refreshThumbnail(sheetId: Id): void;
+  /**
+   * The active tool did not take a click, with the sentence to show (a point off the sheet,
+   * say). The status bar shows it in place of the tool's hint until the tool moves on.
+   */
+  toolRefused(message: string): void;
+  /** What the status bar should say about the picture of the sheet on screen (null: nothing). */
+  pictureChanged(note: PictureNote | null): void;
 
   // --- For the app session -----------------------------------------------------------
 
@@ -269,6 +288,7 @@ export function createWorkspaceSession(options: WorkspaceOptions): WorkspaceSess
     calibrating: null,
     thumbnails: {},
     scaleFlash: 0,
+    picture: null,
   };
   state = { ...state, hint: hintOf(state) };
   if (project.getView().currentSheetId !== initialCurrent) project.setView({ ...project.getView(), currentSheetId: initialCurrent });
@@ -320,7 +340,7 @@ export function createWorkspaceSession(options: WorkspaceOptions): WorkspaceSess
     const tool: ToolId = state.tool === 'draw' && !calibrated(doc, sheetId) ? 'calibrate' : state.tool;
     const toolChanged = tool !== state.tool;
     project.setView({ ...project.getView(), currentSheetId: sheetId });
-    set({ doc, currentSheetId: sheetId, tool, toolStep: 'first', calibrating: null, zoom: view?.zoom ?? null });
+    set({ doc, currentSheetId: sheetId, tool, toolStep: 'first', calibrating: null, zoom: view?.zoom ?? null, picture: null });
     tell('show a sheet', (p) => p.sheetChanged({ sheetId, view, doc }));
     if (toolChanged) tell('the tool', (p) => p.toolChanged(tool));
   }
@@ -557,6 +577,19 @@ export function createWorkspaceSession(options: WorkspaceOptions): WorkspaceSess
       if (disposed) return;
       thumbsAsked.delete(sheetId);
       loadThumbnail(sheetId);
+    },
+
+    toolRefused(message) {
+      if (disposed || state.currentSheetId === null) return;
+      refusal = message;
+      set({});
+    },
+
+    pictureChanged(note) {
+      if (disposed) return;
+      const now = state.picture;
+      if (now === note || (note !== null && now?.text === note.text && now.problem === note.problem)) return;
+      set({ picture: note });
     },
 
     setImporting(progress) {

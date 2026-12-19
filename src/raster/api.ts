@@ -12,6 +12,7 @@ import type { PickedFile, Platform, ProjectHandle } from '../platform/types';
 import { RasterServiceImpl } from './service';
 
 export { hidesTakeoff } from './status';
+export { statusMessage } from './messages';
 
 export interface RasterServiceOptions {
   /** The raster worker's script, when it is not the one bundled with this module (tests). */

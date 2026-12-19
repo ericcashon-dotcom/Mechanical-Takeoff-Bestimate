@@ -60,7 +60,7 @@ export function Workspace(props: { workspace: WorkspaceSession }): ReactNode {
           onPress={workspace.sheetPressed}
         />
       </div>
-      <StatusBar hint={state.hint} zoom={state.zoom} />
+      <StatusBar hint={state.hint} zoom={state.zoom} picture={state.picture} />
       {calibrating !== null ? (
         <CalibrateDialog
           a={calibrating.a}

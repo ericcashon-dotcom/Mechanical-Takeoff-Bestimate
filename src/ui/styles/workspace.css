@@ -283,7 +283,8 @@
 }
 .ptk-canvas-host__stage {
   position: absolute;
-  inset: 0;
+  /* Each edge on a whole device pixel (src/ui/workspace/pixelSnap.ts sets the four values). */
+  inset: var(--ptk-stage-top, 0) var(--ptk-stage-right, 0) var(--ptk-stage-bottom, 0) var(--ptk-stage-left, 0);
   overflow: hidden;
 }
 .ptk-canvas-host__start {
@@ -319,6 +320,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ptk-statusbar__picture {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptk-statusbar__picture--problem {
+  color: var(--ptk-danger);
+  font-weight: 600;
 }
 
 .ptk-statusbar__zoom {
