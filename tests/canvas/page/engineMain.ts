@@ -75,6 +75,13 @@ function need(): Scene {
 
 // ---- what is recorded ------------------------------------------------------------------------
 
+/**
+ * How long `idle()` waits before it gives up with a message. Far above anything measured (the
+ * largest test drawing is sharp in well under a minute); it is there so that an engine that
+ * never comes to rest says what it was doing. Nothing waits this long when things work.
+ */
+const IDLE_WATCHDOG_MS = 300_000;
+
 const stats = {
   frames: 0,
   tileFrames: 0,
@@ -387,7 +394,23 @@ const api: EngineTestApi = {
   },
 
   idle: async () => {
-    await need().engine.idle();
+    const s = need();
+    // An engine that never comes to rest fails here with what it was doing, not as a test that timed out with nothing to read.
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+    const stuck = new Promise<never>((_resolve, reject) => {
+      watchdog = setTimeout(() => {
+        reject(
+          new Error(
+            `the engine did not come to rest within ${String(IDLE_WATCHDOG_MS / 1000)} s: raster ${s.raster?.kind ?? 'none'}, view ${JSON.stringify(s.engine.getView())}, frames ${JSON.stringify(stats)}`,
+          ),
+        );
+      }, IDLE_WATCHDOG_MS);
+    });
+    try {
+      await Promise.race([s.engine.idle(), stuck]);
+    } finally {
+      clearTimeout(watchdog);
+    }
     await twoFrames();
   },
 

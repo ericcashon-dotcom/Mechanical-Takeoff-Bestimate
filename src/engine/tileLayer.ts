@@ -42,8 +42,8 @@ interface CacheEntry {
 
 /**
  * Decoded tiles, least recently used first, with a byte budget: 4 bytes per pixel, whatever
- * the tile's file was [CV B2]. `close()` on eviction. A pinned tile, or one drawn in the
- * current frame, is never evicted.
+ * the tile's file was [CV B2]. `close()` on eviction. A pinned tile, one drawn in the
+ * current frame, or one the current view wants, is never evicted.
  */
 export class TileCache {
   readonly #entries = new Map<string, CacheEntry>();
@@ -326,6 +326,10 @@ export class TileLayer {
     // 9.6: max(256 MB, 2 x the wanted set), so a 4K view does not thrash.
     this.cache.budgetBytes = Math.max(TILE_BUDGET_FLOOR_BYTES, 2 * wantedBytes);
     this.#pump();
+    // Never a tile the view wants (the ring is wanted but not drawn): one evicted here would be
+    // missing with nobody reading it, and read again only to push out the next. The budget is
+    // at least twice the wanted set, so what is wanted always fits.
+    for (const key of this.#wantedKeys) this.#usedThisFrame.add(key);
     this.cache.evict(this.#usedThisFrame);
     return { level, exact, standIn, blank, hasPicture };
   }

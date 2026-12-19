@@ -428,4 +428,48 @@ describe('TileLayer', () => {
     expect(handle.thumbnail?.bitmap.closed).toBe(true);
     expect(layer.draw(asContext(new RecordingContext()), dv, SHEET)).toEqual({ level: null, exact: 0, standIn: 0, blank: 0, hasPicture: false });
   });
+
+  it('never evicts a tile the view still wants, so with the budget full the layer still comes to rest', async () => {
+    // Found by the registration test in Electron: after a long time on one sheet the cache is
+    // at its budget, the oldest tiles are the ring around a place looked at before, and
+    // evicting one of them left a wanted tile that nobody was reading: busy for ever.
+    const handle = new FakeHandle(SHEET);
+    const { layer } = makeLayer(handle);
+    handle.resolveThumbnail?.();
+    await tick();
+    // A long walk over the sheet in steps of about a tile, turning back often, so places are
+    // come back to after other tiles were read: 330 tiles of level 0 are more than 256 MB.
+    let seed = 20261219;
+    const random = (): number => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 2 ** 32;
+    };
+    const stops: DeviceView[] = [];
+    let cx = 600;
+    let cy = 400;
+    for (let i = 0; i < 1500; i++) {
+      cx = Math.min(SHEET.width - 1, Math.max(0, cx + (random() - 0.45) * 1100));
+      cy = Math.min(SHEET.height - 1, Math.max(0, cy + (random() - 0.47) * 1100));
+      if (random() < 0.02) {
+        cx = random() * SHEET.width;
+        cy = random() * SHEET.height;
+      }
+      stops.push(dvOf(1, cx, cy));
+    }
+    let frames = 0;
+    for (const dv of stops) {
+      for (let i = 0; i < 50; i++) {
+        layer.draw(asContext(new RecordingContext()), dv, SHEET);
+        frames++;
+        // Whatever is still wanted is being read: something will call for the next frame.
+        if (layer.busy() && handle.pending.length === 0) throw new Error(`frame ${String(frames)}: a wanted tile is neither in memory nor being read`);
+        if (handle.pending.length === 0) break;
+        handle.answerAll();
+        await tick();
+      }
+      expect(layer.busy()).toBe(false);
+    }
+    expect(layer.cache.evicted).toBeGreaterThan(0);
+    expect(layer.cache.bytes).toBeLessThanOrEqual(layer.cache.budgetBytes);
+  });
 });
