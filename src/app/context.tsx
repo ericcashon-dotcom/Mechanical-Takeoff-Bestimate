@@ -18,8 +18,8 @@ export { cannotOpenSentence } from './session';
 export type { SaveState } from './autosave';
 export type { ImportProgress } from './importer';
 export type { OpenProject } from './project';
-export { DRAW_NEEDS_SCALE, TOOL_IDS } from './workspace';
-export type { CalibrationEntry, CalibrationPoints, PendingCalibration, PictureNote, ToolId, ToolStep, WorkspaceSession, WorkspaceState } from './workspace';
+export { DRAW_NEEDS_SCALE, MEASURE_NO_SCALE, TOOL_IDS, historyTooltip } from './workspace';
+export type { CalibrationEntry, CalibrationPoints, HistoryStep, LengthsScope, MeasureReading, PendingCalibration, PictureNote, ToolId, ToolStep, WorkspaceSession, WorkspaceState } from './workspace';
 
 export interface AppServices {
   readonly platform: Platform;

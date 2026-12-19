@@ -40,6 +40,8 @@ export const RUN_WIDTH_CSS_PX = 2.5;
 export const PREVIEW_DASH_CSS_PX: readonly number[] = [6, 4];
 /** ui-notes: the calibration line. */
 export const CALIBRATION_LINE_COLOR = '#f59e0b';
+/** ui-notes: the measure line. */
+export const MEASURE_LINE_COLOR = '#0d9488';
 /** ui-notes: the selected run adds a 5 px `#2563eb` halo. */
 export const HALO_COLOR = '#2563eb';
 export const HALO_WIDTH_CSS_PX = 5;

@@ -15,6 +15,14 @@ import { Button } from '../common/Button';
 import { PlusIcon } from '../common/icons';
 import { keepOnDevicePixels } from './pixelSnap';
 
+/** The stage on screen, if any. */
+let stageOnScreen: HTMLElement | null = null;
+
+/** True while the pointer is over the drawing (Space then pans, whatever has the keyboard). */
+export function pointerIsOverDrawing(): boolean {
+  return stageOnScreen?.matches(':hover') ?? false;
+}
+
 export interface CanvasHostProps {
   readonly sheetCount: number;
   /** True while files are being added: the button waits. */
@@ -34,8 +42,10 @@ export function CanvasHost(props: CanvasHostProps): ReactNode {
       // On whole device pixels before the canvas is mounted in it, and from then on (9.5).
       const container = stage.parentElement;
       const stopSnapping = container !== null ? keepOnDevicePixels(stage, container) : () => undefined;
+      stageOnScreen = stage;
       onStage(stage);
       return () => {
+        if (stageOnScreen === stage) stageOnScreen = null;
         onStage(null);
         stopSnapping();
       };

@@ -138,8 +138,8 @@ export {
 } from './commands';
 export type { Command, CommandType, CreateRunArgs, ImportSheetsArgs, NewSheet, ProjectInfoPatch } from './commands';
 
-export { createDocStore } from './store';
-export type { DispatchOptions, DocStore, DocStoreOptions, StoreListener } from './store';
+export { createDocStore, sheetsTouchedBy } from './store';
+export type { DispatchOptions, DocStore, DocStoreOptions, HistoryTarget, StoreListener } from './store';
 
 export {
   calibrationImpact,

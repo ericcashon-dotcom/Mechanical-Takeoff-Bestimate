@@ -1,15 +1,20 @@
 /**
- * The tools, one segmented control (docs/ui-notes.md, "Top bar"). The bare slice has two:
- * Calibrate and Draw. Each button shows icon and label, and its tooltip names its key.
+ * The tools, one segmented control (docs/ui-notes.md, "Top bar"): Select, Calibrate, Draw
+ * and Measure. Each button shows icon and label, and its tooltip names its key. (Pan, H, is
+ * not built: Space+drag and the middle button pan in every tool.)
  *
  * Draw is visibly not available on a sheet without a scale, and its tooltip says why. The
  * button stays reachable (`aria-disabled`, not `disabled`), so that the keyboard can land on
  * it and read the reason, and a click on it puts the same sentence in the status bar.
+ *
+ * A button clicked with the mouse gives the keyboard back (../common/focus.ts), so that Space
+ * held over the drawing pans and does not press the button.
  */
 import type { ReactNode } from 'react';
 import { DRAW_NEEDS_SCALE } from '../../app/context';
 import type { ToolId } from '../../app/context';
-import { CalibrateIcon, DrawIcon } from '../common/icons';
+import { releaseFocusAfterPointerClick } from '../common/focus';
+import { CalibrateIcon, DrawIcon, MeasureIcon, SelectIcon } from '../common/icons';
 import { Tooltip } from '../common/Tooltip';
 
 export interface ToolBarProps {
@@ -29,8 +34,10 @@ interface ToolButton {
 }
 
 const TOOLS: readonly ToolButton[] = [
+  { id: 'select', label: 'Select', key: 'V', icon: <SelectIcon /> },
   { id: 'calibrate', label: 'Calibrate', key: 'C', icon: <CalibrateIcon /> },
   { id: 'draw', label: 'Draw', key: 'D', icon: <DrawIcon /> },
+  { id: 'measure', label: 'Measure', key: 'M', icon: <MeasureIcon /> },
 ];
 
 /** The tooltip of a tool button. */
@@ -53,7 +60,10 @@ export function ToolBar(props: ToolBarProps): ReactNode {
               aria-pressed={active}
               aria-disabled={unavailable ? true : undefined}
               data-testid={`tool-${tool.id}`}
-              onClick={() => props.onSelect(tool.id)}
+              onClick={(event) => {
+                releaseFocusAfterPointerClick(event);
+                props.onSelect(tool.id);
+              }}
             >
               {tool.icon}
               {tool.label}

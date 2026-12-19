@@ -11,11 +11,13 @@
  *   started ──click──▶ drawing (createRun: 2 vertices)
  *   drawing ──click──▶ drawing (appendVertex)
  *   started / drawing ── clickCount ≥ 2, Enter, Esc, cancel() ──▶ idle (what is committed stays)
+ *   drawing ── Backspace ──▶ drawing (removeLastVertex), or started at the run's first point
+ *                            when its only segment went (step 5)
  *
  * The anchor of the preview is read from the document every time, so the tool stays right
  * when the document changes under it (an undo of the last segment, or of the whole run).
  */
-import { CoreError, appendVertex, createRun, distance, distanceFt, formatFeetInches } from '../../core/index';
+import { CoreError, appendVertex, createRun, distance, distanceFt, formatFeetInches, removeLastVertex } from '../../core/index';
 import type { Id, Point, Run } from '../../core/index';
 import type { ToolPointerEvent } from '../input';
 import type { OverlayContext } from '../overlay';
@@ -29,7 +31,7 @@ import type { ToolKeyEvent } from './tool';
 export const MIN_CLICK_SPACING_CSS_PX = 2;
 
 export const DRAW_HINT_START = 'Click to start a run';
-export const DRAW_HINT_DRAWING = 'Click to add a segment · double-click or Enter to finish · Esc to stop';
+export const DRAW_HINT_DRAWING = 'Click to add a segment · double-click or Enter to finish · Backspace takes back a segment · Esc to stop';
 
 type State =
   | { readonly kind: 'idle' }
@@ -91,6 +93,26 @@ export function createDrawRunTool(host: ToolHost): DrawRunTool {
   const end = (): boolean => {
     if (state.kind === 'idle') return false;
     set({ kind: 'idle' });
+    return true;
+  };
+
+  /** Backspace while drawing. Handled only while a run with a segment is in progress. */
+  const takeBack = (): boolean => {
+    anchor();
+    if (state.kind !== 'drawing') return false;
+    const run = currentRun();
+    const first = run?.vertices[0];
+    if (run === undefined || first === undefined) return false;
+    const { sheetId, runId } = state;
+    try {
+      host.store.dispatch(removeLastVertex(runId));
+    } catch (error) {
+      refuse(error);
+      return true;
+    }
+    // The run's only segment went with it: the run is gone, and its first point is the start point again.
+    if (host.store.getState().runs[runId] === undefined) set({ kind: 'started', sheetId, start: { x: first.x, y: first.y } });
+    else host.invalidateOverlay();
     return true;
   };
 
@@ -176,6 +198,8 @@ export function createDrawRunTool(host: ToolHost): DrawRunTool {
       // so it changes nothing (taken here, so that the workspace does not choose Draw again,
       // which would end the run). C is not taken: choosing Calibrate ends the run like Esc.
       if (isOwnLetter(e, 'd')) return state.kind !== 'idle';
+      // Step 5: Backspace takes back the last committed segment; the preview re-anchors to the vertex before it.
+      if (e.key === 'Backspace' && !e.ctrlKey && !e.altKey && !e.metaKey) return takeBack();
       // Enter and Esc end the run; what is committed stays. Handled only when something was in progress.
       if (e.key !== 'Enter' && e.key !== 'Escape') return false;
       anchor();

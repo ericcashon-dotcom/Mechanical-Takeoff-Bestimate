@@ -8,7 +8,7 @@
  * while the sheet is still sharpening: nothing here asks about the raster.
  *
  *   idle ──click──▶ first (A) ──click──▶ asking (A, B) ──answer──▶ idle (scale set)
- *                     │ Esc                │ no answer / cancel() / Esc
+ *                     │ Esc, C             │ no answer / cancel() / Esc
  *                     ▼                    ▼
  *                    idle                 idle
  *
@@ -188,8 +188,9 @@ export function createCalibrateTool(host: ToolHost, options: CalibrateToolOption
     },
 
     onKeyDown(e: ToolKeyEvent): boolean {
-      // C, the letter of this tool, between the two clicks changes nothing (the first end stays).
-      if (isOwnLetter(e, 'c')) return state.kind !== 'idle';
+      // C, the letter of this tool, between the two clicks starts the calibration again: the
+      // first end goes, as with Esc (the owner pressed C again to start over).
+      if (isOwnLetter(e, 'c')) return stop();
       if (e.key !== 'Escape') return false;
       return stop();
     },

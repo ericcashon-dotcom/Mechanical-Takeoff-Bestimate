@@ -12,7 +12,8 @@
  *   document    every new version goes to `engine.setDocument`;
  *   view        the engine's `view` event goes to `workspace.viewChanged` (kept per sheet
  *               and saved with the project);
- *   tools       `createCalibrateTool` and `createDrawRunTool` on a `ToolHost` over the
+ *   tools       `createSelectTool`, `createCalibrateTool`, `createDrawRunTool` and
+ *               `createMeasureTool` on a `ToolHost` over the
  *               project's document store; a tool's step goes to `workspace.setToolStep`,
  *               a refused click to `workspace.toolRefused`;
  *   calibrate   the tool's `askDistance` opens the workspace's Calibrate dialog
@@ -22,19 +23,23 @@
  *               scale a second time; Cancel cancels the tool the same way;
  *   keys        `toolKeyDown`: Space to the engine (pan while held), any other key to the
  *               active tool's `onKeyDown`;
+ *   selection   the workspace's selection and highlight go to `engine.setSelection` and
+ *               `engine.setHighlight`; Select's click comes back as `workspace.selectRuns`,
+ *               Measure's result as `workspace.measured`;
  *   picture     the engine's `raster` event becomes the status bar's sentence about the
  *               picture (`workspace.pictureChanged`).
  *
  * Under the test switch the engine's test hooks are on and `CanvasConnection.probe()`
  * answers facts about what is on screen for `window.__ptk.canvas`.
  */
-import { constantStyles, createCalibrateTool, createDrawRunTool, createEngine } from '../engine/api';
-import type { CalibrateTool, CalibrationAnswer, CalibrationRequest, DrawRunTool, DrawnLabel, Engine, EngineFrameReport, ToolHost } from '../engine/api';
+import { constantStyles, createCalibrateTool, createDrawRunTool, createEngine, createMeasureTool, createSelectTool } from '../engine/api';
+import type { CalibrateTool, CalibrationAnswer, CalibrationRequest, DrawRunTool, DrawnLabel, Engine, EngineFrameReport, MeasureTool, SelectTool, ToolHost } from '../engine/api';
 import { statusMessage } from '../raster/api';
 import type { RasterService, RasterStatus } from '../raster/api';
 import type { CanvasFacts } from '../shared/testHook';
 import type { CanvasConnector } from './session';
-import type { CanvasPort, PictureNote, SheetChange, ToolId, WorkspaceSession } from './workspace';
+import type { Id } from '../core/index';
+import type { CanvasPort, PictureNote, SheetChange, ToolId, ToolStep, WorkspaceSession } from './workspace';
 
 /** The status bar's words while the sheet on screen sharpens (ui-notes: "the status bar says so"). */
 export function sharpeningText(done: number, total: number): string {
@@ -72,7 +77,14 @@ export interface CanvasConnectionOptions {
   readonly now?: () => Date;
 }
 
-type ActiveTool = (CalibrateTool | DrawRunTool) & { state(): string };
+type ActiveTool = CalibrateTool | DrawRunTool | MeasureTool | SelectTool;
+
+/** Where a tool is, as the status bar's hint needs it: waiting for its first click, or for a further one. */
+export function stepOfTool(tool: ActiveTool): ToolStep {
+  const at = tool.state();
+  if (tool.id === 'measure') return at === 'first' ? 'next' : 'first';
+  return at === 'idle' ? 'first' : 'next';
+}
 
 function twoFrames(): Promise<void> {
   return new Promise((resolve) => {
@@ -95,6 +107,8 @@ class EnginePort implements CanvasPort {
   #tool: ActiveTool | null = null;
   #sheetId: string | null = null;
   #destroyed = false;
+  #selection: ReadonlySet<Id> = new Set();
+  #highlight: ReadonlySet<Id> = new Set();
   // What the test hook reads (test switch only).
   #lastLabels: readonly DrawnLabel[] = [];
   #backing: { width: number; height: number } | null = null;
@@ -144,6 +158,8 @@ class EnginePort implements CanvasPort {
         this.#workspace.pictureChanged(pictureNote(status));
       }),
     ];
+    engine.setSelection(this.#selection);
+    engine.setHighlight(this.#highlight);
     // A tool chosen before the host was there.
     if (this.#toolId !== null) this.toolChanged(this.#toolId);
   }
@@ -178,10 +194,20 @@ class EnginePort implements CanvasPort {
     const engine = this.#engine;
     if (engine === null) return;
     this.#tool?.cancel();
-    const made = tool === 'draw' ? createDrawRunTool(this.#toolHost(engine)) : this.#makeCalibrate(engine);
+    const made = this.#makeTool(tool, engine);
     this.#tool = made;
     engine.setTool(made);
-    this.#workspace.setToolStep(made.state() === 'idle' ? 'first' : 'next');
+    this.#workspace.setToolStep(stepOfTool(made));
+  }
+
+  selectionChanged(ids: ReadonlySet<Id>): void {
+    this.#selection = ids;
+    this.#engine?.setSelection(ids);
+  }
+
+  highlightChanged(ids: ReadonlySet<Id>): void {
+    this.#highlight = ids;
+    this.#engine?.setHighlight(ids);
   }
 
   cancelTool(): void {
@@ -216,7 +242,7 @@ class EnginePort implements CanvasPort {
           sheetId: this.#sheetId,
           raster: this.#raster,
           hidden: engine.takeoffHiddenReason(),
-          tool: tool === null ? null : { id: tool.id === 'draw' ? 'draw' : 'calibrate', state: tool.state() },
+          tool: tool === null ? null : { id: tool.id, state: tool.state() },
           labels: this.#lastLabels.map((l) => ({ text: l.text, x: l.x, y: l.y })),
           frames: this.#frames,
           blankTilePositions: this.#blank,
@@ -252,12 +278,32 @@ class EnginePort implements CanvasPort {
       makeId,
       changed: () => {
         const tool = this.#tool;
-        if (tool !== null) workspace.setToolStep(tool.state() === 'idle' ? 'first' : 'next');
+        if (tool !== null) workspace.setToolStep(stepOfTool(tool));
       },
       refused: (refusal) => {
         workspace.toolRefused(refusal.message);
       },
+      hitTest: (screen, tolerancePx) => engine.hitTest(screen, { tolerancePx }),
+      select: (runIds) => {
+        workspace.selectRuns(runIds);
+      },
+      measured: (result) => {
+        workspace.measured(result);
+      },
     };
+  }
+
+  #makeTool(tool: ToolId, engine: Engine): ActiveTool {
+    switch (tool) {
+      case 'draw':
+        return createDrawRunTool(this.#toolHost(engine));
+      case 'measure':
+        return createMeasureTool(this.#toolHost(engine));
+      case 'select':
+        return createSelectTool(this.#toolHost(engine));
+      case 'calibrate':
+        return this.#makeCalibrate(engine);
+    }
   }
 
   #makeCalibrate(engine: Engine): CalibrateTool {
@@ -274,7 +320,9 @@ class EnginePort implements CanvasPort {
         // (focus to what was clicked) then took the focus away again, and what the owner
         // typed went nowhere. Seen in the real program by tests/e2e/slice.spec.ts.
         setTimeout(() => {
-          if (!request.signal.aborted) workspace.requestCalibration({ a: request.a, b: request.b, aZoom: request.aZoom, bZoom: request.bZoom });
+          // The sheet the two points were clicked on goes with them: the workspace refuses a
+          // request for a sheet that is no longer on screen.
+          if (!request.signal.aborted) workspace.requestCalibration({ a: request.a, b: request.b, aZoom: request.aZoom, bZoom: request.bZoom, sheetId: request.sheetId });
         }, 0);
         return new Promise((resolve) => {
           if (request.signal.aborted) resolve(null);

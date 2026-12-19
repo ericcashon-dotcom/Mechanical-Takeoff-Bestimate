@@ -4,6 +4,7 @@
  * neutral placeholder with the sheet's name stands in for it: never an empty box.
  */
 import type { ReactNode } from 'react';
+import { releaseFocusAfterPointerClick } from '../common/focus';
 import { SheetIcon, TickIcon } from '../common/icons';
 
 export interface SheetItemProps {
@@ -14,6 +15,8 @@ export interface SheetItemProps {
   /** An object URL of the stored thumbnail, or null while there is none. */
   readonly thumbnail: string | null;
   readonly onSelect: () => void;
+  /** How many runs are drawn on the sheet (shown when there are any). */
+  readonly runCount?: number;
 }
 
 /** The words of the scale mark: what a screen reader says and what the amber mark shows. */
@@ -31,7 +34,11 @@ export function SheetItem(props: SheetItemProps): ReactNode {
       data-sheet-id={props.id}
       data-sheet-name={props.name}
       data-calibrated={props.calibrated}
-      onClick={props.onSelect}
+      onClick={(event) => {
+        // A click with the mouse gives the keyboard back: Space over the drawing then pans.
+        releaseFocusAfterPointerClick(event);
+        props.onSelect();
+      }}
     >
       <span className="ptk-sheet__thumb">
         {props.thumbnail !== null ? (
@@ -45,6 +52,11 @@ export function SheetItem(props: SheetItemProps): ReactNode {
       </span>
       <span className="ptk-sheet__line">
         <span className="ptk-sheet__name">{props.name}</span>
+        {props.runCount !== undefined && props.runCount > 0 ? (
+          <span className="ptk-sheet__runs" data-testid="sheet-run-count" data-run-count={props.runCount}>
+            {props.runCount === 1 ? '1 run' : `${String(props.runCount)} runs`}
+          </span>
+        ) : null}
         {props.calibrated ? (
           <span className="ptk-sheet__mark ptk-sheet__mark--set" role="img" aria-label={scaleMarkText(true)} data-testid="sheet-scale-mark">
             <TickIcon />

@@ -103,7 +103,7 @@ export interface CanvasFacts {
   readonly raster: string | null;
   /** Why the takeoff is hidden, or null. */
   readonly hidden: string | null;
-  readonly tool: { readonly id: 'calibrate' | 'draw'; readonly state: string } | null;
+  readonly tool: { readonly id: 'select' | 'calibrate' | 'draw' | 'measure'; readonly state: string } | null;
   /**
    * The length labels as the last real draw of the geometry put them on screen: their text
    * and the centre of each, in device px of the canvas (add the stage's corner times the

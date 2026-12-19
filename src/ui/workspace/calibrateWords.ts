@@ -28,8 +28,19 @@ export type DistanceReading =
   /** The text cannot be read, or cannot be used with these two points: why. */
   | { readonly kind: 'refused'; readonly message: string };
 
+/** The read-back of a length that rounds to nothing at 1/16 inch. */
+const ZERO_READ_BACK = formatFeetInches(0, { precision: 1 / 16 });
+
+/**
+ * For a typed distance so small that its read-back is 0'-0" (0.001, say): a scale cannot be
+ * set from a distance the dialog cannot show. `parseFeetInches` itself accepts it (any
+ * number above zero is a length); the dialog refuses it.
+ */
+export const DISTANCE_READS_AS_ZERO = `That distance reads as ${ZERO_READ_BACK}: it is less than 1/32 of an inch. Type the real distance between the two points, for example 40' 6".`;
+
 export function readDistance(text: string): DistanceReading {
   const parsed = parseFeetInches(text);
+  if (parsed.ok && parsed.normalized === ZERO_READ_BACK) return { kind: 'refused', message: DISTANCE_READS_AS_ZERO };
   if (parsed.ok) return { kind: 'ok', feet: parsed.feet, echo: `= ${parsed.normalized}` };
   if (parsed.code === 'EMPTY') return { kind: 'empty', message: parsed.message };
   return { kind: 'refused', message: parsed.message };
