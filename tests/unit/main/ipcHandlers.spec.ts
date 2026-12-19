@@ -83,13 +83,18 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
     },
     thumbs: { read: record('thumbs.read', null), write: record('thumbs.write', undefined) },
     closeGate: {
-      wait: record('closeGate.wait', { id: 1 }),
+      wait: record('closeGate.wait', { id: 1, reason: 'close' }),
       answer: (id: number, answer: CloseAnswer) => {
         libraryCalls.push(['closeGate.answer', id, answer]);
         if (id !== 1) throw new Refused('there is no close request with this id');
       },
+      asking: (id: number) => {
+        libraryCalls.push(['closeGate.asking', id]);
+        if (id !== 1) throw new Refused('there is no close request with this id');
+      },
       request: () => Promise.resolve('close'),
       pageGone: () => undefined,
+      busy: false,
     },
   };
   const self: Rig = {
@@ -157,6 +162,7 @@ const GOOD: Readonly<Record<IpcName, unknown[]>> = {
   shellLog: ['info', 'hello'],
   shellCloseRequested: [],
   shellCloseAnswer: [1, 'close'],
+  shellCloseAsking: [1],
 };
 
 /** Later in Phase 1: these still answer "not implemented in this stage". */
@@ -255,10 +261,12 @@ describe('the calls built in this stage', () => {
 
   it('shell.closeRequested waits at the close gate and shell.closeAnswer answers it', async () => {
     const r = rig();
-    await expect(r.invoke('shellCloseRequested')).resolves.toEqual({ kind: 'value', value: { id: 1 } });
+    await expect(r.invoke('shellCloseRequested')).resolves.toEqual({ kind: 'value', value: { id: 1, reason: 'close' } });
+    await expect(r.invoke('shellCloseAsking', 1)).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('shellCloseAsking', 2)).resolves.toEqual({ kind: 'error', error: { code: 'refused', message: 'Refused: there is no close request with this id.' } });
     await expect(r.invoke('shellCloseAnswer', 1, 'close')).resolves.toEqual({ kind: 'value', value: undefined });
     await expect(r.invoke('shellCloseAnswer', 2, 'close')).resolves.toEqual({ kind: 'error', error: { code: 'refused', message: 'Refused: there is no close request with this id.' } });
-    expect(r.libraryCalls).toEqual([['closeGate.wait'], ['closeGate.answer', 1, 'close'], ['closeGate.answer', 2, 'close']]);
+    expect(r.libraryCalls).toEqual([['closeGate.wait'], ['closeGate.asking', 1], ['closeGate.asking', 2], ['closeGate.answer', 1, 'close'], ['closeGate.answer', 2, 'close']]);
   });
 
   it('shell.startupNotice hands the notice over once', async () => {
@@ -346,6 +354,7 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
     ['shellLog', 1, [null, 5, {}, ['x']]],
     ['shellCloseAnswer', 0, [0, -1, 1.5, '1', null, Number.NaN, 2 ** 53]],
     ['shellCloseAnswer', 1, ['Close', 'cancel', '', null, true]],
+    ['shellCloseAsking', 0, [0, -1, 1.5, '1', null, Number.NaN, 2 ** 53]],
   ];
 
   it.each(cases)('%s refuses a wrong argument %i', async (name, position, badValues) => {

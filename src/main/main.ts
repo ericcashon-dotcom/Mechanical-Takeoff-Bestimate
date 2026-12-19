@@ -28,6 +28,7 @@ import { createLocalFileHandler } from './localFiles';
 import { createFileLogger, describeError } from './log';
 import type { Logger } from './log';
 import { createRealPathGuard } from './pathGuard';
+import { createRescueWriter } from './rescue';
 import { createKeyedQueue } from './saveQueue';
 import { describeBlockedUrl, lockDownSession } from './session';
 import { createSourceStore } from './sources';
@@ -277,7 +278,9 @@ async function start(logger: Logger): Promise<void> {
   const handles = createHandleTable();
   const guard = createRealPathGuard();
   const queue = createKeyedQueue();
-  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue });
+  // Copies of unsaved work after a failed save go to <AppData>\Pipe Takeoff\rescue (section 6).
+  const rescue = createRescueWriter({ root: roots.userDataDir, guard, log: logger });
+  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue, rescue });
   const sources = createSourceStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue, pickFiles });
   const thumbs = createThumbStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue });
   const tiles = createTileStore({ cacheDir: roots.cacheDir, guard, log: logger });

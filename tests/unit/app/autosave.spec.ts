@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SAVE_DEBOUNCE_MS, SAVE_MAX_WAIT_MS, SAVE_ON_CLOSE_TIMEOUT_MS, createSaveController } from '../../../src/app/autosave';
+import { SAVE_DEBOUNCE_MS, SAVE_MAX_WAIT_MS, SAVE_ON_CLOSE_TIMEOUT_MS, SAVE_RETRY_INTERVAL_MS, createSaveController } from '../../../src/app/autosave';
 import type { SaveController, SaveOutcome, SaveState } from '../../../src/app/autosave';
 import { createDocStore, createIdGenerator, newProjectDoc, updateProjectInfo, validateProjectDoc } from '../../../src/core/index';
 import type { DocStore, ProjectDoc, ProjectFileView } from '../../../src/core/index';
@@ -300,7 +300,7 @@ describe('a save that fails', () => {
     expect(r.marked).toEqual([]);
     expect(r.store.isDirty).toBe(true);
     expect(r.lines).toEqual(['error save of revision 1 failed: disk full']);
-    // Nothing is retried on a timer in the bare slice.
+    // A failure that is not a sharing violation is not retried on a timer (section 6).
     expect(r.controller.pending).toBe(false);
     r.advance(600_000);
     expect(r.saves).toHaveLength(1);
@@ -322,6 +322,66 @@ describe('a save that fails', () => {
     expect(r.controller.getState()).toEqual({ kind: 'saved' });
     expect(r.marked).toEqual([3]);
     expect(r.states).toEqual(['saving', 'not-saved', 'saved']);
+  });
+
+  it('a sharing violation is tried again every five seconds until it saves; the state carries the rescue copy', async () => {
+    const r = rig();
+    expect(SAVE_RETRY_INTERVAL_MS).toBe(5000);
+    r.change();
+    r.advance(1000);
+    r.saves[0]!.resolve({ ok: false, cause: 'file in use (EBUSY), retrying', retry: true, rescueName: 'Job-20261218T100000Z.json' });
+    await r.settle();
+    expect(r.controller.getState()).toEqual({ kind: 'not-saved', cause: 'file in use (EBUSY), retrying', retrying: true, rescueName: 'Job-20261218T100000Z.json' });
+    // The retry timer is not a pending save: the program counts as idle meanwhile.
+    expect(r.controller.pending).toBe(false);
+    r.advance(4999);
+    expect(r.saves).toHaveLength(1);
+    r.advance(1);
+    expect(r.saves).toHaveLength(2);
+    r.saves[1]!.resolve({ ok: false, cause: 'file in use (EBUSY), retrying', retry: true });
+    await r.settle();
+    expect(r.controller.getState()).toEqual({ kind: 'not-saved', cause: 'file in use (EBUSY), retrying', retrying: true });
+    r.advance(5000);
+    expect(r.saves).toHaveLength(3);
+    r.saves[2]!.resolve();
+    await r.settle();
+    expect(r.controller.getState()).toEqual({ kind: 'saved' });
+    expect(r.marked).toEqual([1]);
+    // Nothing more is tried once it is saved.
+    r.advance(60_000);
+    expect(r.saves).toHaveLength(3);
+  });
+
+  it('a flush after a failure says where the rescue copy is; a change cancels the retry timer in favour of its own save', async () => {
+    const r = rig();
+    r.change();
+    r.advance(1000);
+    r.saves[0]!.resolve({ ok: false, cause: 'busy', retry: true, rescueName: 'R.json' });
+    await r.settle();
+    r.change();
+    r.advance(1000);
+    expect(r.saves).toHaveLength(2);
+    r.saves[1]!.resolve({ ok: false, cause: 'disk full', rescueName: 'R.json' });
+    await r.settle();
+    // Not a sharing violation: no timer this time.
+    r.advance(60_000);
+    expect(r.saves).toHaveLength(2);
+    const flushed = r.controller.flush();
+    expect(r.saves).toHaveLength(3);
+    r.saves[2]!.resolve({ ok: false, cause: 'disk full', rescueName: 'R.json' });
+    await r.settle();
+    await expect(flushed).resolves.toEqual({ saved: false, cause: 'disk full', rescueName: 'R.json' });
+  });
+
+  it('dispose cancels the retry timer', async () => {
+    const r = rig();
+    r.change();
+    r.advance(1000);
+    r.saves[0]!.resolve({ ok: false, cause: 'busy', retry: true });
+    await r.settle();
+    r.controller.dispose();
+    r.advance(60_000);
+    expect(r.saves).toHaveLength(1);
   });
 
   it('a save that throws or rejects is a failure with the error’s words, never an unhandled error', async () => {

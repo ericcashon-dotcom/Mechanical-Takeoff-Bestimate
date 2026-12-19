@@ -32,6 +32,8 @@ import { describeError } from './log';
 import type { RealPathGuard } from './pathGuard';
 import { segmentProblem } from './pathGuard';
 import type { KeyedQueue } from './saveQueue';
+import type { RescueWriter } from './rescue';
+import { utcStamp } from './rescue';
 import { removeStaleDotTempFiles } from './tempFiles';
 
 /**
@@ -57,6 +59,8 @@ export interface LibraryDeps {
   readonly saveOptions?: AtomicSaveOptions;
   /** Test hook: overrides `MAX_PROJECT_FILE_BYTES`. */
   readonly maxProjectFileBytes?: number;
+  /** Writes the rescue copy after a failed save (section 6). Without it no copy is written (unit tests of other things). */
+  readonly rescue?: RescueWriter;
 }
 
 export interface Library {
@@ -88,10 +92,18 @@ export function saveFailureCause(err: unknown): string {
     case 'EPERM':
     case 'EBUSY':
     case 'EACCES':
-      return `file in use by another program, or Windows did not allow the change (${code})`;
+      return `file in use by another program, or Windows did not allow the change (${code}), retrying`;
+    case 'EISDIR':
+      return 'something else is in the way of the project file (EISDIR)';
     default:
       return code !== null ? `the file could not be written (${code})` : 'the file could not be written';
   }
+}
+
+/** The cause of a save that is refused because the file would be too large to open again. */
+export function tooLargeCause(bytes: number, maxBytes: number): string {
+  const mb = (n: number): string => (n / (1024 * 1024)).toFixed(1).replace(/\.0$/, '');
+  return `the project file would be ${mb(bytes)} MB, more than the ${mb(maxBytes)} MB Pipe Takeoff can open again`;
 }
 
 export function createLibrary(deps: LibraryDeps): Library {
@@ -230,6 +242,7 @@ export function createLibrary(deps: LibraryDeps): Library {
         await queue.run(folderPath, () => atomicWriteFile(nodePath.join(folderPath, PROJECT_FILE_NAME), text, deps.saveOptions));
         const entry = handles.issue(folderName, folderPath);
         entry.open = true;
+        entry.openedAt = utcStamp(new Date(stamp));
         log.info(`project created in folder "${folderName}"`);
         return entry.handle;
       }
@@ -264,6 +277,7 @@ export function createLibrary(deps: LibraryDeps): Library {
       }
       if (removed.length > 0) log.info(`removed ${String(removed.length)} stale temp file(s) in "${entry.folderName}"`);
       entry.open = true;
+      entry.openedAt = utcStamp(now());
       const { file, migratedFrom } = outcome.result;
       return { ok: true, file, openedFrom: 'project', ...(migratedFrom !== undefined ? { migratedFrom } : {}) };
     },
@@ -271,16 +285,31 @@ export function createLibrary(deps: LibraryDeps): Library {
     async save(handle, file) {
       const entry = entryOf(handle);
       if (!entry.open) throw new Refused(REFUSAL_SAVE_NOT_OPEN);
+      const openedAt = entry.openedAt ?? utcStamp(now());
+      entry.openedAt = openedAt;
+      /** After every failed save: this session's work goes to the rescue folder (section 6). */
+      const rescued = async (failure: Extract<SaveResult, { ok: false }>, text: string | null): Promise<SaveResult> => {
+        const rescueName = deps.rescue !== undefined ? await deps.rescue.write(entry.folderName, openedAt, text, file) : null;
+        return rescueName !== null ? { ...failure, rescueName } : failure;
+      };
       let text: string;
       try {
         text = serializeProjectFile(file);
       } catch (err) {
-        // INVALID_PROJECT_FILE is a program bug, never the user's doing; nothing is written.
+        // INVALID_PROJECT_FILE is a program bug, never the user's doing; nothing is written
+        // in the project. The document goes to the rescue folder as plain JSON, unvalidated.
         log.error(`save refused for "${entry.folderName}": ${describeError(err)}`);
-        if (err instanceof CoreError) return { ok: false, kind: 'failed', cause: `the program made a project file that is not valid (${err.message})` };
+        if (err instanceof CoreError) return rescued({ ok: false, kind: 'failed', cause: `the program made a project file that is not valid (${err.message})` }, null);
         throw err;
       }
-      return queue.run(entry.folderPath, async (): Promise<SaveResult> => {
+      // A file the open would refuse as too large (section 7, Opening) is never written: the
+      // save would succeed and the project would then not open. The work goes to the rescue folder.
+      const bytes = Buffer.byteLength(text, 'utf8');
+      if (bytes > maxBytes) {
+        log.error(`save refused for "${entry.folderName}": the file would be ${String(bytes)} bytes, above the limit of ${String(maxBytes)}`);
+        return rescued({ ok: false, kind: 'failed', cause: tooLargeCause(bytes, maxBytes) }, text);
+      }
+      const result = await queue.run(entry.folderPath, async (): Promise<SaveResult> => {
         const checked = await guard.checkFolder(libraryDir, entry.folderPath);
         if (!checked.ok) {
           log.error(`save refused for "${entry.folderName}": path guard (${checked.reason})`);
@@ -291,9 +320,13 @@ export function createLibrary(deps: LibraryDeps): Library {
           return { ok: true };
         } catch (err) {
           log.error(`save failed for "${entry.folderName}": ${describeError(err)}`);
-          return { ok: false, kind: 'failed', cause: saveFailureCause(err) };
+          // A sharing violation that outlasted the atomic save's own retries is tried again
+          // by the page every few seconds ('retrying'); anything else waits for the next
+          // change, Ctrl+S or Try again (section 6).
+          return { ok: false, kind: isRetryable(err) ? 'retrying' : 'failed', cause: saveFailureCause(err) };
         }
       });
+      return result.ok ? result : rescued(result, text);
     },
   };
 }

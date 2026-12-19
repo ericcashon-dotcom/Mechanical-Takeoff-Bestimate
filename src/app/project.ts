@@ -56,7 +56,8 @@ export function createOpenProject(options: OpenProjectOptions): OpenProject {
     getView: () => view,
     save: async (doc, savedView): Promise<SaveOutcome> => {
       const result = await platform.project.save(handle, projectFileFor(doc, savedView, platform.appVersion, now()));
-      return result.ok ? { ok: true } : { ok: false, cause: result.cause };
+      if (result.ok) return { ok: true };
+      return { ok: false, cause: result.cause, retry: result.kind === 'retrying', ...(result.rescueName !== undefined ? { rescueName: result.rescueName } : {}) };
     },
     log: (level, message) => {
       platform.shell.log(level, message);

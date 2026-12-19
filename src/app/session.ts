@@ -10,7 +10,7 @@
 import { importSheets } from '../core/index';
 import type { ProjectFile } from '../core/index';
 import { NotImplementedInThisStage, PlatformError } from '../platform/types';
-import type { LoadResult, Platform, ProjectHandle, ProjectSummary } from '../platform/types';
+import type { CloseReason, LoadResult, Platform, ProjectHandle, ProjectSummary } from '../platform/types';
 import { SAVE_ON_CLOSE_TIMEOUT_MS } from './autosave';
 import { fileNotAddedText } from './importer';
 import type { FileImporter, FileImportOutcome, ImportProgress } from './importer';
@@ -80,7 +80,26 @@ export interface SessionState {
   readonly savePending: boolean;
   /** The file being added right now, or null (docs/ARCHITECTURE.md 8.9, Progress). */
   readonly importing: ImportProgress | null;
+  /** The question before leaving with work that is not saved (section 6), while it is asked. */
+  readonly question: UnsavedQuestion | null;
 }
+
+/**
+ * "Your latest changes to <name> are not saved in the project (<cause>). A copy is kept
+ * ..." with Try again, Close anyway and Stay (docs/ARCHITECTURE.md section 6).
+ */
+export interface UnsavedQuestion {
+  readonly projectName: string;
+  readonly cause: string;
+  /** The rescue copy main wrote after the failure; absent when none could be written. */
+  readonly rescueName?: string;
+  /** What Close anyway leaves: the window (closing or quitting) or the project (← Projects). */
+  readonly leaving: 'window' | 'project';
+  /** True while Try again is saving. */
+  readonly trying: boolean;
+}
+
+export type UnsavedChoice = 'try-again' | 'close-anyway' | 'stay';
 
 export interface SessionStore {
   getState(): SessionState;
@@ -95,8 +114,8 @@ export interface SessionStore {
   openProject(handle: ProjectHandle): Promise<boolean>;
   /**
    * Leaves the open project: saves what is not saved yet and waits for it (at most
-   * `SAVE_ON_CLOSE_TIMEOUT_MS`), then shows Home. If that save fails, the project stays open
-   * and a notice says why; choosing ← Projects again leaves all the same.
+   * `SAVE_ON_CLOSE_TIMEOUT_MS`), then shows Home. If the latest changes are still not saved,
+   * it asks first (`question`: Try again, Close anyway, Stay; section 6).
    */
   backToProjects(): Promise<void>;
   showControls(): void;
@@ -114,8 +133,16 @@ export interface SessionStore {
    * A workspace that is open already is connected at once. Null disconnects.
    */
   setCanvasConnector(connector: CanvasConnector | null): void;
-  /** Before the window closes: saves what is not saved yet and waits for it, at most `SAVE_ON_CLOSE_TIMEOUT_MS`. */
-  prepareToClose(): Promise<void>;
+  /**
+   * Before the window closes: stops an import (waiting for it at most `IMPORT_STOP_WAIT_MS`),
+   * saves what is not saved yet and waits for it, at most `SAVE_ON_CLOSE_TIMEOUT_MS`. If the
+   * latest changes are still not saved, asks (`question`) and answers 'stay' when the user
+   * stays. A `session-end` (Windows is logging off or shutting down) never asks.
+   * `askingUser` is called before the question shows.
+   */
+  prepareToClose(reason?: CloseReason, askingUser?: () => void): Promise<'close' | 'stay'>;
+  /** The user's answer to `question`. */
+  answerQuestion(choice: UnsavedChoice): void;
 
   notify(text: string, options?: { kind?: 'info' | 'error'; sticky?: boolean; action?: NoticeAction }): number;
   dismissNotice(id: number): void;
@@ -128,6 +155,19 @@ export interface SessionStore {
 export function notSavedSentence(projectName: string, cause: string): string {
   return `Your latest changes to ${projectName} are not saved in the project (${cause}).`;
 }
+
+/**
+ * Where the copy is, for the question and the banner. The page is never given a path: it
+ * names the file, and the rescue folder sits beside the log files (section 7).
+ */
+export function rescueSentence(rescueName: string | undefined): string {
+  return rescueName !== undefined
+    ? `A copy is kept in Pipe Takeoff's rescue folder, next to its log files, as ${rescueName}.`
+    : 'No copy could be kept either: the log file says why.';
+}
+
+/** How long closing the window waits for an import that was told to stop (its page in hand) before it saves anyway. */
+export const IMPORT_STOP_WAIT_MS = 3000;
 
 /** "12 sheets added." (docs/ui-notes.md, Messages). */
 export function sheetsAddedSentence(count: number): string {
@@ -178,6 +218,8 @@ export interface SessionOptions {
   readonly saveMaxWaitMs?: number;
   /** How long leaving or closing waits for the save. */
   readonly saveOnCloseTimeoutMs?: number;
+  /** How long closing waits for an import that was told to stop. */
+  readonly importStopWaitMs?: number;
 }
 
 export function createSession(options: SessionOptions): SessionStore {
@@ -185,7 +227,7 @@ export function createSession(options: SessionOptions): SessionStore {
   const now = options.now ?? (() => new Date());
   const listeners = new Set<() => void>();
   const saveOnCloseTimeoutMs = options.saveOnCloseTimeoutMs ?? SAVE_ON_CLOSE_TIMEOUT_MS;
-  let state: SessionState = { screen: { kind: 'starting' }, projects: { state: 'loading' }, notices: [], error: null, busy: 0, savePending: false, importing: null };
+  let state: SessionState = { screen: { kind: 'starting' }, projects: { state: 'loading' }, notices: [], error: null, busy: 0, savePending: false, importing: null, question: null };
   let nextNoticeId = 1;
   let importer: FileImporter | null = options.importer ?? null;
   let canvasConnector: CanvasConnector | null = options.canvasConnector ?? null;
@@ -193,8 +235,11 @@ export function createSession(options: SessionOptions): SessionStore {
   let disconnectCanvas: (() => void) | null = null;
   /** Stops following the open project's save controller. */
   let unfollowSaver: (() => void) | null = null;
-  /** The project whose user has been told that leaving loses unsaved changes. */
-  let warnedUnsaved: OpenProject | null = null;
+  /** Resolves the open question with the user's choice. */
+  let questionAnswer: ((choice: UnsavedChoice) => void) | null = null;
+  /** The settling of unsaved work before leaving that is under way, so a close during ← Projects joins it. */
+  let settling: { readonly project: OpenProject; readonly done: Promise<'leave' | 'stay'> } | null = null;
+  const importStopWaitMs = options.importStopWaitMs ?? IMPORT_STOP_WAIT_MS;
   /**
    * The batch of files being added, from the moment the dialog opens: its project, how the
    * import is told to stop, and a promise that resolves when it has ended. One at a time.
@@ -323,7 +368,6 @@ export function createSession(options: SessionOptions): SessionStore {
   function release(project: OpenProject): void {
     unfollowSaver?.();
     unfollowSaver = null;
-    if (warnedUnsaved === project) warnedUnsaved = null;
     takeDownCanvas();
     workspaceOf(project)?.dispose();
     project.dispose();
@@ -359,6 +403,93 @@ export function createSession(options: SessionOptions): SessionStore {
       reportError(err, 'adding the sheets of a file');
       return 0;
     }
+  }
+
+  function ask(question: UnsavedQuestion): Promise<UnsavedChoice> {
+    questionAnswer?.('stay');
+    set({ question });
+    return new Promise<UnsavedChoice>((resolve) => {
+      questionAnswer = resolve;
+    });
+  }
+
+  function endQuestion(): void {
+    questionAnswer = null;
+    if (state.question !== null) set({ question: null });
+  }
+
+  /**
+   * Before the project is left or the window closes: flushes the save and, while the latest
+   * changes are not on disk, asks Try again / Close anyway / Stay (section 6). Resolves
+   * 'leave' when saved or when the user closes anyway, 'stay' when they stay.
+   */
+  function settleBeforeLeaving(project: OpenProject, leaving: 'window' | 'project', askingUser?: () => void): Promise<'leave' | 'stay'> {
+    if (settling?.project === project) {
+      // Already being settled (← Projects asked, then the window was closed): one question.
+      if (leaving === 'window' && state.question !== null) {
+        askingUser?.();
+        set({ question: { ...state.question, leaving: 'window' } });
+      }
+      return settling.done;
+    }
+    const done = (async (): Promise<'leave' | 'stay'> => {
+      let flushed = await project.saver.flush(saveOnCloseTimeoutMs);
+      let asked = false;
+      while (!flushed.saved) {
+        if (openProjectNow() !== project) return 'leave';
+        if (!asked) askingUser?.();
+        asked = true;
+        const projectName = project.store.getState().info.name;
+        platform.shell.log('warn', `asking before leaving: ${notSavedSentence(projectName, flushed.cause)}`);
+        const choice = await ask({
+          projectName,
+          cause: flushed.cause,
+          ...(flushed.rescueName !== undefined ? { rescueName: flushed.rescueName } : {}),
+          leaving: state.question?.leaving === 'window' ? 'window' : leaving,
+          trying: false,
+        });
+        if (choice === 'stay') {
+          platform.shell.log('info', 'the user chose to stay with changes that are not saved');
+          endQuestion();
+          return 'stay';
+        }
+        if (choice === 'close-anyway') {
+          platform.shell.log('error', `left with changes that are not saved (${flushed.cause}); rescue copy: ${flushed.rescueName ?? 'none'}`);
+          endQuestion();
+          return 'leave';
+        }
+        if (state.question !== null) set({ question: { ...state.question, trying: true } });
+        flushed = await project.saver.flush(saveOnCloseTimeoutMs);
+      }
+      endQuestion();
+      return 'leave';
+    })();
+    const entry = { project, done };
+    settling = entry;
+    void done.finally(() => {
+      if (settling === entry) settling = null;
+    });
+    return done;
+  }
+
+  /** Stops the batch of this project, if there is one, and waits for it to end, at most `limitMs`. */
+  async function stopBatch(project: OpenProject, limitMs: number | null): Promise<void> {
+    const batch = batchOf(project);
+    if (batch === null) return;
+    batch.stop.abort();
+    if (limitMs === null) {
+      await batch.ended;
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const ended = await Promise.race([
+      batch.ended.then(() => true),
+      new Promise<boolean>((resolve) => {
+        timer = setTimeout(() => resolve(false), limitMs);
+      }),
+    ]);
+    if (timer !== null) clearTimeout(timer);
+    if (!ended) platform.shell.log('warn', `the import did not stop within ${String(limitMs)} ms; saving what it has added so far`);
   }
 
   return {
@@ -416,24 +547,14 @@ export function createSession(options: SessionOptions): SessionStore {
       busy(async () => {
         const project = openProjectNow();
         if (project !== null) {
-          const batch = batchOf(project);
-          if (batch !== null) {
-            // Leaving while drawings are being added stops the batch the way Stop will
-            // (8.9): the file in hand ends or adds nothing, the files that ended stay added
-            // and are saved below. The question that comes first is later in Phase 1.
-            batch.stop.abort();
-            await batch.ended;
-            if (openProjectNow() !== project) return;
-          }
-          const flushed = await project.saver.flush(saveOnCloseTimeoutMs);
+          // Leaving while drawings are being added stops the batch the way Stop will
+          // (8.9): the file in hand ends or adds nothing, the files that ended stay added
+          // and are saved below. The question that comes first is later in Phase 1.
+          await stopBatch(project, null);
           if (openProjectNow() !== project) return;
-          if (!flushed.saved && warnedUnsaved !== project) {
-            // Work is never dropped silently (section 6): the first try stays in the project.
-            warnedUnsaved = project;
-            notify(`${notSavedSentence(project.store.getState().info.name, flushed.cause)} Choose ← Projects again to leave without them.`, { kind: 'error' });
-            return;
-          }
-          if (!flushed.saved) platform.shell.log('error', `left a project with unsaved changes: ${flushed.cause}`);
+          const decided = await settleBeforeLeaving(project, 'project');
+          if (openProjectNow() !== project) return;
+          if (decided === 'stay') return;
           release(project);
         }
         set({ screen: { kind: 'home' }, savePending: false, importing: null });
@@ -497,20 +618,44 @@ export function createSession(options: SessionOptions): SessionStore {
       if (state.screen.kind === 'workspace') connectCanvas(state.screen.workspace);
     },
 
-    prepareToClose: () =>
-      busy(async () => {
+    prepareToClose: (reason = 'close', askingUser) =>
+      busy(async (): Promise<'close' | 'stay'> => {
         const project = openProjectNow();
-        if (project === null) return;
-        // A batch that is still being added is told to stop; what it has added is saved below.
-        batchOf(project)?.stop.abort();
+        if (project === null) return 'close';
+        // A batch that is still being added is told to stop and given a moment to end, so
+        // that what it has added is saved below and the copy of the file in hand is not
+        // left behind (8.9). It never holds the window open for long.
+        await stopBatch(project, importStopWaitMs);
+        if (openProjectNow() !== project) return 'close';
         // Said in the log before and after, so that the log shows whether a change was
         // written because the window was closing or had been written before.
         const unsaved = project.saver.pending || project.saver.getState().kind !== 'saved';
         if (unsaved) platform.shell.log('info', 'the window is closing: saving what is not saved yet');
-        const flushed = await project.saver.flush(saveOnCloseTimeoutMs);
-        if (!flushed.saved) platform.shell.log('error', `the window is closing with unsaved changes: ${flushed.cause}`);
-        else if (unsaved) platform.shell.log('info', 'the window is closing: saved');
+        if (reason === 'session-end') {
+          // Windows is ending the session: flush, never ask (section 13). A question that is
+          // open is answered for the user: the rescue copy has the work.
+          questionAnswer?.('close-anyway');
+          const flushed = await project.saver.flush(saveOnCloseTimeoutMs);
+          if (!flushed.saved) platform.shell.log('error', `the session is ending with unsaved changes: ${flushed.cause}`);
+          else if (unsaved) platform.shell.log('info', 'the window is closing: saved');
+          return 'close';
+        }
+        const decided = await settleBeforeLeaving(project, 'window', askingUser);
+        if (decided === 'stay') return 'stay';
+        if (project.saver.getState().kind === 'saved' && !project.saver.pending) {
+          if (unsaved) platform.shell.log('info', 'the window is closing: saved');
+        } else {
+          platform.shell.log('error', 'the window is closing with unsaved changes');
+        }
+        return 'close';
       }),
+
+    answerQuestion(choice) {
+      const answer = questionAnswer;
+      if (answer === null) return;
+      questionAnswer = null;
+      answer(choice);
+    },
 
     notify,
     dismissNotice,

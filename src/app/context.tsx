@@ -13,8 +13,8 @@ import type { OpenProject } from './project';
 import type { SessionState, SessionStore } from './session';
 import type { WorkspaceSession, WorkspaceState } from './workspace';
 
-export type { ErrorReport, Notice, NoticeAction, ProjectList, Screen, SessionState, SessionStore } from './session';
-export { cannotOpenSentence } from './session';
+export type { ErrorReport, Notice, NoticeAction, ProjectList, Screen, SessionState, SessionStore, UnsavedChoice, UnsavedQuestion } from './session';
+export { cannotOpenSentence, notSavedSentence, rescueSentence } from './session';
 export type { SaveState } from './autosave';
 export type { ImportProgress } from './importer';
 export type { OpenProject } from './project';

@@ -7,10 +7,11 @@ import type { ProjectFile } from '../../../src/core/index';
 import type { AtomicFs, AtomicSaveOptions } from '../../../src/main/atomicSave';
 import { Refused } from '../../../src/main/errors';
 import { createHandleTable } from '../../../src/main/handles';
-import { createLibrary, saveFailureCause } from '../../../src/main/library';
+import { createLibrary, saveFailureCause, tooLargeCause } from '../../../src/main/library';
 import type { Library } from '../../../src/main/library';
 import type { Logger } from '../../../src/main/log';
 import { createRealPathGuard, segmentProblem } from '../../../src/main/pathGuard';
+import { createRescueWriter, rescueFileName, utcStamp } from '../../../src/main/rescue';
 import { createKeyedQueue } from '../../../src/main/saveQueue';
 import type { ProjectHandle } from '../../../src/shared/ipc';
 
@@ -31,7 +32,7 @@ interface Rig {
 }
 
 let rigCounter = 0;
-async function rig(extra: { saveOptions?: AtomicSaveOptions; maxProjectFileBytes?: number } = {}): Promise<Rig> {
+async function rig(extra: { saveOptions?: AtomicSaveOptions; maxProjectFileBytes?: number; rescue?: boolean } = {}): Promise<Rig> {
   const root = path.join(TMP, `lib-${String(++rigCounter)}`, 'Projects');
   await nodeFs.mkdir(path.dirname(root), { recursive: true });
   const lines: string[] = [];
@@ -44,6 +45,9 @@ async function rig(extra: { saveOptions?: AtomicSaveOptions; maxProjectFileBytes
     file: '',
   };
   let tick = 0;
+  const { rescue: withRescue, ...options } = extra;
+  // The settings folder of this run is the folder above the projects folder.
+  const rescue = withRescue === true ? createRescueWriter({ root: path.dirname(root), guard: createRealPathGuard(), log }) : undefined;
   const make = (): Library =>
     createLibrary({
       libraryDir: root,
@@ -54,7 +58,8 @@ async function rig(extra: { saveOptions?: AtomicSaveOptions; maxProjectFileBytes
       queue: createKeyedQueue(),
       // Each call is one second later than the one before, so "newest first" is decided.
       now: () => new Date(Date.UTC(2026, 11, 18, 10, 0, tick++)),
-      ...extra,
+      ...options,
+      ...(rescue !== undefined ? { rescue } : {}),
     });
   return { root, library: make(), lines, nextRun: make };
 }
@@ -391,13 +396,123 @@ describe('project.save', () => {
     expect((await readProject(r.root, 'Job')).doc.info.jobNumber).toBe('kept');
   });
 
+  it('after a failed save, writes this session\'s work to the rescue folder and names the copy; a later failure of the same opening replaces it, a new opening gets its own', async () => {
+    let failing = false;
+    const fs: AtomicFs = {
+      open: nodeFs.open,
+      unlink: nodeFs.unlink,
+      copyFile: nodeFs.copyFile,
+      readdir: (p) => nodeFs.readdir(p),
+      stat: nodeFs.stat,
+      rename: (from, to) => (failing && String(to).endsWith(`${path.sep}project.json`) ? Promise.reject(Object.assign(new Error('ENOSPC: no space left'), { code: 'ENOSPC' })) : nodeFs.rename(from, to)),
+    };
+    const r = await rig({ saveOptions: { fs }, rescue: true });
+    const rescueDir = path.join(path.dirname(r.root), 'rescue');
+    const handle = await r.library.create({ name: 'Job', jobNumber: '' });
+    const file = await loaded(r.library, handle);
+    const before = await nodeFs.readFile(path.join(r.root, 'Job', 'project.json'), 'utf8');
+
+    failing = true;
+    const first = await r.library.save(handle, withJobNumber(file, 'one'));
+    expect(first).toMatchObject({ ok: false, kind: 'failed', cause: 'disk full' });
+    const name = !first.ok ? first.rescueName : undefined;
+    // Named after the folder and the moment this opening began (the load), never a path.
+    expect(name).toMatch(/^Job-20261218T1000\d\dZ\.json$/);
+    expect(name).not.toContain(path.sep);
+    const rescued = parseProjectFile(await nodeFs.readFile(path.join(rescueDir, must(name)), 'utf8'));
+    expect(rescued.ok && rescued.file.doc.info.jobNumber).toBe('one');
+    // The project file is untouched.
+    expect(await nodeFs.readFile(path.join(r.root, 'Job', 'project.json'), 'utf8')).toBe(before);
+
+    const second = await r.library.save(handle, withJobNumber(file, 'two'));
+    expect(!second.ok && second.rescueName).toBe(name);
+    const again = parseProjectFile(await nodeFs.readFile(path.join(rescueDir, must(name)), 'utf8'));
+    expect(again.ok && again.file.doc.info.jobNumber).toBe('two');
+
+    // Opened again: a new copy, and the first one stays.
+    failing = false;
+    await loaded(r.library, handle);
+    failing = true;
+    const third = await r.library.save(handle, withJobNumber(file, 'three'));
+    const thirdName = !third.ok ? third.rescueName : undefined;
+    expect(thirdName).toBeDefined();
+    expect(thirdName).not.toBe(name);
+    expect((await nodeFs.readdir(rescueDir)).sort()).toEqual([name, thirdName].sort());
+    expect(r.lines.some((line) => line.startsWith('warn the work of this session in "Job" was written to the rescue copy'))).toBe(true);
+  });
+
+  it('a sharing violation that outlasts the retries is reported as retrying, with a rescue copy', async () => {
+    const fs: AtomicFs = {
+      open: nodeFs.open,
+      unlink: nodeFs.unlink,
+      copyFile: nodeFs.copyFile,
+      readdir: (p) => nodeFs.readdir(p),
+      stat: nodeFs.stat,
+      rename: (from, to) => (busy && String(to).endsWith(`${path.sep}project.json`) ? Promise.reject(Object.assign(new Error('EBUSY: busy'), { code: 'EBUSY' })) : nodeFs.rename(from, to)),
+    };
+    let busy = false;
+    const r = await rig({ saveOptions: { fs, retries: 2, sleep: () => Promise.resolve() }, rescue: true });
+    const handle = await r.library.create({ name: 'Job', jobNumber: '' });
+    const file = await loaded(r.library, handle);
+    busy = true;
+    const result = await r.library.save(handle, withJobNumber(file, 'x'));
+    expect(result).toMatchObject({ ok: false, kind: 'retrying', cause: 'file in use by another program, or Windows did not allow the change (EBUSY), retrying' });
+    expect(!result.ok && result.rescueName).toMatch(/^Job-.*\.json$/);
+  });
+
+  it('a file the core refuses goes to the rescue folder as plain JSON, and nothing is written in the project', async () => {
+    const r = await rig({ rescue: true });
+    const handle = await r.library.create({ name: 'Job', jobNumber: '' });
+    const file = await loaded(r.library, handle);
+    const before = await snapshot(r.root);
+    const broken = { ...file, doc: { ...file.doc, sheetOrder: ['abcdefghjkmn'] } };
+    const result = await r.library.save(handle, broken);
+    expect(result).toMatchObject({ ok: false, kind: 'failed' });
+    const name = !result.ok ? result.rescueName : undefined;
+    expect(JSON.parse(await nodeFs.readFile(path.join(path.dirname(r.root), 'rescue', must(name)), 'utf8'))).toEqual(broken);
+    expect(await snapshot(r.root)).toEqual(before);
+  });
+
+  it('refuses a save larger than the open would accept, with a plain cause; the project file stays and the work is rescued', async () => {
+    const r = await rig({ maxProjectFileBytes: 4096, rescue: true });
+    const handle = await r.library.create({ name: 'Job', jobNumber: '' });
+    const file = await loaded(r.library, handle);
+    const withNotes = (n: number): ProjectFile => ({ ...file, doc: { ...file.doc, info: { ...file.doc.info, notes: 'n'.repeat(n) } } });
+    const base = Buffer.byteLength(serializeProjectFile(withNotes(0)));
+    // Exactly at the limit it saves, and opens again.
+    const atLimit = withNotes(4096 - base);
+    expect(Buffer.byteLength(serializeProjectFile(atLimit))).toBe(4096);
+    await expect(r.library.save(handle, atLimit)).resolves.toEqual({ ok: true });
+    await loaded(r.library, handle);
+    const before = await snapshot(r.root);
+    // One byte more is refused before anything is written.
+    const over = withNotes(4097 - base);
+    const text = serializeProjectFile(over);
+    const result = await r.library.save(handle, over);
+    expect(result).toMatchObject({ ok: false, kind: 'failed', cause: tooLargeCause(4097, 4096) });
+    expect(await snapshot(r.root)).toEqual(before);
+    expect(await nodeFs.readFile(path.join(path.dirname(r.root), 'rescue', must(!result.ok ? result.rescueName : undefined)), 'utf8')).toBe(text);
+    await loaded(r.library, handle);
+  });
+
+  it('the size limit is the one the open uses: 64 MB, and the cause reads in megabytes', () => {
+    expect(tooLargeCause(70 * 1024 * 1024, 64 * 1024 * 1024)).toBe('the project file would be 70 MB, more than the 64 MB Pipe Takeoff can open again');
+  });
+
+  it('rescue names: the UTC stamp form of section 7, and nothing the path guard would refuse', () => {
+    expect(utcStamp(new Date(Date.UTC(2026, 11, 18, 6, 45, 12, 345)))).toBe('20261218T064512Z');
+    expect(rescueFileName('Job (2)', '20261218T064512Z')).toBe('Job (2)-20261218T064512Z.json');
+    expect(rescueFileName('a/b', '20261218T064512Z')).toBeNull();
+  });
+
   it('names the cause of a failed save in plain words', () => {
     const err = (code?: string): Error => Object.assign(new Error('x'), code !== undefined ? { code } : {});
     expect(saveFailureCause(err('ENOSPC'))).toBe('disk full');
     expect(saveFailureCause(err('EROFS'))).toBe('the disk is read-only');
     expect(saveFailureCause(err('ENAMETOOLONG'))).toBe('the folder path is too long');
     expect(saveFailureCause(err('ENOENT'))).toBe('the project folder is missing');
-    for (const code of ['EPERM', 'EBUSY', 'EACCES']) expect(saveFailureCause(err(code))).toBe(`file in use by another program, or Windows did not allow the change (${code})`);
+    for (const code of ['EPERM', 'EBUSY', 'EACCES']) expect(saveFailureCause(err(code))).toBe(`file in use by another program, or Windows did not allow the change (${code}), retrying`);
+    expect(saveFailureCause(err('EISDIR'))).toBe('something else is in the way of the project file (EISDIR)');
     expect(saveFailureCause(err('EIO'))).toBe('the file could not be written (EIO)');
     expect(saveFailureCause(err())).toBe('the file could not be written');
     expect(saveFailureCause('text')).toBe('the file could not be written');

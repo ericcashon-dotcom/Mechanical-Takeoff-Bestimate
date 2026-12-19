@@ -37,7 +37,7 @@ describe('the close gate', () => {
     const g = gate();
     const wait = g.gate.wait();
     const request = g.gate.request();
-    await expect(wait).resolves.toEqual({ id: 1 });
+    await expect(wait).resolves.toEqual({ id: 1, reason: 'close' });
     let settled = false;
     void request.then(() => (settled = true));
     await Promise.resolve();
@@ -57,7 +57,7 @@ describe('the close gate', () => {
     await expect(request).resolves.toBe('stay');
     const second = g.gate.wait();
     const again = g.gate.request();
-    await expect(second).resolves.toEqual({ id: 2 });
+    await expect(second).resolves.toEqual({ id: 2, reason: 'close' });
     g.gate.answer(2, 'close');
     await expect(again).resolves.toBe('close');
   });
@@ -103,7 +103,7 @@ describe('the close gate', () => {
     const second = g.gate.wait();
     await expect(first).resolves.toBeNull();
     const request = g.gate.request();
-    await expect(second).resolves.toEqual({ id: 1 });
+    await expect(second).resolves.toEqual({ id: 1, reason: 'close' });
     g.gate.answer(1, 'close');
     await expect(request).resolves.toBe('close');
   });
@@ -119,5 +119,57 @@ describe('the close gate', () => {
     void g.gate.wait();
     g.gate.pageGone();
     await expect(g.gate.request()).resolves.toBe('close');
+  });
+
+  it('while the page asks the user, main waits without its time limit; the answer still decides', async () => {
+    const g = gate();
+    const wait = g.gate.wait();
+    const request = g.gate.request();
+    await wait;
+    expect(g.gate.busy).toBe(true);
+    g.gate.asking(1);
+    expect(g.timers.map((t) => t.cleared)).toEqual([true]);
+    expect(g.lines).toEqual(['info the page is asking the user before the window closes']);
+    // Ten minutes of thinking: nothing closes by itself.
+    let settled = false;
+    void request.then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(settled).toBe(false);
+    g.gate.answer(1, 'stay');
+    await expect(request).resolves.toBe('stay');
+    expect(g.gate.busy).toBe(false);
+    expect(() => g.gate.asking(1)).toThrow(new Refused('there is no close request with this id'));
+  });
+
+  it('a page that goes away while it asks the user still cannot hold the window open', async () => {
+    const g = gate();
+    void g.gate.wait();
+    const request = g.gate.request();
+    await Promise.resolve();
+    g.gate.asking(1);
+    g.gate.pageGone();
+    await expect(request).resolves.toBe('close');
+  });
+
+  it('a session end asks the page with its reason, and the page may not turn it into a question', async () => {
+    const g = gate();
+    const wait = g.gate.wait();
+    const request = g.gate.request('session-end');
+    await expect(wait).resolves.toEqual({ id: 1, reason: 'session-end' });
+    expect(() => g.gate.asking(1)).toThrow(new Refused('a session end is never answered with a question'));
+    // The time limit still runs.
+    g.timers[0]?.fire();
+    await expect(request).resolves.toBe('close');
+  });
+
+  it('a session end that arrives while the user is being asked closes the window at once', async () => {
+    const g = gate();
+    void g.gate.wait();
+    const request = g.gate.request();
+    await Promise.resolve();
+    g.gate.asking(1);
+    await expect(g.gate.request('session-end')).resolves.toBe('close');
+    await expect(request).resolves.toBe('close');
+    expect(g.lines).toContain('warn the session is ending while the user is being asked about unsaved changes: closing the window');
   });
 });

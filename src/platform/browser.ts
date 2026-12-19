@@ -65,7 +65,7 @@ import {
 import type { Checked } from '../shared/validate';
 import { checkRange, THUMB_MEDIA_TYPE, tileMediaType } from './rules';
 import { NotImplementedInThisStage, PlatformError, SourceMissingError } from './types';
-import type { AddSourceResult, LoadResult, PickedFile, Platform, ProjectHandle, ProjectSummary, SaveResult, SourceReader, TileIndex, TileSetKey } from './types';
+import type { AddSourceResult, CloseReason, CloseRequestInfo, LoadResult, PickedFile, Platform, ProjectHandle, ProjectSummary, SaveResult, SourceReader, TileIndex, TileSetKey } from './types';
 
 export interface BrowserPlatformOptions {
   readonly appVersion: string;
@@ -112,7 +112,9 @@ export interface BrowserStore {
    */
   failSaves(cause: string | null): void;
   /** What the window's close button does: runs the callback of `shell.onCloseRequested`. 'close' when there is none. */
-  requestClose(): Promise<'close' | 'stay'>;
+  requestClose(reason?: CloseReason): Promise<'close' | 'stay'>;
+  /** How many times the callback said it was asking the user (main would then wait without a limit). */
+  closeQuestionsAsked(): number;
 }
 
 export interface BrowserStartup {
@@ -219,7 +221,8 @@ export function createBrowserPlatform(options: BrowserPlatformOptions): BrowserS
   let dialogOpen = false;
   /** The tile cache: set → file name → bytes. */
   const tileSets = new Map<string, Map<string, Uint8Array>>();
-  let onClose: (() => Promise<'close' | 'stay'>) | null = null;
+  let onClose: ((request: CloseRequestInfo) => Promise<'close' | 'stay'>) | null = null;
+  let closeQuestions = 0;
 
   function issue(folder: Folder): Entry {
     const known = byFolder.get(folder);
@@ -617,7 +620,16 @@ export function createBrowserPlatform(options: BrowserPlatformOptions): BrowserS
     failSaves(cause) {
       saveFailure = cause;
     },
-    requestClose: async () => (onClose === null ? 'close' : onClose()),
+    requestClose: async (reason = 'close') =>
+      onClose === null
+        ? 'close'
+        : onClose({
+            reason,
+            askingUser: () => {
+              closeQuestions += 1;
+            },
+          }),
+    closeQuestionsAsked: () => closeQuestions,
   };
 
   return { platform, store };

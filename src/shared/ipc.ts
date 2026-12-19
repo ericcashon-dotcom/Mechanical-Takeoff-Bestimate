@@ -82,7 +82,12 @@ export type SaveResult =
       readonly ok: false;
       readonly kind: 'retrying' | 'failed' | 'conflict';
       readonly cause: string;
-      readonly rescuePath?: string;
+      /**
+       * The name of the copy of this session's work that main wrote into the rescue folder
+       * (`<AppData>\Pipe Takeoff\rescue`, section 6) after the failure. A bare file name
+       * for display: the page never gets a path. Absent when no copy could be written.
+       */
+      readonly rescueName?: string;
       readonly conflictPath?: string;
     };
 
@@ -143,7 +148,15 @@ export type StartupNotice = { readonly kind: 'window-reopened' } | null;
  * with `shellCloseAnswer` and the same `id`. `null` means that another wait took this one's
  * place and no question is coming on it.
  */
-export type CloseRequest = { readonly id: number } | null;
+export type CloseRequest = { readonly id: number; readonly reason: CloseReason } | null;
+/**
+ * Why the window is closing: `close` (its close button, quitting, or a second request) may
+ * be answered with a question to the user; `session-end` (Windows is logging off, restarting
+ * or shutting down, section 13) is answered as soon as the save is flushed, never with a
+ * question.
+ */
+export const CLOSE_REASONS = ['close', 'session-end'] as const;
+export type CloseReason = (typeof CLOSE_REASONS)[number];
 export const CLOSE_ANSWERS = ['close', 'stay'] as const;
 export type CloseAnswer = (typeof CLOSE_ANSWERS)[number];
 
@@ -244,6 +257,8 @@ export interface IpcContract {
   shellStartupNotice: { args: []; result: StartupNotice };
   shellCloseRequested: { args: []; result: CloseRequest };
   shellCloseAnswer: { args: [id: number, answer: CloseAnswer]; result: void };
+  /** The page is asking the user about the close request `id` (section 6): main waits for the answer without a time limit. */
+  shellCloseAsking: { args: [id: number]; result: void };
   shellLog: { args: [level: LogLevel, message: string]; result: void };
 }
 
@@ -274,6 +289,7 @@ export const IPC: Readonly<Record<IpcName, string>> = {
   shellStartupNotice: 'ptk:shell.startupNotice',
   shellCloseRequested: 'ptk:shell.closeRequested',
   shellCloseAnswer: 'ptk:shell.closeAnswer',
+  shellCloseAsking: 'ptk:shell.closeAsking',
   shellLog: 'ptk:shell.log',
 };
 

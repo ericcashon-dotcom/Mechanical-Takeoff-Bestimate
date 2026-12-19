@@ -22,6 +22,12 @@ export interface ProjectEntry {
    * a project whose file was refused can never be written over (section 7, Opening).
    */
   open: boolean;
+  /**
+   * When this run last opened (or created) the project, as `YYYYMMDDTHHmmssZ`: it names the
+   * rescue copy of this session's work (section 6), so every opening has its own copy and
+   * a later one never writes over an earlier one.
+   */
+  openedAt: string | null;
 }
 
 export interface HandleTable {
@@ -44,7 +50,7 @@ export function createHandleTable(randomHex: () => string = () => randomBytes(16
         handle = `ph_${randomHex()}`;
       } while (byHandle.has(handle));
       if (!PROJECT_HANDLE_FORM.test(handle)) throw new Error('handle generator produced a malformed handle');
-      const entry: ProjectEntry = { handle: handle as ProjectHandle, folderName, folderPath, open: false };
+      const entry: ProjectEntry = { handle: handle as ProjectHandle, folderName, folderPath, open: false, openedAt: null };
       byHandle.set(handle, entry);
       byFolder.set(folderPath, entry);
       return entry;

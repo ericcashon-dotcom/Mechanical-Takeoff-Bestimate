@@ -23,7 +23,7 @@ import type { AppInfo, IpcReply, PtkNativeApi } from '../shared/ipc';
 import { checkProjectHandle, checkSourceFileName } from '../shared/validate';
 import { checkRange, THUMB_MEDIA_TYPE, tileMediaType } from './rules';
 import { NotImplementedInThisStage, PlatformError, SourceMissingError } from './types';
-import type { Platform, ProjectHandle, SourceReader } from './types';
+import type { CloseRequestInfo, Platform, ProjectHandle, SourceReader } from './types';
 
 function nativeApi(): PtkNativeApi | undefined {
   return (window as unknown as Record<string, PtkNativeApi | undefined>)[NATIVE_API_KEY];
@@ -116,7 +116,7 @@ export async function createElectronPlatform(options: ElectronPlatformOptions = 
   const doFetch = options.fetch ?? ((url: string, init?: RequestInit) => fetch(url, init));
 
   /** `shell.onCloseRequested`: the newest callback, and whether the wait for main's question is running. */
-  let onClose: (() => Promise<'close' | 'stay'>) | null = null;
+  let onClose: ((request: CloseRequestInfo) => Promise<'close' | 'stay'>) | null = null;
   let waiting = false;
   const log = (level: string, msg: string): void => {
     // Main checks the level and the text; a log line that cannot be delivered is dropped.
@@ -128,8 +128,21 @@ export async function createElectronPlatform(options: ElectronPlatformOptions = 
       // Another wait took this one's place: nothing more comes here.
       if (request === null) return;
       let answer: 'close' | 'stay' = 'close';
+      const { id, reason } = request;
+      const info: CloseRequestInfo = {
+        reason,
+        askingUser: () => {
+          // Main stops its clock for this request; a refusal (a session end) is only logged.
+          native
+            .shellCloseAsking(id)
+            .then((reply) => {
+              if (reply.kind === 'error') log('warn', `main did not take the close question: ${reply.error.message}`);
+            })
+            .catch(() => undefined);
+        },
+      };
       try {
-        if (onClose !== null) answer = await onClose();
+        if (onClose !== null) answer = await onClose(info);
       } catch (err) {
         // A callback that fails must not leave a window that cannot be closed.
         log('error', `the close callback failed: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);

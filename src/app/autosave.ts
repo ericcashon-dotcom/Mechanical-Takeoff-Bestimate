@@ -11,9 +11,10 @@
  *    (`markSaved`), never at the revision the store has reached since. If the revision has
  *    moved on, the next save starts at once;
  *  - the state reads `saved` only when the file on disk holds the current revision;
- *  - a failed save puts the state at `not-saved` with its cause, and it stays there until a
- *    save succeeds. Nothing is retried on a timer in the bare slice: the next change, or a
- *    flush, tries again.
+ *  - a failed save puts the state at `not-saved` with its cause (and the name of the rescue
+ *    copy main wrote), and it stays there until a save succeeds. A save that failed on a
+ *    sharing violation (`retry`) is tried again every `SAVE_RETRY_INTERVAL_MS`; any other
+ *    failure is tried again on the next change, on a flush (Ctrl+S, Try again, leaving).
  *
  * The view (which sheet is open, zoom and position) is saved alongside the document but is
  * not part of it: a change of the view alone is written by the next save and by `flush`,
@@ -28,19 +29,33 @@ export const SAVE_DEBOUNCE_MS = 1000;
 export const SAVE_MAX_WAIT_MS = 5000;
 /** How long leaving the project or closing the window waits for the save (section 6; provisional there). */
 export const SAVE_ON_CLOSE_TIMEOUT_MS = 10_000;
+/** How often a save that failed on a sharing violation is tried again (section 6: `SAVE_RETRY_INTERVAL_S`, provisional). */
+export const SAVE_RETRY_INTERVAL_MS = 5000;
 
 export type SaveState =
   /** The file on disk holds the current revision. */
   | { readonly kind: 'saved' }
   /** There is a change that is not on disk yet, and nothing has gone wrong. */
   | { readonly kind: 'saving' }
-  /** The last save failed. `cause` is short and in plain words ("disk full"). */
-  | { readonly kind: 'not-saved'; readonly cause: string };
+  /**
+   * The last save failed. `cause` is short and in plain words ("disk full"). `retrying`: it
+   * is tried again on a timer. `rescueName`: the rescue copy main wrote after the failure.
+   */
+  | { readonly kind: 'not-saved'; readonly cause: string; readonly retrying?: boolean; readonly rescueName?: string };
 
 /** What one save answered. A rejected promise counts as a failure with the error's message. */
-export type SaveOutcome = { readonly ok: true } | { readonly ok: false; readonly cause: string };
+export type SaveOutcome =
+  | { readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly cause: string;
+      /** A sharing violation: worth trying again on a timer. */
+      readonly retry?: boolean;
+      /** The name of the rescue copy main wrote, for display. */
+      readonly rescueName?: string;
+    };
 
-export type FlushResult = { readonly saved: true } | { readonly saved: false; readonly cause: string };
+export type FlushResult = { readonly saved: true } | { readonly saved: false; readonly cause: string; readonly rescueName?: string };
 
 /** The part of the core's document store the controller uses. */
 export interface SavedStore {
@@ -59,6 +74,7 @@ export interface SaveControllerOptions {
   readonly log?: (level: 'info' | 'warn' | 'error', message: string) => void;
   readonly debounceMs?: number;
   readonly maxWaitMs?: number;
+  readonly retryIntervalMs?: number;
   readonly setTimer?: (fn: () => void, ms: number) => unknown;
   readonly clearTimer?: (timer: unknown) => void;
   readonly now?: () => number;
@@ -82,6 +98,10 @@ export interface SaveController {
   dispose(): void;
 }
 
+function failedFlush(failure: Extract<SaveOutcome, { ok: false }>): FlushResult {
+  return { saved: false, cause: failure.cause, ...(failure.rescueName !== undefined ? { rescueName: failure.rescueName } : {}) };
+}
+
 function causeOf(error: unknown): string {
   if (error instanceof Error && error.message !== '') return error.message;
   return typeof error === 'string' && error !== '' ? error : 'the program hit a problem';
@@ -92,6 +112,7 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
   const log = options.log ?? (() => undefined);
   const debounceMs = options.debounceMs ?? SAVE_DEBOUNCE_MS;
   const maxWaitMs = options.maxWaitMs ?? SAVE_MAX_WAIT_MS;
+  const retryIntervalMs = options.retryIntervalMs ?? SAVE_RETRY_INTERVAL_MS;
   const setTimer = options.setTimer ?? ((fn: () => void, ms: number): unknown => setTimeout(fn, ms));
   const clearTimer = options.clearTimer ?? ((timer: unknown): void => clearTimeout(timer as ReturnType<typeof setTimeout>));
   const now = options.now ?? (() => Date.now());
@@ -108,7 +129,9 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
   let timer: unknown = null;
   /** When the first change that is not saved yet was seen; null when nothing is scheduled. */
   let firstUnsavedAt: number | null = null;
-  let failure: string | null = null;
+  let failure: Extract<SaveOutcome, { ok: false }> | null = null;
+  /** The timer that tries a save again after a sharing violation. Not counted in `pending`. */
+  let retryTimer: unknown = null;
   let disposed = false;
   let state: SaveState = { kind: 'saved' };
   /** Called every time a save ends or there turns out to be nothing to save. */
@@ -122,8 +145,15 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
 
   /** Tells the listeners when the state or `pending` has changed. */
   function publish(): void {
-    const next: SaveState = failure !== null ? { kind: 'not-saved', cause: failure } : docDirty() || inFlight ? { kind: 'saving' } : { kind: 'saved' };
-    const sameState = next.kind === state.kind && (next.kind !== 'not-saved' || (state.kind === 'not-saved' && next.cause === state.cause));
+    const next: SaveState =
+      failure !== null
+        ? { kind: 'not-saved', cause: failure.cause, ...(failure.retry === true ? { retrying: true } : {}), ...(failure.rescueName !== undefined ? { rescueName: failure.rescueName } : {}) }
+        : docDirty() || inFlight
+          ? { kind: 'saving' }
+          : { kind: 'saved' };
+    const sameState =
+      next.kind === state.kind &&
+      (next.kind !== 'not-saved' || (state.kind === 'not-saved' && next.cause === state.cause && next.retrying === state.retrying && next.rescueName === state.rescueName));
     const pending = isPending();
     if (sameState && pending === lastPending) return;
     if (!sameState) state = next;
@@ -134,6 +164,11 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
   function cancelTimer(): void {
     if (timer !== null) clearTimer(timer);
     timer = null;
+  }
+
+  function cancelRetry(): void {
+    if (retryTimer !== null) clearTimer(retryTimer);
+    retryTimer = null;
   }
 
   function schedule(): void {
@@ -156,6 +191,7 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
 
   function startSave(): void {
     cancelTimer();
+    cancelRetry();
     firstUnsavedAt = null;
     if (inFlight) {
       waiting = true;
@@ -198,8 +234,8 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
             log('error', `markSaved(${revision}) was refused: ${causeOf(err)}`);
           }
         } else {
-          failure = outcome.cause;
-          log('error', `save of revision ${revision} failed: ${outcome.cause}`);
+          failure = outcome;
+          log('error', `save of revision ${revision} failed: ${outcome.cause}${outcome.rescueName !== undefined ? ` (rescue copy: ${outcome.rescueName})` : ''}`);
         }
         // The revision moved on while this save ran: the next one starts at once. After a
         // failure only a request made meanwhile (a change, a flush) tries again.
@@ -210,6 +246,14 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
           // newest document sees a save in flight and keeps waiting.
           startSave();
           return;
+        }
+        if (!outcome.ok && outcome.retry === true && !disposed && (docDirty() || viewDirty())) {
+          // A sharing violation (OneDrive, antivirus, the indexer) usually passes: try again soon.
+          cancelRetry();
+          retryTimer = setTimer(() => {
+            retryTimer = null;
+            if (!disposed) startSave();
+          }, retryIntervalMs);
         }
         publish();
         for (const settle of [...settleWaiters]) settle();
@@ -251,20 +295,20 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
         /** After a save ended: saved, failed, or one more save to wait for. */
         const check = (): void => {
           if (!docDirty() && !viewDirty() && !inFlight) finish({ saved: true });
-          else if (!inFlight && failure !== null) finish({ saved: false, cause: failure });
+          else if (!inFlight && failure !== null) finish(failedFlush(failure));
         };
         if (!docDirty() && !viewDirty() && !inFlight) {
           finish({ saved: true });
           return;
         }
         if (disposed && !inFlight) {
-          finish({ saved: false, cause: failure ?? 'the project was closed' });
+          finish(failure !== null ? failedFlush(failure) : { saved: false, cause: 'the project was closed' });
           return;
         }
         settleWaiters.add(check);
         limit = setTimer(() => {
           limit = null;
-          finish({ saved: false, cause: failure ?? 'saving is taking too long' });
+          finish(failure !== null ? failedFlush(failure) : { saved: false, cause: 'saving is taking too long' });
         }, timeoutMs);
         startSave();
       });
@@ -272,6 +316,7 @@ export function createSaveController(options: SaveControllerOptions): SaveContro
     dispose() {
       disposed = true;
       cancelTimer();
+      cancelRetry();
       unsubscribe();
       listeners.clear();
     },

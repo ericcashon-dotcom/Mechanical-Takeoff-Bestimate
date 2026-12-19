@@ -201,6 +201,10 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
       arity(args, 2);
       closeGate.answer(need(checkCloseRequestId(args[0])), need(checkCloseAnswer(args[1])));
     },
+    shellCloseAsking: (args) => {
+      arity(args, 1);
+      closeGate.asking(need(checkCloseRequestId(args[0])));
+    },
     shellLog: (args) => {
       arity(args, 2);
       const level = need(checkLogLevel(args[0]));
