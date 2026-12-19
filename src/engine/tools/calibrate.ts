@@ -19,7 +19,7 @@ import type { Id, IsoTimestamp, Point } from '../../core/index';
 import type { ToolPointerEvent } from '../input';
 import type { OverlayContext } from '../overlay';
 import { CALIBRATION_LINE_COLOR, PREVIEW_DASH_CSS_PX, RUN_WIDTH_CSS_PX } from '../styles';
-import { MIN_CLICK_SPACING_CSS_PX } from './drawRun';
+import { MIN_CLICK_SPACING_CSS_PX, isOwnLetter } from './drawRun';
 import type { HintedTool, ToolHost } from './host';
 import { angleFromHorizontalDeg, drawReadout, readoutText } from './readout';
 import type { ToolKeyEvent } from './tool';
@@ -188,6 +188,8 @@ export function createCalibrateTool(host: ToolHost, options: CalibrateToolOption
     },
 
     onKeyDown(e: ToolKeyEvent): boolean {
+      // C, the letter of this tool, between the two clicks changes nothing (the first end stays).
+      if (isOwnLetter(e, 'c')) return state.kind !== 'idle';
       if (e.key !== 'Escape') return false;
       return stop();
     },

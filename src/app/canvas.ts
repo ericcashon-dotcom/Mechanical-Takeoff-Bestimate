@@ -32,6 +32,7 @@ import { constantStyles, createCalibrateTool, createDrawRunTool, createEngine } 
 import type { CalibrateTool, CalibrationAnswer, CalibrationRequest, DrawRunTool, DrawnLabel, Engine, EngineFrameReport, ToolHost } from '../engine/api';
 import { statusMessage } from '../raster/api';
 import type { RasterService, RasterStatus } from '../raster/api';
+import type { CanvasFacts } from '../shared/testHook';
 import type { CanvasConnector } from './session';
 import type { CanvasPort, PictureNote, SheetChange, ToolId, WorkspaceSession } from './workspace';
 
@@ -50,27 +51,7 @@ export function pictureNote(status: RasterStatus): PictureNote | null {
 }
 
 /** What the test hook reads about the canvas on screen (test switch only). */
-export interface CanvasProbeFacts {
-  readonly devicePixelRatio: number;
-  /** The stage's box, CSS px, from `getBoundingClientRect()`. */
-  readonly host: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
-  /** The backing store of the last frame, device px; null before the first frame. */
-  readonly backing: { readonly width: number; readonly height: number } | null;
-  readonly view: { readonly zoom: number; readonly rotation: number; readonly cx: number; readonly cy: number };
-  readonly sheetId: string | null;
-  /** The kind of the last raster status, or null before the first. */
-  readonly raster: string | null;
-  /** Why the takeoff is hidden, or null. */
-  readonly hidden: string | null;
-  readonly tool: { readonly id: ToolId; readonly state: string } | null;
-  /** The length labels of the last real geometry draw: text and centre, device px of the backing store. */
-  readonly labels: readonly DrawnLabel[];
-  /** Frames drawn so far, and of those the ones that drew tiles with no picture of any level at a position. */
-  readonly frames: number;
-  readonly blankTilePositions: number;
-  /** What the engine reported that should not happen (9.5): code and detail. */
-  readonly warnings: readonly string[];
-}
+export type CanvasProbeFacts = CanvasFacts;
 
 export interface CanvasProbe {
   facts(): CanvasProbeFacts;
@@ -287,7 +268,14 @@ class EnginePort implements CanvasPort {
       // Set scale and then cancels this tool (Draw becomes the tool), and Cancel cancels it,
       // so the answer given here is always "no answer": the tool never sets the scale twice.
       askDistance: (request: CalibrationRequest): Promise<CalibrationAnswer | null> => {
-        workspace.requestCalibration({ a: request.a, b: request.b, aZoom: request.aZoom, bZoom: request.bZoom });
+        // The dialog opens in a task of its own, after the press. The tool is asked from
+        // inside the press's `mousedown`, and the dialog would otherwise render and put the
+        // focus in its distance field before that `mousedown` is over; its default action
+        // (focus to what was clicked) then took the focus away again, and what the owner
+        // typed went nowhere. Seen in the real program by tests/e2e/slice.spec.ts.
+        setTimeout(() => {
+          if (!request.signal.aborted) workspace.requestCalibration({ a: request.a, b: request.b, aZoom: request.aZoom, bZoom: request.bZoom });
+        }, 0);
         return new Promise((resolve) => {
           if (request.signal.aborted) resolve(null);
           else request.signal.addEventListener('abort', () => resolve(null), { once: true });

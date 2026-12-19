@@ -12,7 +12,7 @@
  * an object that grows: the bare slice adds the view transform and the unrounded length of
  * each run on the open sheet (read-only).
  */
-import type { Id, Point, ProjectDoc, ProjectFileView, SheetViewState } from '../core/index';
+import type { Id, Point, ProjectDoc, ProjectFileView, SheetViewState, View } from '../core/index';
 import type { TileIndex, TileKey, TileSetKey } from './ipc';
 
 /** Stored bytes as a test sees them: lower-case hex, and the media type the platform gave them. */
@@ -72,6 +72,8 @@ export interface PtkTestHook {
    */
   failBrowserSaves(cause: string | null): void;
   readonly workspace: WorkspaceTestHook;
+  /** The program's own canvas (engine and tools) on screen, read-only (src/app/canvas.ts). */
+  readonly canvas: CanvasTestHook;
   /**
    * `Platform.tiles` and `Platform.thumbs` as they are, for the tests of the two stores
    * without a rasterizer: every call goes through the same platform object the program
@@ -86,6 +88,43 @@ export interface PtkTestHook {
     thumbsWrite(sheetId: Id, hex: string): Promise<void>;
     thumbsRead(sheetId: Id): Promise<StoredBytes | null>;
   };
+}
+
+/** Facts about the canvas on screen. */
+export interface CanvasFacts {
+  readonly devicePixelRatio: number;
+  /** The canvas stage's box, CSS px, from `getBoundingClientRect()`. */
+  readonly host: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
+  /** The backing store of the last frame, device px; null before the first frame. */
+  readonly backing: { readonly width: number; readonly height: number } | null;
+  readonly view: View;
+  readonly sheetId: Id | null;
+  /** The kind of the last picture status of the sheet (`ready`, `rendering`, ...), or null before the first. */
+  readonly raster: string | null;
+  /** Why the takeoff is hidden, or null. */
+  readonly hidden: string | null;
+  readonly tool: { readonly id: 'calibrate' | 'draw'; readonly state: string } | null;
+  /**
+   * The length labels as the last real draw of the geometry put them on screen: their text
+   * and the centre of each, in device px of the canvas (add the stage's corner times the
+   * device pixel ratio for a position in a screenshot of the window).
+   */
+  readonly labels: readonly { readonly text: string; readonly x: number; readonly y: number }[];
+  /** Frames drawn so far. */
+  readonly frames: number;
+  /** Tile positions drawn with no picture of any level, once the sheet had a picture (must stay 0). */
+  readonly blankTilePositions: number;
+  /** What the engine reported that should not happen (9.5), as `code: detail`. */
+  readonly warnings: readonly string[];
+}
+
+export interface CanvasTestHook {
+  /** Facts about the canvas on screen, or null when none is mounted. */
+  facts(): CanvasFacts | null;
+  /** Resolves when the canvas has nothing left to do (no tile loading, nothing to redraw, no render job), after two frames. */
+  idle(): Promise<void>;
+  /** Connects the program's own canvas again (after `workspace.detachCanvas()` or a stand-in). */
+  attach(): void;
 }
 
 /** What a stand-in import does with the files it is given (src/app/standInImporter.ts). */

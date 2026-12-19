@@ -172,6 +172,10 @@ export function createDrawRunTool(host: ToolHost): DrawRunTool {
     },
 
     onKeyDown(e: ToolKeyEvent): boolean {
+      // D, the letter of this tool, while a run is in progress: the user is already drawing,
+      // so it changes nothing (taken here, so that the workspace does not choose Draw again,
+      // which would end the run). C is not taken: choosing Calibrate ends the run like Esc.
+      if (isOwnLetter(e, 'd')) return state.kind !== 'idle';
       // Enter and Esc end the run; what is committed stays. Handled only when something was in progress.
       if (e.key !== 'Enter' && e.key !== 'Escape') return false;
       anchor();
@@ -216,6 +220,11 @@ export function createDrawRunTool(host: ToolHost): DrawRunTool {
       end();
     },
   };
+}
+
+/** The plain letter key of a tool, without Ctrl, Alt or the Windows key. */
+export function isOwnLetter(e: ToolKeyEvent, letter: string): boolean {
+  return e.key.toLowerCase() === letter && !e.ctrlKey && !e.altKey && !e.metaKey;
 }
 
 /**

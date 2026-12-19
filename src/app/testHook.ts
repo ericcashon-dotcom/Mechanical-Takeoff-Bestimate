@@ -11,6 +11,7 @@ import type { OpenProject } from './project';
 import type { SessionStore } from './session';
 import { createStandInImporter } from './standInImporter';
 import type { StandInImporter } from './standInImporter';
+import type { CanvasConnection } from './canvas';
 import type { CanvasPort, WorkspaceSession } from './workspace';
 
 /** How much of a source `readSource` asks for at a time. */
@@ -65,6 +66,8 @@ export interface TestHookDeps {
   readonly browserStore: BrowserStore | null;
   readonly platform: Platform;
   readonly session: SessionStore;
+  /** The program's own canvas, as src/app/main.tsx connected it. */
+  readonly canvas: CanvasConnection;
   /** Registers a shortcut through the program's own gate; returns the function that removes it. */
   readonly registerShortcut: (key: string, handler: () => void) => () => void;
 }
@@ -222,6 +225,17 @@ export function installTestHook(deps: TestHookDeps): PtkTestHook {
         session.setCanvasConnector(null);
       },
       probeEvents: () => [...probeEvents],
+    },
+    canvas: {
+      facts: () => deps.canvas.probe()?.facts() ?? null,
+      async idle() {
+        const probe = deps.canvas.probe();
+        if (probe === null) throw new Error('no canvas is on screen');
+        await probe.idle();
+      },
+      attach() {
+        session.setCanvasConnector(deps.canvas.connect);
+      },
     },
     stores: {
       tilesIndex: (set) => platform.tiles.index(set),
