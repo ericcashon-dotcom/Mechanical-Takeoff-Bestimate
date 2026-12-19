@@ -8,6 +8,8 @@
   --ptk-font-size-small: 12px;
   --ptk-font-size-large: 16px;
   --ptk-font-size-title: 20px;
+  /* The live reading of a typed distance: larger than the box it was typed in. */
+  --ptk-font-size-reading: 22px;
 
   --ptk-bg: #f3f4f6;
   --ptk-panel: #ffffff;
@@ -24,6 +26,7 @@
   --ptk-danger-soft: #fdecec;
   --ptk-warning-text: #92400e;
   --ptk-warning-bg: #fff7e6;
+  --ptk-success: #1a7f37;
   --ptk-hover: #eceef1;
   --ptk-pressed: #e1e4e8;
   --ptk-canvas-surround: #3a3f47;

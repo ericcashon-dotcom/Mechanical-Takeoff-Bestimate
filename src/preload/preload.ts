@@ -48,6 +48,8 @@ const api: PtkNativeApi = {
   thumbsWrite: call('thumbsWrite'),
 
   shellStartupNotice: call('shellStartupNotice'),
+  shellCloseRequested: call('shellCloseRequested'),
+  shellCloseAnswer: call('shellCloseAnswer'),
   shellLog: call('shellLog'),
 
   // Main appends the switch to this process's arguments only when the program itself was

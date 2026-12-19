@@ -8,10 +8,15 @@
  * `engine`, `raster` and `ui` import this file and never a backend. The backend is chosen
  * once at start-up (src/app/platform.ts); components never test for Electron themselves.
  *
- * In this stage (1a) these members work: `library.list`, `library.create`, `project.load`,
- * `project.save`, `shell.startupNotice` and `shell.log`. Every other member exists with its
- * final type and throws `NotImplementedInThisStage` naming itself. The browser backend must
- * not grow features the Electron one lacks.
+ * The bare slice (docs/PLAN.md stage 1b) has these members, on both backends:
+ * `library.list`, `library.create`, `project.load`, `project.save`; `sources.pick` (for
+ * 'files'), `sources.add`, `sources.discard`, `sources.reader`; `tiles.index`, `tiles.read`,
+ * `tiles.write`, `tiles.clear`; `thumbs.read`, `thumbs.write`; `shell.onCloseRequested`,
+ * `shell.startupNotice` and `shell.log`. Every other member (`library.reveal`,
+ * `library.location`, `sources.fromDrop`, `sources.hash`, `tiles.retain`, `tiles.release`,
+ * and `sources.pick('folder')`) exists with its final type and throws
+ * `NotImplementedInThisStage` naming itself: they are later in Phase 1. The browser backend
+ * must not grow features the Electron one lacks.
  */
 import type { Id, ProjectFile } from '../core/index';
 import type {
@@ -46,16 +51,26 @@ export type {
 } from '../shared/ipc';
 
 /**
- * How a stored source is read: by URL and/or by ranged reads (section 12). The Electron
- * backend gives a ptk:// URL that the page and its workers fetch with a Range header.
- * The shape is settled when the raster service is built (bare slice); nothing uses it yet.
+ * How a stored source is read: by URL and/or by ranged reads (section 12).
+ *
+ *  - Electron: `url` is a ptk:// address that the page and its workers fetch with a `Range`
+ *    header (`bytes=first-last`, answered 206 with `Content-Range`); `size` and `read` do
+ *    exactly that.
+ *  - Browser backend: `url` is null (the bytes are in the page's memory); `size` and `read`
+ *    answer from there. A worker cannot call them, so the page hands the bytes over.
+ *
+ * `size` and `read` reject with `SourceMissingError` when the stored file is not there, and
+ * with a `PlatformError` for anything else.
  */
 export interface SourceReader {
   /** A URL that can be fetched with a Range header, or null when the backend has none. */
   readonly url: string | null;
   /** The size of the stored source in bytes. */
   size(): Promise<number>;
-  /** The bytes from `start` (inclusive) to `end` (exclusive). */
+  /**
+   * The bytes from `start` (inclusive) to `end` (exclusive). Both are whole numbers with
+   * `0 <= start <= end`; an `end` past the end of the file gives the bytes up to the end.
+   */
   read(start: number, end: number): Promise<ArrayBuffer>;
 }
 
@@ -122,6 +137,17 @@ export class PlatformError extends Error {
     message: string,
   ) {
     super(message);
+  }
+}
+
+/** A stored source that a project file names is not in the project's `sources` folder. */
+export class SourceMissingError extends PlatformError {
+  override name = 'SourceMissingError';
+  constructor(
+    /** The bare `<sourceId>.<ext>` name. */
+    readonly file: string,
+  ) {
+    super('failed', `The drawing file ${file} was not found in the project.`);
   }
 }
 

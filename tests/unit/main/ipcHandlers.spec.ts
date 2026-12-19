@@ -5,7 +5,7 @@ import type { IpcDeps } from '../../../src/main/ipcHandlers';
 import type { Library } from '../../../src/main/library';
 import type { Logger } from '../../../src/main/log';
 import { IPC, IPC_NAMES, memberOf } from '../../../src/shared/ipc';
-import type { AppInfo, IpcName, IpcReply, ProjectHandle, StartupNotice } from '../../../src/shared/ipc';
+import type { AppInfo, CloseAnswer, IpcName, IpcReply, ProjectHandle, StartupNotice } from '../../../src/shared/ipc';
 
 /**
  * The dispatch of every call from the page (docs/ARCHITECTURE.md section 12): who may call,
@@ -58,6 +58,40 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
     },
     ...libraryOverrides,
   };
+  // The stores behind the calls of the bare slice: each records what reaches it, in the same
+  // list as the library, so "reaches nothing" below covers them too.
+  const record =
+    <T>(what: string, value: T) =>
+    (...args: unknown[]): Promise<T> => {
+      libraryCalls.push([what, ...args]);
+      return Promise.resolve(value);
+    };
+  const added = { ok: true, file: `${ID}.pdf`, kind: 'pdf', byteLength: 10, sha256: 'f'.repeat(64) } as const;
+  const stores: Pick<IpcDeps, 'sources' | 'tiles' | 'thumbs' | 'closeGate'> = {
+    sources: {
+      pick: record('sources.pick', [PICKED]),
+      add: record('sources.add', added),
+      discard: record('sources.discard', undefined),
+      saveReceived: (...args: unknown[]) => void libraryCalls.push(['sources.saveReceived', ...args]),
+      discardable: () => [],
+    },
+    tiles: {
+      index: record('tiles.index', null),
+      read: record('tiles.read', null),
+      write: record('tiles.write', undefined),
+      clear: record('tiles.clear', undefined),
+    },
+    thumbs: { read: record('thumbs.read', null), write: record('thumbs.write', undefined) },
+    closeGate: {
+      wait: record('closeGate.wait', { id: 1 }),
+      answer: (id: number, answer: CloseAnswer) => {
+        libraryCalls.push(['closeGate.answer', id, answer]);
+        if (id !== 1) throw new Refused('there is no close request with this id');
+      },
+      request: () => Promise.resolve('close'),
+      pageGone: () => undefined,
+    },
+  };
   const self: Rig = {
     libraryCalls,
     lines,
@@ -73,6 +107,7 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
   const deps: IpcDeps = {
     appInfo: APP_INFO,
     library,
+    ...stores,
     log,
     takeStartupNotice: () => {
       const notice = self.notice;
@@ -120,9 +155,12 @@ const GOOD: Readonly<Record<IpcName, unknown[]>> = {
   thumbsWrite: [HANDLE, ID, new ArrayBuffer(8)],
   shellStartupNotice: [],
   shellLog: ['info', 'hello'],
+  shellCloseRequested: [],
+  shellCloseAnswer: [1, 'close'],
 };
 
-const BUILT: readonly IpcName[] = ['appInfo', 'libraryList', 'libraryCreate', 'projectLoad', 'projectSave', 'shellStartupNotice', 'shellLog'];
+/** Later in Phase 1: these still answer "not implemented in this stage". */
+const LATER: readonly IpcName[] = ['libraryReveal', 'libraryLocation', 'sourcesFromDrop', 'sourcesHash', 'tilesRetain', 'tilesRelease'];
 
 describe('registration', () => {
   it('registers every call of the contract exactly once', () => {
@@ -167,8 +205,60 @@ describe('the calls built in this stage', () => {
     await expect(r.invoke('projectLoad', HANDLE)).resolves.toEqual({ kind: 'value', value: { ok: false, status: 'unreadable', problem: 'the project file is missing' } });
     const file = { format: 'anything: the core checks the content inside library.save' };
     await expect(r.invoke('projectSave', HANDLE, file)).resolves.toEqual({ kind: 'value', value: { ok: true } });
-    expect(r.libraryCalls).toEqual([['list'], ['create', { name: 'Job', jobNumber: 'J-1' }], ['load', HANDLE], ['save', HANDLE, file]]);
+    // A save is shown to the source store first: from its receipt on, the copies it names
+    // can no longer be discarded (section 12), whether or not the save then succeeds.
+    expect(r.libraryCalls).toEqual([['list'], ['create', { name: 'Job', jobNumber: 'J-1' }], ['load', HANDLE], ['sources.saveReceived', HANDLE, file], ['save', HANDLE, file]]);
     expect(r.lines).toEqual([]);
+  });
+
+  it('a save that fails has still been shown to the source store', async () => {
+    const r = rig({ save: () => Promise.resolve({ ok: false, kind: 'failed', cause: 'disk full' } as const) });
+    await expect(r.invoke('projectSave', HANDLE, { doc: 1 })).resolves.toEqual({ kind: 'value', value: { ok: false, kind: 'failed', cause: 'disk full' } });
+    expect(r.libraryCalls).toEqual([['sources.saveReceived', HANDLE, { doc: 1 }]]);
+  });
+
+  it('the sources, tiles and thumbs calls reach their store with checked arguments', async () => {
+    const r = rig();
+    const bytes = new ArrayBuffer(8);
+    await expect(r.invoke('sourcesPick', 'files')).resolves.toEqual({ kind: 'value', value: [PICKED] });
+    await expect(r.invoke('sourcesAdd', HANDLE, PICKED, ID)).resolves.toMatchObject({ kind: 'value', value: { ok: true, file: `${ID}.pdf` } });
+    await expect(r.invoke('sourcesDiscard', HANDLE, `${ID}.pdf`)).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('tilesIndex', SET)).resolves.toEqual({ kind: 'value', value: null });
+    await expect(r.invoke('tilesRead', TILE)).resolves.toEqual({ kind: 'value', value: null });
+    await expect(r.invoke('tilesWrite', TILE, bytes)).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('tilesWrite', { set: SET, name: 'manifest.json' }, bytes)).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('tilesClear', SET)).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('thumbsRead', HANDLE, ID)).resolves.toEqual({ kind: 'value', value: null });
+    await expect(r.invoke('thumbsWrite', HANDLE, ID, bytes)).resolves.toEqual({ kind: 'value', value: undefined });
+    expect(r.libraryCalls).toEqual([
+      ['sources.pick', 'files'],
+      ['sources.add', HANDLE, PICKED, ID],
+      ['sources.discard', HANDLE, `${ID}.pdf`],
+      ['tiles.index', SET],
+      ['tiles.read', TILE],
+      ['tiles.write', TILE, bytes],
+      ['tiles.write', { set: SET, name: 'manifest.json' }, bytes],
+      ['tiles.clear', SET],
+      ['thumbs.read', HANDLE, ID],
+      ['thumbs.write', HANDLE, ID, bytes],
+    ]);
+    expect(r.lines).toEqual([]);
+  });
+
+  it('sources.add hands a source id of any form to the source store, which answers could-not-copy (rule 8)', async () => {
+    // The answer for a bad id is a result, not a refused call: tests/unit/main/sources.spec.ts
+    // shows that the store touches nothing for it.
+    const r = rig();
+    await r.invoke('sourcesAdd', HANDLE, PICKED, '../../x');
+    expect(r.libraryCalls).toEqual([['sources.add', HANDLE, PICKED, '../../x']]);
+  });
+
+  it('shell.closeRequested waits at the close gate and shell.closeAnswer answers it', async () => {
+    const r = rig();
+    await expect(r.invoke('shellCloseRequested')).resolves.toEqual({ kind: 'value', value: { id: 1 } });
+    await expect(r.invoke('shellCloseAnswer', 1, 'close')).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('shellCloseAnswer', 2, 'close')).resolves.toEqual({ kind: 'error', error: { code: 'refused', message: 'Refused: there is no close request with this id.' } });
+    expect(r.libraryCalls).toEqual([['closeGate.wait'], ['closeGate.answer', 1, 'close'], ['closeGate.answer', 2, 'close']]);
   });
 
   it('shell.startupNotice hands the notice over once', async () => {
@@ -186,28 +276,10 @@ describe('the calls built in this stage', () => {
 });
 
 describe('every member built in a later stage', () => {
-  const later = IPC_NAMES.filter((name) => !BUILT.includes(name));
+  const later = IPC_NAMES.filter((name) => LATER.includes(name));
 
-  it('is the rest of the contract', () => {
-    expect(later.map(memberOf).sort()).toEqual(
-      [
-        'library.location',
-        'library.reveal',
-        'sources.add',
-        'sources.discard',
-        'sources.fromDrop',
-        'sources.hash',
-        'sources.pick',
-        'thumbs.read',
-        'thumbs.write',
-        'tiles.clear',
-        'tiles.index',
-        'tiles.read',
-        'tiles.release',
-        'tiles.retain',
-        'tiles.write',
-      ].sort(),
-    );
+  it('is exactly the list of docs/ARCHITECTURE.md section 12', () => {
+    expect(later.map(memberOf).sort()).toEqual(['library.location', 'library.reveal', 'sources.fromDrop', 'sources.hash', 'tiles.release', 'tiles.retain']);
   });
 
   it.each(later)('%s answers with one clearly named error that names the member', async (name) => {
@@ -254,7 +326,6 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
     ['sourcesFromDrop', 0, [PATH, [PATH, 5], null, {}]],
     ['sourcesAdd', 0, BAD_HANDLES],
     ['sourcesAdd', 1, [{ ...PICKED, token: PATH }, { ...PICKED, path: PATH }, PATH, null]],
-    ['sourcesAdd', 2, BAD_IDS],
     ['sourcesDiscard', 0, BAD_HANDLES],
     ['sourcesDiscard', 1, BAD_SOURCES],
     ['sourcesHash', 0, BAD_HANDLES],
@@ -273,6 +344,8 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
     ['thumbsWrite', 2, [...BAD_BYTES, new ArrayBuffer(MAX_THUMB_BYTES + 1)]],
     ['shellLog', 0, ['fatal', 'INFO', null, 5]],
     ['shellLog', 1, [null, 5, {}, ['x']]],
+    ['shellCloseAnswer', 0, [0, -1, 1.5, '1', null, Number.NaN, 2 ** 53]],
+    ['shellCloseAnswer', 1, ['Close', 'cancel', '', null, true]],
   ];
 
   it.each(cases)('%s refuses a wrong argument %i', async (name, position, badValues) => {
@@ -295,12 +368,14 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
 
   it('accepts the largest tile and thumbnail the caps allow', async () => {
     const r = rig();
-    await expect(r.invoke('tilesWrite', TILE, new ArrayBuffer(MAX_TILE_BYTES))).resolves.toMatchObject({ error: { code: 'not-implemented' } });
-    await expect(r.invoke('thumbsWrite', HANDLE, ID, new ArrayBuffer(MAX_THUMB_BYTES))).resolves.toMatchObject({ error: { code: 'not-implemented' } });
+    await expect(r.invoke('tilesWrite', TILE, new ArrayBuffer(MAX_TILE_BYTES))).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('thumbsWrite', HANDLE, ID, new ArrayBuffer(MAX_THUMB_BYTES))).resolves.toEqual({ kind: 'value', value: undefined });
+    expect(r.libraryCalls.map((call) => call[0])).toEqual(['tiles.write', 'thumbs.write']);
   });
 
   it('covers every call that takes an argument', () => {
-    const covered = new Set(cases.map(([name, position]) => `${name}:${String(position)}`));
+    // sourcesAdd's source id is the one argument the dispatch does not check itself (above).
+    const covered = new Set([...cases.map(([name, position]) => `${name}:${String(position)}`), 'sourcesAdd:2']);
     for (const name of IPC_NAMES) for (let i = 0; i < GOOD[name].length; i++) expect(covered, `${name} argument ${String(i)}`).toContain(`${name}:${String(i)}`);
   });
 });

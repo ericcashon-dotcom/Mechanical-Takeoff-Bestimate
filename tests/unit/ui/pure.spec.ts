@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { nextMenuIndex } from '../../../src/ui/common/ContextMenu';
 import { relativeTime } from '../../../src/ui/common/relativeTime';
-import { isTypingTarget, mayFireShortcut } from '../../../src/ui/common/shortcuts';
+import { isControlsOwnKey, isTypingTarget, mayFireShortcut } from '../../../src/ui/common/shortcuts';
 import { sheetCountText } from '../../../src/ui/home/ProjectCard';
+import { scaleMarkText } from '../../../src/ui/rail/SheetItem';
+import { scaleChipText } from '../../../src/ui/workspace/ScaleChip';
+import { zoomPercentText } from '../../../src/ui/workspace/StatusBar';
+import { toolTooltip } from '../../../src/ui/workspace/ToolBar';
 
 /** The parts of the UI that are plain functions. What needs a page is in tests/e2e. */
 describe('the shortcut gate (ui-notes: never in a text box, never under a dialog or menu)', () => {
@@ -25,6 +29,51 @@ describe('the shortcut gate (ui-notes: never in a text box, never under a dialog
     expect(mayFireShortcut({ ...free, overlayOpen: true })).toBe(false);
     expect(mayFireShortcut({ ...free, composing: true })).toBe(false);
     expect(mayFireShortcut({ ...free, defaultPrevented: true })).toBe(false);
+  });
+
+  it('leaves Enter and Space to the button that has the keyboard', () => {
+    const button = { tagName: 'BUTTON' };
+    expect(isControlsOwnKey('Enter', button)).toBe(true);
+    expect(isControlsOwnKey(' ', button)).toBe(true);
+    expect(isControlsOwnKey('Enter', { tagName: 'A' })).toBe(true);
+    expect(isControlsOwnKey(' ', { tagName: 'A' })).toBe(false);
+    expect(isControlsOwnKey('Enter', { tagName: 'INPUT', type: 'submit' })).toBe(true);
+    expect(isControlsOwnKey(' ', { tagName: 'INPUT', type: 'checkbox' })).toBe(true);
+    expect(isControlsOwnKey('Enter', { tagName: 'INPUT', type: 'checkbox' })).toBe(false);
+    for (const key of ['d', 'c', 'Escape', 'Backspace', 'z', 'Delete']) expect(isControlsOwnKey(key, button), key).toBe(false);
+    for (const target of [null, {}, { tagName: 'BODY' }, { tagName: 'DIV' }, { tagName: 'CANVAS' }]) expect(isControlsOwnKey('Enter', target), JSON.stringify(target)).toBe(false);
+
+    const onButton = { target: button, overlayOpen: false };
+    // Enter on a focused button presses the button; it does not also end a run.
+    expect(mayFireShortcut({ ...onButton, key: 'Enter' })).toBe(false);
+    expect(mayFireShortcut({ ...onButton, key: ' ' })).toBe(false);
+    // Every other key is a shortcut there as anywhere.
+    expect(mayFireShortcut({ ...onButton, key: 'd' })).toBe(true);
+    expect(mayFireShortcut({ ...onButton, key: 'Escape' })).toBe(true);
+    expect(mayFireShortcut({ target: { tagName: 'BODY' }, overlayOpen: false, key: 'Enter' })).toBe(true);
+  });
+});
+
+describe('the words of the workspace frame (ui-notes: one vocabulary for scale)', () => {
+  it('the scale chip and the scale mark say "Scale set" or "No scale"', () => {
+    expect(scaleChipText(true)).toBe('Scale set');
+    expect(scaleChipText(false)).toBe('No scale');
+    expect(scaleMarkText(true)).toBe('Scale set');
+    expect(scaleMarkText(false)).toBe('No scale');
+  });
+
+  it('a tool button names its key, and Draw says why it is not available', () => {
+    expect(toolTooltip('calibrate', 'Calibrate', 'C', false, true)).toBe('Calibrate (C)');
+    expect(toolTooltip('draw', 'Draw', 'D', true, true)).toBe('Draw (D)');
+    expect(toolTooltip('draw', 'Draw', 'D', false, true)).toBe('Calibrate this sheet first (C)');
+    expect(toolTooltip('draw', 'Draw', 'D', false, false)).toBe('Draw (D)');
+  });
+
+  it('the zoom is a whole percent', () => {
+    expect(zoomPercentText(0.62)).toBe('62%');
+    expect(zoomPercentText(1)).toBe('100%');
+    expect(zoomPercentText(0.125)).toBe('13%');
+    expect(zoomPercentText(16)).toBe('1600%');
   });
 });
 

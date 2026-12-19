@@ -36,6 +36,113 @@
   white-space: nowrap;
 }
 
+.ptk-save {
+  flex: none;
+  padding: 0 var(--ptk-space-2);
+  color: var(--ptk-muted);
+  white-space: nowrap;
+}
+.ptk-save--not-saved {
+  min-width: 0;
+  flex: 0 1 auto;
+  padding: var(--ptk-space-1) var(--ptk-space-2);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-danger-soft);
+  color: var(--ptk-danger);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ptk-topbar__space {
+  flex: 1;
+  min-width: var(--ptk-space-2);
+}
+
+/* The tools: one segmented control. */
+.ptk-tools {
+  display: flex;
+  flex: none;
+}
+.ptk-tools__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ptk-space-1);
+  height: var(--ptk-control-height);
+  padding: 0 var(--ptk-space-3);
+  border: 1px solid var(--ptk-border-strong);
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ptk-tools .ptk-tooltip:first-child .ptk-tools__button {
+  border-radius: var(--ptk-radius) 0 0 var(--ptk-radius);
+}
+.ptk-tools .ptk-tooltip:last-child .ptk-tools__button {
+  border-radius: 0 var(--ptk-radius) var(--ptk-radius) 0;
+}
+.ptk-tools .ptk-tooltip + .ptk-tooltip .ptk-tools__button {
+  margin-left: -1px;
+}
+.ptk-tools__button:hover {
+  background: var(--ptk-hover);
+}
+.ptk-tools__button--active,
+.ptk-tools__button--active:hover {
+  position: relative;
+  border-color: var(--ptk-accent);
+  background: var(--ptk-accent-soft);
+  color: var(--ptk-accent);
+  font-weight: 600;
+}
+.ptk-tools__button--unavailable,
+.ptk-tools__button--unavailable:hover {
+  background: var(--ptk-bg);
+  color: var(--ptk-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The scale chip: "Scale set", or an amber "No scale". */
+.ptk-chip {
+  flex: none;
+  height: var(--ptk-control-height);
+  padding: 0 var(--ptk-space-3);
+  border: 1px solid var(--ptk-border-strong);
+  border-radius: 999px;
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ptk-chip:hover {
+  background: var(--ptk-hover);
+}
+.ptk-chip--none,
+.ptk-chip--none:hover {
+  border-color: var(--ptk-warning-text);
+  background: var(--ptk-warning-bg);
+  color: var(--ptk-warning-text);
+  font-weight: 600;
+}
+/* Draw was asked for on a sheet without a scale: the chip shows where to look. */
+.ptk-chip--flash {
+  animation: ptk-chip-flash 600ms ease-out 2;
+}
+@keyframes ptk-chip-flash {
+  0% {
+    outline: 3px solid var(--ptk-calibration);
+    outline-offset: 2px;
+  }
+  100% {
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+  }
+}
+
 .ptk-rail {
   display: flex;
   flex-direction: column;
@@ -47,12 +154,121 @@
   background: var(--ptk-panel);
   overflow: auto;
 }
+.ptk-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ptk-rail__cell {
+  display: flex;
+}
+
+/* One sheet in the rail: thumbnail, name, scale mark. */
+.ptk-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ptk-space-1);
+  flex: 1;
+  min-width: 0;
+  padding: var(--ptk-space-1);
+  border: 2px solid transparent;
+  border-radius: var(--ptk-radius);
+  background: none;
+  color: var(--ptk-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ptk-sheet:hover {
+  background: var(--ptk-hover);
+}
+.ptk-sheet--current,
+.ptk-sheet--current:hover {
+  border-color: var(--ptk-accent);
+  background: var(--ptk-accent-soft);
+}
+.ptk-sheet__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 104px;
+  border: 1px solid var(--ptk-border);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-bg);
+  overflow: hidden;
+}
+.ptk-sheet__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: var(--ptk-panel);
+}
+.ptk-sheet__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ptk-space-1);
+  max-width: 100%;
+  padding: var(--ptk-space-2);
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size-small);
+}
+/* A sheet name may take two lines, so that "… p. 1" and "… p. 2" of one long file name can be told apart. */
+.ptk-sheet__placeholder-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ptk-sheet__line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ptk-space-1);
+  min-width: 0;
+}
+.ptk-sheet__name {
+  display: -webkit-box;
+  max-width: 100%;
+  font-weight: 600;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ptk-sheet__mark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.ptk-sheet__mark--set {
+  color: var(--ptk-success);
+}
+.ptk-sheet__mark--none {
+  padding: 0 var(--ptk-space-1);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-warning-bg);
+  color: var(--ptk-warning-text);
+  font-size: var(--ptk-font-size-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
 .ptk-rail__heading {
   font-size: var(--ptk-font-size);
   font-weight: 600;
 }
 .ptk-rail__empty {
   color: var(--ptk-muted);
+}
+.ptk-rail__progress {
+  color: var(--ptk-text);
+  overflow-wrap: anywhere;
 }
 
 .ptk-canvas-host {
@@ -65,9 +281,25 @@
   background: var(--ptk-canvas-surround);
   overflow: hidden;
 }
+.ptk-canvas-host__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ptk-canvas-host__start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ptk-space-4);
+  padding: var(--ptk-space-6);
+  text-align: center;
+}
 .ptk-canvas-host__empty {
   color: var(--ptk-on-surround);
   font-size: var(--ptk-font-size-large);
+}
+.ptk-canvas-host__note {
+  color: var(--ptk-on-surround);
 }
 
 .ptk-statusbar {
@@ -87,6 +319,42 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ptk-statusbar__zoom {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Calibrate distance dialog. */
+.ptk-cal__echo {
+  min-height: 30px;
+  margin: 0;
+  font-size: var(--ptk-font-size-reading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 30px;
+}
+.ptk-cal__echo--empty {
+  color: var(--ptk-muted);
+  font-size: var(--ptk-font-size);
+  font-weight: 400;
+}
+.ptk-cal__echo--refused {
+  color: var(--ptk-danger);
+  font-size: var(--ptk-font-size-large);
+  line-height: 22px;
+}
+.ptk-cal__impact {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ptk-cal__note {
+  margin: 0;
+  padding: var(--ptk-space-2) var(--ptk-space-3);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-warning-bg);
+  color: var(--ptk-warning-text);
 }
 
 /* The test screen of the shared controls (src/ui/dev). */

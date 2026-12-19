@@ -292,6 +292,23 @@
   -webkit-user-select: text;
   overflow-wrap: anywhere;
 }
+.ptk-notice__action {
+  flex: none;
+  height: var(--ptk-control-height);
+  padding: 0 var(--ptk-space-2);
+  border: 0;
+  border-radius: var(--ptk-radius);
+  background: none;
+  color: var(--ptk-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ptk-notice__action:hover {
+  background: var(--ptk-hover);
+  color: var(--ptk-accent-hover);
+}
 .ptk-notice--error .ptk-notice__icon {
   color: var(--ptk-danger);
   margin-top: 6px;
