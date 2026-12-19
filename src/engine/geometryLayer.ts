@@ -73,7 +73,7 @@ export class GeometryScheduler {
   frame(now: number, view: View, viewport: Size): GeometryAction {
     const drawn = this.#drawnView;
     const settled = now - this.#lastViewChange >= GEOMETRY_REDRAW_INTERVAL_MS;
-    if (this.#mustDraw || drawn === null || drawn.rotation !== view.rotation) return this.#draw(now, view);
+    if (this.#mustDraw || drawn?.rotation !== view.rotation) return this.#draw(now, view);
     if (sameView(drawn, view)) return { kind: 'none' };
     if (settled || now - this.#drawnAt >= GEOMETRY_REDRAW_INTERVAL_MS) return this.#draw(now, view);
     this.stats.moves++;

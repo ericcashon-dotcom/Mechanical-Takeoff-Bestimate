@@ -41,7 +41,27 @@ export function computeBacking(css: Size, deviceBox: { readonly inlineSize: numb
   return { css: { width: css.width, height: css.height }, width, height, scale: { x: width / css.width, y: height / css.height }, exact };
 }
 
-export type ViewportWarning = 'no-device-pixel-box' | 'device-box-equals-css-box';
+export type ViewportWarning = 'no-device-pixel-box' | 'device-box-equals-css-box' | 'host-off-device-pixels';
+
+/** How far from a whole device pixel an edge of the host may be before it is reported: rounding of the layout's own numbers stays under it. */
+const OFF_PIXEL_SLACK = 0.01;
+
+/**
+ * Says whether the host's box (its `getBoundingClientRect()`, CSS px) lies on whole device
+ * pixels, and null when it does. It matters at a scale factor such as 125 % or 150 %:
+ * Chromium draws a canvas from a whole device pixel, so a host whose corner is at, say,
+ * 55.5 device px shows its picture half a device pixel from where the pointer position says
+ * it is (measured in the pinned Electron at 150 %: tests/canvas/engine-registration.spec.ts).
+ * The engine cannot move its host; whoever lays it out can.
+ */
+export function offDevicePixels(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, devicePixelRatio: number): string | null {
+  const off = (['left', 'top', 'width', 'height'] as const).filter((side) => {
+    const device = rect[side] * devicePixelRatio;
+    return Math.abs(device - Math.round(device)) > OFF_PIXEL_SLACK;
+  });
+  if (off.length === 0) return null;
+  return `the canvas host is not on whole device pixels at devicePixelRatio ${String(devicePixelRatio)}: ${off.map((side) => `${side} ${String(rect[side])} CSS px = ${String(rect[side] * devicePixelRatio)} device px`).join(', ')}`;
+}
 
 /**
  * Watches the host's size. `onBacking` gets every new backing size (null while the host has
@@ -68,6 +88,10 @@ export function observeViewport(host: HTMLElement, onBacking: (backing: Backing 
     else if (dpr !== 1 && deviceBox.inlineSize === Math.round(css.width) && deviceBox.blockSize === Math.round(css.height) && css.width > 0) {
       // An emulated device scale factor does not reach the device box [CV B4].
       warnOnce('device-box-equals-css-box', `devicePixelRatio is ${String(dpr)} but the device box equals the CSS box (${String(deviceBox.inlineSize)} x ${String(deviceBox.blockSize)})`);
+    }
+    if (css.width > 0 && css.height > 0) {
+      const misplaced = offDevicePixels(host.getBoundingClientRect(), dpr);
+      if (misplaced !== null) warnOnce('host-off-device-pixels', misplaced);
     }
     onBacking(computeBacking(css, deviceBox, dpr));
   });

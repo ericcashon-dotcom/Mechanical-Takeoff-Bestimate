@@ -14,6 +14,7 @@
  */
 import { ancestorTile, chooseLevel, sheetToScreen, tileKey, tileRectLevel, visibleSheetBounds, visibleTiles } from '../core/index';
 import type { Point, PyramidInfo, Rect, Rotation, Size, TileCoord, View } from '../core/index';
+// eslint-disable-next-line boundaries/imports -- docs/ARCHITECTURE.md section 9: "The engine imports core, raster/api.ts types" (and 9.14 names hidesTakeoff of 8.14); the lint rule follows section 3 and does not name raster/api yet
 import type { SheetRasterHandle } from '../raster/api';
 import { PAPER_COLOR } from './styles';
 
@@ -150,7 +151,7 @@ export function drawSheetImage(ctx: TileContext, dv: DeviceView, picture: TilePi
   const h = (x1 - x0) * q.c + (y1 - y0) * q.d;
   if (!(w > 0) || !(h > 0) || !(src.width > 0) || !(src.height > 0)) return false;
   ctx.setTransform(q.a, q.b, q.c, q.d, x0, y0);
-  ctx.drawImage(picture as unknown as CanvasImageSource, src.x, src.y, src.width, src.height, 0, 0, w, h);
+  ctx.drawImage(picture, src.x, src.y, src.width, src.height, 0, 0, w, h);
   return true;
 }
 
