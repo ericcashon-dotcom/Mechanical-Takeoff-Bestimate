@@ -431,3 +431,11 @@ Added after the owner's first try (the screens and tools fixes):
   `lengths-row-length` is the rounded length; `lengths-total` also carries
   `data-run-count`; `lengths-problem` is shown instead of the rows if the
   lengths cannot be worked out.
+
+Added later in Phase 1 for the question before leaving with unsaved changes
+(`ARCHITECTURE.md` section 6): `unsaved-dialog`; `unsaved-message` (the
+sentence, + `data-leaving`, `window` or `project`, and `data-trying`);
+`unsaved-try-again` (the default button), `unsaved-close-anyway`,
+`unsaved-stay` (also Esc). The page never holds the rescue copy's path: the
+question names the file and says it is in Pipe Takeoff's rescue folder, next
+to its log files; the log names the full path.

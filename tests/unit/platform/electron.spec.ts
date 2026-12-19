@@ -215,12 +215,13 @@ describe('sources.reader over ptk://', () => {
 
 describe('shell.onCloseRequested', () => {
   /** A stand-in for main's close gate: `ask()` is the window being asked to close. */
-  function gate(): { native: Record<string, unknown>; ask(): Promise<string>; answers: [number, string][]; waits: () => number; lines: string[] } {
+  function gate(): { native: Record<string, unknown>; ask(reason?: string): Promise<string>; answers: [number, string][]; asking: number[]; waits: () => number; lines: string[] } {
     const { calls } = install({ appInfo: { kind: 'value', value: INFO } });
     const native = (globalThis as unknown as { window: { ptkNative: Record<string, unknown> } }).window.ptkNative;
     let waiter: ((reply: IpcReply<{ id: number } | null>) => void) | null = null;
     let nextId = 1;
     const answers: [number, string][] = [];
+    const asking: number[] = [];
     const lines: string[] = [];
     let onAnswer: ((answer: string) => void) | null = null;
     let waits = 0;
@@ -235,6 +236,10 @@ describe('shell.onCloseRequested', () => {
       onAnswer?.(answer);
       return Promise.resolve({ kind: 'value', value: undefined });
     };
+    native.shellCloseAsking = (id: number) => {
+      asking.push(id);
+      return Promise.resolve({ kind: 'value', value: undefined });
+    };
     native.shellLog = (level: string, message: string) => {
       lines.push(`${level} ${message}`);
       return Promise.resolve({ kind: 'value', value: undefined });
@@ -243,15 +248,16 @@ describe('shell.onCloseRequested', () => {
     return {
       native,
       answers,
+      asking,
       lines,
       waits: () => waits,
-      ask: () =>
+      ask: (reason = 'close') =>
         new Promise<string>((resolve) => {
           if (waiter === null) throw new Error('the page is not waiting for a close request');
           onAnswer = resolve;
           const w = waiter;
           waiter = null;
-          w({ kind: 'value', value: { id: nextId++ } });
+          w({ kind: 'value', value: { id: nextId++, reason } as { id: number } });
         }),
     };
   }
@@ -278,6 +284,25 @@ describe('shell.onCloseRequested', () => {
       [1, 'stay'],
       [2, 'close'],
     ]);
+  });
+
+  it('tells the callback why the window closes, and tells main when the callback asks the user', async () => {
+    const g = gate();
+    const { platform } = await createElectronPlatform();
+    const reasons: string[] = [];
+    platform.shell.onCloseRequested(async (request) => {
+      reasons.push(request.reason);
+      if (request.reason === 'close') request.askingUser();
+      await Promise.resolve();
+      return 'close';
+    });
+    await expect(g.ask('close')).resolves.toBe('close');
+    await vi.waitFor(() => {
+      expect(g.waits()).toBe(2);
+    });
+    await expect(g.ask('session-end')).resolves.toBe('close');
+    expect(reasons).toEqual(['close', 'session-end']);
+    expect(g.asking).toEqual([1]);
   });
 
   it('a second registration replaces the callback without starting a second wait', async () => {

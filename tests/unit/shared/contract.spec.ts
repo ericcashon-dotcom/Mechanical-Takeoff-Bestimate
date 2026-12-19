@@ -75,11 +75,14 @@ describe('the IPC contract', () => {
         'tilesRelease',
         'thumbsRead',
         'thumbsWrite',
+        'thumbsDiscard',
         'shellStartupNotice',
         'shellLog',
-        // shell.onCloseRequested, as two calls: the page waits for main's question, then
-        // answers it. (The preload exposes no listener, so main cannot call the page.)
+        // shell.onCloseRequested, as three calls: the page waits for main's question, may say
+        // that it is asking the user, then answers it. (The preload exposes no listener, so
+        // main cannot call the page.)
         'shellCloseRequested',
+        'shellCloseAsking',
         'shellCloseAnswer',
       ].sort(),
     );

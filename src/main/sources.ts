@@ -97,6 +97,10 @@ export interface SourceStore {
   saveReceived(handle: ProjectHandle, file: unknown): void;
   /** The copies of a project that may still be discarded. For tests. */
   discardable(handle: ProjectHandle): string[];
+  /** The same, by project folder (for the clean-up when a project opens). */
+  discardableIn(folderPath: string): string[];
+  /** True while a copy into, or a discard from, the project folder's `sources` is under way. */
+  busy(folderPath: string): boolean;
 }
 
 interface PickedEntry {
@@ -371,6 +375,10 @@ export function createSourceStore(deps: SourceStoreDeps): SourceStore {
       if (list === undefined) return;
       for (const name of sourceFilesNamedBy(file)) list.delete(name);
     },
+
+    discardableIn: (folderPath) => [...(added.get(folderPath) ?? [])].sort(),
+
+    busy: (folderPath) => queue.pending(`${folderPath}\u0000sources`) > 0,
 
     discardable(handle) {
       const entry = handles.resolve(handle);

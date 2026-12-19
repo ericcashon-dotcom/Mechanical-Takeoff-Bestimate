@@ -21,6 +21,7 @@
 import type { Id, ProjectFile } from '../core/index';
 import type {
   AddSourceResult,
+  CloseReason,
   IpcErrorCode,
   LoadResult,
   PickedFile,
@@ -35,6 +36,7 @@ import type {
 
 export type {
   AddSourceResult,
+  CloseReason,
   LoadResult,
   LogLevel,
   PickedFile,
@@ -114,14 +116,32 @@ export interface Platform {
   readonly thumbs: {
     read(h: ProjectHandle, sheetId: Id): Promise<Blob | null>;
     write(h: ProjectHandle, sheetId: Id, bytes: ArrayBuffer): Promise<void>;
+    /**
+     * Deletes the thumbnail of a sheet that was written in this run and that no save has
+     * named since (an import that stopped or failed, 8.9); any other is refused. Not in
+     * section 12: added with the clean-up of an import that stops (later in Phase 1).
+     */
+    discard(h: ProjectHandle, sheetId: Id): Promise<void>;
   };
   readonly shell: {
-    /** The callback flushes the save and may ask; main closes only on 'close'. */
-    onCloseRequested(cb: () => Promise<'close' | 'stay'>): void;
+    /**
+     * The callback flushes the save and may ask; main closes only on 'close'. Before it asks
+     * the user it calls `request.askingUser()`, so that main waits for the answer without
+     * its time limit. A `session-end` request is never answered with a question.
+     */
+    onCloseRequested(cb: (request: CloseRequestInfo) => Promise<'close' | 'stay'>): void;
     /** Set by main when it reloaded the window after a crash; read once by Home. */
     startupNotice(): Promise<StartupNotice>;
     log(level: string, msg: string): void;
   };
+}
+
+/** What `shell.onCloseRequested`'s callback is told about the request. */
+export interface CloseRequestInfo {
+  /** `close`: the close button, quitting; `session-end`: Windows is logging off or shutting down (section 13). */
+  readonly reason: CloseReason;
+  /** The callback is about to ask the user: main waits for the answer without its time limit. */
+  askingUser(): void;
 }
 
 /**

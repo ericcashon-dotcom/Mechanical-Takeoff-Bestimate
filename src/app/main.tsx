@@ -44,12 +44,9 @@ async function start(container: HTMLElement): Promise<void> {
     session.reportError(event.reason, 'an unhandled promise rejection');
   });
 
-  // Before the window closes, what is not saved yet is saved (section 6). The bare slice
-  // never holds the window open: the question about unsaved work is later in Phase 1.
-  platform.shell.onCloseRequested(async () => {
-    await session.prepareToClose();
-    return 'close';
-  });
+  // Before the window closes, what is not saved yet is saved (section 6). If it cannot be,
+  // the user is asked: Try again, Close anyway or Stay; 'stay' keeps the window open.
+  platform.shell.onCloseRequested((request) => session.prepareToClose(request.reason, () => request.askingUser()));
 
   if (testMode) {
     installTestHook({ platform, session, browserStore, canvas, registerShortcut: (key, handler) => registerShortcut({ key }, handler) });

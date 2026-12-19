@@ -115,12 +115,21 @@ async function importOne(ctx: ServiceContext, project: ProjectHandle, picked: Pi
     }
     return { outcome: 'could-not-copy', originalName, message: `"${originalName}" could not be copied into the project: ${added.detail}`, detail: added.detail };
   }
+  /** The sheets whose thumbnail this file's import has written so far. */
+  const thumbsWritten: Id[] = [];
   const discard = async (): Promise<void> => {
-    // The copy this import has just made; no command refers to it yet.
+    // The copy this import has just made, and the thumbnails of its pages; no command refers to them yet.
     try {
       await platform.sources.discard(project, added.file);
     } catch (err) {
       ctx.log('warn', `import: the copy of "${originalName}" could not be removed: ${String(err)}`);
+    }
+    for (const sheetId of thumbsWritten) {
+      try {
+        await platform.thumbs.discard(project, sheetId);
+      } catch (err) {
+        ctx.log('warn', `import: a thumbnail of "${originalName}" could not be removed: ${String(err)}`);
+      }
     }
   };
 
@@ -173,6 +182,7 @@ async function importOne(ctx: ServiceContext, project: ProjectHandle, picked: Pi
         const sheetId = ids();
         // The thumbnail is written once, here, and never replaced: it is the reference of the content check (8.5).
         await platform.thumbs.write(project, sheetId, page.thumbnail);
+        thumbsWritten.push(sheetId);
         sheets.push({
           id: sheetId,
           name: sheetName(originalName, opened.labels?.[pageIndex], pageIndex, pageCount),

@@ -5,6 +5,7 @@ import type { IpcDeps } from '../../../src/main/ipcHandlers';
 import type { Library } from '../../../src/main/library';
 import type { Logger } from '../../../src/main/log';
 import { IPC, IPC_NAMES, memberOf } from '../../../src/shared/ipc';
+import { REFUSAL_TILES_NOT_OPEN } from '../../../src/shared/refusals';
 import type { AppInfo, CloseAnswer, IpcName, IpcReply, ProjectHandle, StartupNotice } from '../../../src/shared/ipc';
 
 /**
@@ -74,6 +75,8 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
       discard: record('sources.discard', undefined),
       saveReceived: (...args: unknown[]) => void libraryCalls.push(['sources.saveReceived', ...args]),
       discardable: () => [],
+      discardableIn: () => [],
+      busy: () => false,
     },
     tiles: {
       index: record('tiles.index', null),
@@ -81,15 +84,27 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
       write: record('tiles.write', undefined),
       clear: record('tiles.clear', undefined),
     },
-    thumbs: { read: record('thumbs.read', null), write: record('thumbs.write', undefined) },
+    thumbs: {
+      read: record('thumbs.read', null),
+      write: record('thumbs.write', undefined),
+      discard: record('thumbs.discard', undefined),
+      saveReceived: (...args: unknown[]) => void libraryCalls.push(['thumbs.saveReceived', ...args]),
+      discardable: () => [],
+      busy: () => false,
+    },
     closeGate: {
-      wait: record('closeGate.wait', { id: 1 }),
+      wait: record('closeGate.wait', { id: 1, reason: 'close' }),
       answer: (id: number, answer: CloseAnswer) => {
         libraryCalls.push(['closeGate.answer', id, answer]);
         if (id !== 1) throw new Refused('there is no close request with this id');
       },
+      asking: (id: number) => {
+        libraryCalls.push(['closeGate.asking', id]);
+        if (id !== 1) throw new Refused('there is no close request with this id');
+      },
       request: () => Promise.resolve('close'),
       pageGone: () => undefined,
+      busy: false,
     },
   };
   const self: Rig = {
@@ -109,6 +124,8 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
     library,
     ...stores,
     log,
+    // The rig's one open project is ID.
+    isOpenProject: (projectId) => projectId === ID,
     takeStartupNotice: () => {
       const notice = self.notice;
       self.notice = null;
@@ -153,10 +170,12 @@ const GOOD: Readonly<Record<IpcName, unknown[]>> = {
   tilesRelease: [SET],
   thumbsRead: [HANDLE, ID],
   thumbsWrite: [HANDLE, ID, new ArrayBuffer(8)],
+  thumbsDiscard: [HANDLE, ID],
   shellStartupNotice: [],
   shellLog: ['info', 'hello'],
   shellCloseRequested: [],
   shellCloseAnswer: [1, 'close'],
+  shellCloseAsking: [1],
 };
 
 /** Later in Phase 1: these still answer "not implemented in this stage". */
@@ -207,14 +226,28 @@ describe('the calls built in this stage', () => {
     await expect(r.invoke('projectSave', HANDLE, file)).resolves.toEqual({ kind: 'value', value: { ok: true } });
     // A save is shown to the source store first: from its receipt on, the copies it names
     // can no longer be discarded (section 12), whether or not the save then succeeds.
-    expect(r.libraryCalls).toEqual([['list'], ['create', { name: 'Job', jobNumber: 'J-1' }], ['load', HANDLE], ['sources.saveReceived', HANDLE, file], ['save', HANDLE, file]]);
+    expect(r.libraryCalls).toEqual([['list'], ['create', { name: 'Job', jobNumber: 'J-1' }], ['load', HANDLE], ['sources.saveReceived', HANDLE, file], ['thumbs.saveReceived', HANDLE, file], ['save', HANDLE, file]]);
     expect(r.lines).toEqual([]);
   });
 
   it('a save that fails has still been shown to the source store', async () => {
     const r = rig({ save: () => Promise.resolve({ ok: false, kind: 'failed', cause: 'disk full' } as const) });
     await expect(r.invoke('projectSave', HANDLE, { doc: 1 })).resolves.toEqual({ kind: 'value', value: { ok: false, kind: 'failed', cause: 'disk full' } });
-    expect(r.libraryCalls).toEqual([['sources.saveReceived', HANDLE, { doc: 1 }]]);
+    expect(r.libraryCalls).toEqual([['sources.saveReceived', HANDLE, { doc: 1 }], ['thumbs.saveReceived', HANDLE, { doc: 1 }]]);
+  });
+
+  it('tile calls are served only for a project created or opened in this run; any other id is refused before the store', async () => {
+    const r = rig();
+    const other = { ...SET, projectId: 'ABCDEFGHJKMN' };
+    const refused = { kind: 'error', error: { code: 'refused', message: `Refused: ${REFUSAL_TILES_NOT_OPEN}.` } };
+    await expect(r.invoke('tilesIndex', other)).resolves.toEqual(refused);
+    await expect(r.invoke('tilesRead', { set: other, name: '0/0_0.webp' })).resolves.toEqual(refused);
+    await expect(r.invoke('tilesWrite', { set: other, name: '0/0_0.webp' }, new ArrayBuffer(8))).resolves.toEqual(refused);
+    await expect(r.invoke('tilesClear', other)).resolves.toEqual(refused);
+    await expect(r.invoke('tilesRetain', other)).resolves.toEqual(refused);
+    await expect(r.invoke('tilesRelease', other)).resolves.toEqual(refused);
+    expect(r.libraryCalls).toEqual([]);
+    expect(r.lines.filter((l) => l.includes(REFUSAL_TILES_NOT_OPEN))).toHaveLength(6);
   });
 
   it('the sources, tiles and thumbs calls reach their store with checked arguments', async () => {
@@ -255,10 +288,12 @@ describe('the calls built in this stage', () => {
 
   it('shell.closeRequested waits at the close gate and shell.closeAnswer answers it', async () => {
     const r = rig();
-    await expect(r.invoke('shellCloseRequested')).resolves.toEqual({ kind: 'value', value: { id: 1 } });
+    await expect(r.invoke('shellCloseRequested')).resolves.toEqual({ kind: 'value', value: { id: 1, reason: 'close' } });
+    await expect(r.invoke('shellCloseAsking', 1)).resolves.toEqual({ kind: 'value', value: undefined });
+    await expect(r.invoke('shellCloseAsking', 2)).resolves.toEqual({ kind: 'error', error: { code: 'refused', message: 'Refused: there is no close request with this id.' } });
     await expect(r.invoke('shellCloseAnswer', 1, 'close')).resolves.toEqual({ kind: 'value', value: undefined });
     await expect(r.invoke('shellCloseAnswer', 2, 'close')).resolves.toEqual({ kind: 'error', error: { code: 'refused', message: 'Refused: there is no close request with this id.' } });
-    expect(r.libraryCalls).toEqual([['closeGate.wait'], ['closeGate.answer', 1, 'close'], ['closeGate.answer', 2, 'close']]);
+    expect(r.libraryCalls).toEqual([['closeGate.wait'], ['closeGate.asking', 1], ['closeGate.asking', 2], ['closeGate.answer', 1, 'close'], ['closeGate.answer', 2, 'close']]);
   });
 
   it('shell.startupNotice hands the notice over once', async () => {
@@ -339,6 +374,8 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
     ['tilesRelease', 0, BAD_SETS],
     ['thumbsRead', 0, BAD_HANDLES],
     ['thumbsRead', 1, BAD_IDS],
+    ['thumbsDiscard', 0, BAD_HANDLES],
+    ['thumbsDiscard', 1, BAD_IDS],
     ['thumbsWrite', 0, BAD_HANDLES],
     ['thumbsWrite', 1, BAD_IDS],
     ['thumbsWrite', 2, [...BAD_BYTES, new ArrayBuffer(MAX_THUMB_BYTES + 1)]],
@@ -346,6 +383,7 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
     ['shellLog', 1, [null, 5, {}, ['x']]],
     ['shellCloseAnswer', 0, [0, -1, 1.5, '1', null, Number.NaN, 2 ** 53]],
     ['shellCloseAnswer', 1, ['Close', 'cancel', '', null, true]],
+    ['shellCloseAsking', 0, [0, -1, 1.5, '1', null, Number.NaN, 2 ** 53]],
   ];
 
   it.each(cases)('%s refuses a wrong argument %i', async (name, position, badValues) => {

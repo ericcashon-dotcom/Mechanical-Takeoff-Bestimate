@@ -7,27 +7,36 @@
  *    response header, and can neither navigate nor open windows;
  *  - there is no application menu, so reload, close-window, developer-tools and page-zoom
  *    keys do not exist;
- *  - one running copy: a second launch focuses the window, or creates one when none exists;
+ *  - one running copy: a second launch focuses the window, or creates one when none exists,
+ *    and ends in an open window even when it comes while the window is closing or the
+ *    program is quitting (src/main/secondStart.ts);
+ *  - the window opens maximised (section 15);
+ *  - a Windows session end (log off, shut down) flushes the save and closes (section 13);
  *  - when the window's page crashes, main logs it and reloads the window to Home with a notice;
  *  - before the window closes, the page is asked, so that it can flush its save first
  *    (src/main/closeGate.ts); quitting goes the same way, because it closes the window;
  *  - nothing here reads a path from the page. The one file dialog is main's own.
  */
-import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
 import { APP_ENTRY_URL, APP_NAME, APP_ORIGIN, APP_SCHEME, LOCAL_SCHEME, TEST_DELAY_WINDOW_ENV, TEST_SWITCH } from '../shared/identity';
-import type { AppInfo, StartupNotice } from '../shared/ipc';
+import type { AppInfo, CloseAnswer, CloseReason, StartupNotice } from '../shared/ipc';
 import { createAppProtocolHandler } from './appProtocol';
 import { createCloseGate } from './closeGate';
 import type { CloseGate } from './closeGate';
 import { createHandleTable } from './handles';
+import type { ProjectEntry } from './handles';
 import { createHandlers, registerIpcHandlers } from './ipcHandlers';
-import { createLibrary } from './library';
+import { createLibrary, MAX_PROJECT_FILE_BYTES } from './library';
 import { createLocalFileHandler } from './localFiles';
 import { createFileLogger, describeError } from './log';
 import type { Logger } from './log';
+import { relaunchAtQuit, secondStartAction, secondStartLogLine } from './secondStart';
+import type { ProgramState, WindowPhase } from './secondStart';
 import { createRealPathGuard } from './pathGuard';
+import { createRescueWriter, RESCUE_DIR_NAME } from './rescue';
+import { sweepUnreferenced } from './sweep';
 import { createKeyedQueue } from './saveQueue';
 import { describeBlockedUrl, lockDownSession } from './session';
 import { createSourceStore } from './sources';
@@ -91,6 +100,16 @@ let protocolsReady = false;
 const crashTimes: number[] = [];
 /** How the page is asked before the window closes. Made in `start`, before the first window. */
 let closeGate: CloseGate | null = null;
+/** True from the window's close request until it is called off ('stay') or the window is gone. */
+let windowClosing = false;
+/** before-quit was seen and the quit was not called off since (a window that stays calls it off). */
+let quitting = false;
+/** Windows is ending the session (log off, restart, shut down, an update): nothing starts again. */
+let sessionEnding = false;
+/** A second launch came while the window was closing: if it does close, a new window opens instead of quitting. */
+let reopenAfterClose = false;
+/** app.relaunch() was called once already. */
+let relaunchRequested = false;
 
 function isAppUrl(url: string): boolean {
   return url.startsWith(`${APP_ORIGIN}/`);
@@ -150,7 +169,13 @@ async function createWindow(logger: Logger): Promise<void> {
     },
   });
   mainWindow = win;
-  win.once('ready-to-show', () => win.show());
+  // Section 15: the window opens maximised on the primary display, every time; its size and
+  // position are not remembered in Phase 1. (A new window opens on the primary display.)
+  // The width and height above are what "Restore down" gives.
+  win.once('ready-to-show', () => {
+    win.maximize();
+    win.show();
+  });
   // Section 6: the save is flushed before the window closes. The page is asked first and
   // main closes only on its answer 'close' (which, in the bare slice, it always gives once
   // the save has been flushed). Quitting closes the window, so it comes through here too.
@@ -158,31 +183,71 @@ async function createWindow(logger: Logger): Promise<void> {
   // program's page never does.)
   let closeAllowed = false;
   let asking = false;
+  const onAnswer = (answer: CloseAnswer): void => {
+    if (closeAllowed || win.isDestroyed()) return;
+    asking = false;
+    if (answer === 'close') {
+      closeAllowed = true;
+      win.close();
+      return;
+    }
+    // The user stays: the window is not closing after all, a quit that asked for this close
+    // is called off (Electron does so itself when a close is prevented), and a second launch
+    // that came meanwhile has its open window.
+    if (mainWindow === win) windowClosing = false;
+    quitting = false;
+    reopenAfterClose = false;
+  };
+  const requestClose = (reason: CloseReason): void => {
+    if (closeAllowed || closeGate === null) return;
+    // A close while one is under way joins it. A session end does not: the gate ends a
+    // question that is open (the user cannot be waited for while Windows shuts down).
+    if (asking && reason !== 'session-end') return;
+    asking = true;
+    if (mainWindow === win) windowClosing = true;
+    void closeGate.request(reason).then(onAnswer);
+  };
   win.on('close', (event) => {
     if (closeAllowed || closeGate === null) return;
     event.preventDefault();
-    if (asking) return;
-    asking = true;
-    void closeGate.request().then((answer) => {
-      asking = false;
-      if (answer !== 'close' || win.isDestroyed()) return;
-      closeAllowed = true;
-      win.close();
-    });
+    requestClose('close');
   });
+  // Section 13: Windows is ending the session (log off, restart, shut down, or an update that
+  // restarts the computer). The save is flushed first, within the close gate's limit, and
+  // the window then closes, so that the program has quit before the session ends. The page
+  // never asks a question then. On 'query-session-end' the end is held off (preventDefault)
+  // only until that is done; Windows goes on when the program quits. 'session-end' cannot be
+  // held off: it gets the same request, in case 'query-session-end' did not come first.
+  // UNVERIFIED on Windows: these events have only been emitted by hand in the tests.
+  const onSessionEnd = (which: 'query-session-end' | 'session-end', event: Electron.WindowSessionEndEvent): void => {
+    if (!sessionEnding) logger.info(`Windows is ending the session (${which}: ${event.reasons.join(', ') || 'no reason given'}): saving and closing`);
+    sessionEnding = true;
+    reopenAfterClose = false;
+    if (closeAllowed || closeGate === null) return;
+    if (which === 'query-session-end') event.preventDefault();
+    requestClose('session-end');
+  };
+  win.on('query-session-end', (event) => onSessionEnd('query-session-end', event));
+  win.on('session-end', (event) => onSessionEnd('session-end', event));
   win.on('closed', () => {
     closeGate?.pageGone();
-    if (mainWindow === win) mainWindow = null;
+    if (mainWindow === win) {
+      mainWindow = null;
+      windowClosing = false;
+    }
   });
 
   const contents = win.webContents;
   contents.on('render-process-gone', (_event, details) => onRenderProcessGone(win, details, logger));
-  // Another page is being loaded into the window (only main does that: the reload after a
+  // Another page has replaced the one in the window (only main loads one: the reload after a
   // crash): the page that was waiting to be asked before the window closes is gone with it
   // and can never answer, so its wait is forgotten. The new page waits anew.
-  contents.on('did-start-navigation', (details) => {
-    if (details.isMainFrame && !details.isSameDocument) closeGate?.pageGone();
-  });
+  //
+  // Only a navigation that COMMITTED counts ('did-navigate'). One that merely starts may
+  // still be refused (every navigation the page itself asks for is blocked in
+  // 'will-navigate'), and then the page is still there, still waiting, and must still be
+  // asked: forgetting it on a start would let the next close skip the flush of the save.
+  contents.on('did-navigate', () => closeGate?.pageGone());
   contents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
     if (isMainFrame) logger.error(`the page failed to load: ${description} (${String(code)})`);
   });
@@ -207,17 +272,67 @@ function ensureWindow(logger: Logger): Promise<void> {
   return windowCreation;
 }
 
-/** A second launch: bring the window to the front, or create one when there is none (section 2). */
-function focusOrCreateWindow(logger: Logger): void {
+function programState(): ProgramState {
   const win = mainWindow;
-  if (win !== null && !win.isDestroyed()) {
-    if (win.isMinimized()) win.restore();
-    win.show();
-    win.focus();
-  } else if (protocolsReady) {
-    logger.info('second launch with no window open: creating one');
-    ensureWindow(logger).catch((err: unknown) => logger.error(`creating the window failed: ${describeError(err)}`));
+  const window: WindowPhase = win === null || win.isDestroyed() ? 'none' : windowClosing ? 'closing' : 'open';
+  return { window, quitting, sessionEnding, ready: protocolsReady };
+}
+
+function bringToFront(win: BrowserWindow): void {
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+/**
+ * A second launch (section 2, src/main/secondStart.ts): it always ends in an open window.
+ * The window is brought to the front, or created; when it is closing, a new one opens if it
+ * does close; when the program is quitting, it starts again once it has quit.
+ */
+function onSecondStart(logger: Logger): void {
+  const state = programState();
+  const action = secondStartAction(state);
+  logger.info(secondStartLogLine(action, state));
+  const win = mainWindow;
+  switch (action) {
+    case 'focus':
+      if (win !== null) bringToFront(win);
+      return;
+    case 'focus-and-remember':
+      reopenAfterClose = true;
+      if (win !== null) bringToFront(win);
+      return;
+    case 'create':
+      ensureWindow(logger).catch((err: unknown) => logger.error(`creating the window failed: ${describeError(err)}`));
+      return;
+    case 'relaunch':
+      relaunchOnce(logger);
+      return;
+    case 'nothing':
+      return;
   }
+}
+
+/** Starts the program again once this one has quit (Electron's app.relaunch(), with this copy's command line). */
+function relaunchOnce(logger: Logger): void {
+  if (relaunchRequested) return;
+  relaunchRequested = true;
+  logger.info('starting again once this copy has quit, for a second launch');
+  app.relaunch();
+}
+
+/** The last window has closed: quit, unless a second launch asked for a window meanwhile. */
+function onAllWindowsClosed(logger: Logger): void {
+  if (reopenAfterClose && !quitting && !sessionEnding) {
+    reopenAfterClose = false;
+    logger.info('the window closed after a second launch: opening a new one');
+    ensureWindow(logger).catch((err: unknown) => {
+      logger.error(`creating the window failed: ${describeError(err)}`);
+      app.quit();
+    });
+    return;
+  }
+  app.quit();
 }
 
 /** Navigation, new windows and embedded pages are refused for every page the program ever creates. */
@@ -277,9 +392,31 @@ async function start(logger: Logger): Promise<void> {
   const handles = createHandleTable();
   const guard = createRealPathGuard();
   const queue = createKeyedQueue();
-  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue });
+  // Copies of unsaved work after a failed save go to <AppData>\Pipe Takeoff\rescue (section 6).
+  const rescue = createRescueWriter({ root: roots.userDataDir, guard, log: logger });
   const sources = createSourceStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue, pickFiles });
   const thumbs = createThumbStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue });
+  // When a project opens, the files of an import that was cut short (a full copy of a
+  // drawing, thumbnails) are cleared out, to the Recycle Bin, behind the project's saves.
+  const afterOpen = (entry: ProjectEntry): void => {
+    queue
+      .run(entry.folderPath, () =>
+        sweepUnreferenced({
+          libraryDir: roots.libraryDir,
+          folderPath: entry.folderPath,
+          folderName: entry.folderName,
+          guard,
+          log: logger,
+          rescueDir: path.join(roots.userDataDir, RESCUE_DIR_NAME),
+          maxReferenceBytes: MAX_PROJECT_FILE_BYTES,
+          protectedNames: { sources: sources.discardableIn(entry.folderPath), thumbs: thumbs.discardable(entry.folderPath) },
+          importRunning: () => sources.busy(entry.folderPath) || thumbs.busy(entry.folderPath),
+          remove: (file) => shell.trashItem(file),
+        }),
+      )
+      .catch((err: unknown) => logger.error(`clean-up of "${entry.folderName}" failed: ${describeError(err)}`));
+  };
+  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue, rescue, afterOpen });
   const tiles = createTileStore({ cacheDir: roots.cacheDir, guard, log: logger });
   const gate = createCloseGate({ log: logger });
   closeGate = gate;
@@ -304,6 +441,7 @@ async function start(logger: Logger): Promise<void> {
       thumbs,
       closeGate: gate,
       log: logger,
+      isOpenProject: (projectId) => handles.isOpenProject(projectId),
       takeStartupNotice: () => {
         const notice = startupNotice;
         startupNotice = null;
@@ -334,9 +472,15 @@ if (!app.requestSingleInstanceLock()) {
   });
   process.on('unhandledRejection', (reason) => logger.error(`unhandled rejection in the main process: ${describeError(reason)}`));
 
-  app.on('second-instance', () => focusOrCreateWindow(logger));
+  app.on('second-instance', () => onSecondStart(logger));
   hardenWebContents(logger);
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => onAllWindowsClosed(logger));
+  app.on('before-quit', () => {
+    quitting = true;
+  });
+  app.on('will-quit', () => {
+    if (relaunchAtQuit({ reopenAfterClose, sessionEnding })) relaunchOnce(logger);
+  });
   app.on('child-process-gone', (_event, details) => {
     if (details.reason !== 'clean-exit') logger.warn(`a helper process is gone: type=${details.type} reason=${details.reason}`);
   });

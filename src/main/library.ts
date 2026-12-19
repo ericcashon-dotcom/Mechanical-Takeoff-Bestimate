@@ -17,7 +17,7 @@
 import nodeFs from 'node:fs/promises';
 import nodePath from 'node:path';
 import { CoreError, createIdGenerator, parseProjectFile, projectFolderName, serializeProjectFile } from '../core/index';
-import type { IdGenerator, ProjectFile } from '../core/index';
+import type { IdGenerator, ProjectDoc, ProjectFile } from '../core/index';
 import { PROJECT_FILE_NAME, RESERVED_ARCHIVE_NAME, SOURCES_DIR_NAME, THUMBS_DIR_NAME } from '../shared/identity';
 import type { LoadResult, NewProjectRequest, ProjectHandle, ProjectSummary, SaveResult } from '../shared/ipc';
 import { newProjectFile } from '../shared/newProject';
@@ -32,6 +32,8 @@ import { describeError } from './log';
 import type { RealPathGuard } from './pathGuard';
 import { segmentProblem } from './pathGuard';
 import type { KeyedQueue } from './saveQueue';
+import type { RescueWriter } from './rescue';
+import { utcStamp } from './rescue';
 import { removeStaleDotTempFiles } from './tempFiles';
 
 /**
@@ -57,6 +59,34 @@ export interface LibraryDeps {
   readonly saveOptions?: AtomicSaveOptions;
   /** Test hook: overrides `MAX_PROJECT_FILE_BYTES`. */
   readonly maxProjectFileBytes?: number;
+  /** Writes the rescue copy after a failed save (section 6). Without it no copy is written (unit tests of other things). */
+  readonly rescue?: RescueWriter;
+  /**
+   * Called once a project has opened from its own project.json (not awaited; it must not
+   * throw): main clears the files no project file names out of sources\ and thumbs\ there.
+   */
+  readonly afterOpen?: (entry: ProjectEntry) => void;
+}
+
+/**
+ * Two sheet ids, or two source ids, that differ only in capital letters, in words; or null.
+ * Sheet ids name thumbnails and tile-cache folders, source ids name the stored copies, so
+ * on Windows each pair would share one file.
+ */
+export function caseClash(doc: ProjectDoc): string | null {
+  for (const [what, ids] of [
+    ['sheets', Object.keys(doc.sheets)],
+    ['imported files', Object.keys(doc.sources)],
+  ] as const) {
+    const seen = new Map<string, string>();
+    for (const id of ids) {
+      const folded = id.toLowerCase();
+      const other = seen.get(folded);
+      if (other !== undefined) return `two ${what} in it have ids that differ only in capital letters (${other} and ${id}), and Windows would keep them in one file`;
+      seen.set(folded, id);
+    }
+  }
+  return null;
 }
 
 export interface Library {
@@ -88,10 +118,18 @@ export function saveFailureCause(err: unknown): string {
     case 'EPERM':
     case 'EBUSY':
     case 'EACCES':
-      return `file in use by another program, or Windows did not allow the change (${code})`;
+      return `file in use by another program, or Windows did not allow the change (${code}), retrying`;
+    case 'EISDIR':
+      return 'something else is in the way of the project file (EISDIR)';
     default:
       return code !== null ? `the file could not be written (${code})` : 'the file could not be written';
   }
+}
+
+/** The cause of a save that is refused because the file would be too large to open again. */
+export function tooLargeCause(bytes: number, maxBytes: number): string {
+  const mb = (n: number): string => (n / (1024 * 1024)).toFixed(1).replace(/\.0$/, '');
+  return `the project file would be ${mb(bytes)} MB, more than the ${mb(maxBytes)} MB Pipe Takeoff can open again`;
 }
 
 export function createLibrary(deps: LibraryDeps): Library {
@@ -230,6 +268,8 @@ export function createLibrary(deps: LibraryDeps): Library {
         await queue.run(folderPath, () => atomicWriteFile(nodePath.join(folderPath, PROJECT_FILE_NAME), text, deps.saveOptions));
         const entry = handles.issue(folderName, folderPath);
         entry.open = true;
+        entry.openedAt = utcStamp(new Date(stamp));
+        entry.projectId = file.doc.id;
         log.info(`project created in folder "${folderName}"`);
         return entry.handle;
       }
@@ -254,6 +294,15 @@ export function createLibrary(deps: LibraryDeps): Library {
         log.warn(`open refused for "${entry.folderName}": ${refusal.status}: ${refusal.problem}`);
         return refusal;
       }
+      // Ids name files and folders (sources\, thumbs\, the tile cache), and Windows does not
+      // tell capital letters from small ones in a file name: two ids that differ only in
+      // case would share a file. Such a project is refused, and nothing is written.
+      const clash = caseClash(outcome.result.file.doc);
+      if (clash !== null) {
+        entry.open = false;
+        log.warn(`open refused for "${entry.folderName}": unreadable: ${clash}`);
+        return { ok: false, status: 'unreadable', problem: clash };
+      }
       // Only now that the project will open: clear temp files a crash left behind (older than 60 s).
       const removed = await removeStaleTempFiles(nodePath.join(entry.folderPath, PROJECT_FILE_NAME));
       // The same for the temp copies in sources\ and thumbs\ (8.9 step 1), each folder behind the path guard.
@@ -264,6 +313,9 @@ export function createLibrary(deps: LibraryDeps): Library {
       }
       if (removed.length > 0) log.info(`removed ${String(removed.length)} stale temp file(s) in "${entry.folderName}"`);
       entry.open = true;
+      entry.openedAt = utcStamp(now());
+      entry.projectId = outcome.result.file.doc.id;
+      deps.afterOpen?.(entry);
       const { file, migratedFrom } = outcome.result;
       return { ok: true, file, openedFrom: 'project', ...(migratedFrom !== undefined ? { migratedFrom } : {}) };
     },
@@ -271,16 +323,31 @@ export function createLibrary(deps: LibraryDeps): Library {
     async save(handle, file) {
       const entry = entryOf(handle);
       if (!entry.open) throw new Refused(REFUSAL_SAVE_NOT_OPEN);
+      const openedAt = entry.openedAt ?? utcStamp(now());
+      entry.openedAt = openedAt;
+      /** After every failed save: this session's work goes to the rescue folder (section 6). */
+      const rescued = async (failure: Extract<SaveResult, { ok: false }>, text: string | null): Promise<SaveResult> => {
+        const rescueName = deps.rescue !== undefined ? await deps.rescue.write(entry.folderName, openedAt, text, file) : null;
+        return rescueName !== null ? { ...failure, rescueName } : failure;
+      };
       let text: string;
       try {
         text = serializeProjectFile(file);
       } catch (err) {
-        // INVALID_PROJECT_FILE is a program bug, never the user's doing; nothing is written.
+        // INVALID_PROJECT_FILE is a program bug, never the user's doing; nothing is written
+        // in the project. The document goes to the rescue folder as plain JSON, unvalidated.
         log.error(`save refused for "${entry.folderName}": ${describeError(err)}`);
-        if (err instanceof CoreError) return { ok: false, kind: 'failed', cause: `the program made a project file that is not valid (${err.message})` };
+        if (err instanceof CoreError) return rescued({ ok: false, kind: 'failed', cause: `the program made a project file that is not valid (${err.message})` }, null);
         throw err;
       }
-      return queue.run(entry.folderPath, async (): Promise<SaveResult> => {
+      // A file the open would refuse as too large (section 7, Opening) is never written: the
+      // save would succeed and the project would then not open. The work goes to the rescue folder.
+      const bytes = Buffer.byteLength(text, 'utf8');
+      if (bytes > maxBytes) {
+        log.error(`save refused for "${entry.folderName}": the file would be ${String(bytes)} bytes, above the limit of ${String(maxBytes)}`);
+        return rescued({ ok: false, kind: 'failed', cause: tooLargeCause(bytes, maxBytes) }, text);
+      }
+      const result = await queue.run(entry.folderPath, async (): Promise<SaveResult> => {
         const checked = await guard.checkFolder(libraryDir, entry.folderPath);
         if (!checked.ok) {
           log.error(`save refused for "${entry.folderName}": path guard (${checked.reason})`);
@@ -291,9 +358,13 @@ export function createLibrary(deps: LibraryDeps): Library {
           return { ok: true };
         } catch (err) {
           log.error(`save failed for "${entry.folderName}": ${describeError(err)}`);
-          return { ok: false, kind: 'failed', cause: saveFailureCause(err) };
+          // A sharing violation that outlasted the atomic save's own retries is tried again
+          // by the page every few seconds ('retrying'); anything else waits for the next
+          // change, Ctrl+S or Try again (section 6).
+          return { ok: false, kind: isRetryable(err) ? 'retrying' : 'failed', cause: saveFailureCause(err) };
         }
       });
+      return result.ok ? result : rescued(result, text);
     },
   };
 }

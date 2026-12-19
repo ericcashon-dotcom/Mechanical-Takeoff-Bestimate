@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCopyOnlyImporter } from '../../../src/app/importer';
 import type { FileImporter, FileImportOutcome, ImportProgress } from '../../../src/app/importer';
-import { createSession, notSavedSentence, sheetsAddedSentence } from '../../../src/app/session';
+import { createSession, notSavedSentence, rescueSentence, sheetsAddedSentence } from '../../../src/app/session';
 import type { SessionState, SessionStore } from '../../../src/app/session';
 import { parseProjectFile, updateProjectInfo } from '../../../src/core/index';
 import type { ImportSheetsArgs, ProjectDoc } from '../../../src/core/index';
@@ -63,7 +63,7 @@ function start(options: { importer?: FileImporter } = {}): Rig {
       },
     },
   };
-  const session = createSession({ platform, saveDebounceMs: 1, saveMaxWaitMs: 5, saveOnCloseTimeoutMs: 2000, ...(options.importer ? { importer: options.importer } : {}) });
+  const session = createSession({ platform, saveDebounceMs: 1, saveMaxWaitMs: 5, saveOnCloseTimeoutMs: 2000, importStopWaitMs: 300, ...(options.importer ? { importer: options.importer } : {}) });
   return Object.assign(self, {
     session,
     platform,
@@ -178,41 +178,54 @@ describe('leaving the project', () => {
     expect(r.onDisk('Job').info.jobNumber).toBe('J-9');
   });
 
-  it('when that save fails the project stays open and a notice says why; ← Projects again leaves', async () => {
+  it('when that save fails, ← Projects asks Try again / Close anyway / Stay; Stay keeps the project open, Try again saves and leaves', async () => {
     const r = await opened();
-    r.saveAnswer = { ok: false, kind: 'failed', cause: 'disk full' };
+    r.saveAnswer = { ok: false, kind: 'failed', cause: 'disk full', rescueName: 'Job-20261218T100000Z.json' };
     project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-9' }));
-    await r.session.backToProjects();
-    expect(r.session.getState().screen.kind).toBe('workspace');
-    expect(r.session.getState().notices.map((n) => [n.kind, n.sticky, n.text])).toEqual([
-      ['error', true, 'Your latest changes to Job are not saved in the project (disk full). Choose ← Projects again to leave without them.'],
-    ]);
+    const leaving = r.session.backToProjects();
+    await r.until((s) => s.question !== null);
+    expect(r.session.getState().question).toEqual({ projectName: 'Job', cause: 'disk full', rescueName: 'Job-20261218T100000Z.json', leaving: 'project', trying: false });
     expect(notSavedSentence('Job', 'disk full')).toBe('Your latest changes to Job are not saved in the project (disk full).');
+    expect(rescueSentence('Job-20261218T100000Z.json')).toBe("A copy is kept in Pipe Takeoff's rescue folder, next to its log files, as Job-20261218T100000Z.json.");
+    expect(rescueSentence(undefined)).toBe('No copy could be kept either: the log file says why.');
+    r.session.answerQuestion('stay');
+    await leaving;
+    expect(r.session.getState()).toMatchObject({ screen: { kind: 'workspace' }, question: null });
+    expect(r.lines).toContain('info the user chose to stay with changes that are not saved');
 
-    // The disk has room again: nothing is lost, and leaving needs no second notice.
+    // Asked again; the disk has room again by the time the user tries again: saved, then Home.
+    const again = r.session.backToProjects();
+    await r.until((s) => s.question !== null);
     r.saveAnswer = null;
-    await r.session.backToProjects();
-    expect(r.session.getState().screen.kind).toBe('home');
+    r.session.answerQuestion('try-again');
+    await again;
+    expect(r.session.getState()).toMatchObject({ screen: { kind: 'home' }, question: null });
     expect(r.onDisk('Job').info.jobNumber).toBe('J-9');
-    expect(r.session.getState().notices).toHaveLength(1);
+    expect(r.session.getState().notices).toEqual([]);
   });
 
-  it('a second ← Projects leaves although the save still fails, and the log says that work was left unsaved', async () => {
+  it('Try again that fails again asks again with the new cause; Close anyway leaves, and the log says work was left unsaved', async () => {
     const r = await opened();
     r.saveAnswer = new Error('Refused: something.');
     project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-9' }));
-    await r.session.backToProjects();
-    expect(r.session.getState().screen.kind).toBe('workspace');
-    await r.session.backToProjects();
-    expect(r.session.getState()).toMatchObject({ screen: { kind: 'home' }, savePending: false });
-    expect(r.lines.some((l) => l === 'error left a project with unsaved changes: Refused: something.')).toBe(true);
+    const leaving = r.session.backToProjects();
+    await r.until((s) => s.question !== null);
+    expect(r.session.getState().question).toMatchObject({ cause: 'Refused: something.', trying: false });
+    expect(r.session.getState().question?.rescueName).toBeUndefined();
+    r.saveAnswer = { ok: false, kind: 'failed', cause: 'disk full' };
+    r.session.answerQuestion('try-again');
+    await r.until((s) => s.question?.cause === 'disk full' && !s.question.trying);
+    r.session.answerQuestion('close-anyway');
+    await leaving;
+    expect(r.session.getState()).toMatchObject({ screen: { kind: 'home' }, savePending: false, question: null });
+    expect(r.lines).toContain('error left with changes that are not saved (disk full); rescue copy: none');
     expect(r.onDisk('Job').info.jobNumber).toBe('');
   });
 
-  it('closing the window saves what is not saved yet; it never holds the window, also when the save fails', async () => {
+  it('closing the window saves what is not saved yet; when it cannot, it asks, and Stay keeps the window open', async () => {
     const r = await opened();
     project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-10' }));
-    await r.session.prepareToClose();
+    await expect(r.session.prepareToClose()).resolves.toBe('close');
     expect(r.onDisk('Job').info.jobNumber).toBe('J-10');
     expect(r.session.getState().screen.kind).toBe('workspace');
     // The log says that the change was written because the window was closing.
@@ -220,18 +233,65 @@ describe('leaving the project', () => {
     expect(closing).toEqual(['info the window is closing: saving what is not saved yet', 'info the window is closing: saved']);
     // With everything on disk already, closing says and writes nothing.
     const callsBefore = r.saveCalls;
-    await r.session.prepareToClose();
+    await expect(r.session.prepareToClose()).resolves.toBe('close');
     expect(r.saveCalls).toBe(callsBefore);
     expect(r.lines.filter((l) => l.startsWith('info the window is closing'))).toHaveLength(2);
 
     r.saveAnswer = { ok: false, kind: 'failed', cause: 'disk full' };
     project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-11' }));
-    await r.session.prepareToClose();
-    expect(r.lines.some((l) => l === 'error the window is closing with unsaved changes: disk full')).toBe(true);
+    let asked = 0;
+    const closingNow = r.session.prepareToClose('close', () => (asked += 1));
+    await r.until((s) => s.question !== null);
+    expect(asked).toBe(1);
+    expect(r.session.getState().question).toMatchObject({ leaving: 'window', cause: 'disk full' });
+    r.session.answerQuestion('stay');
+    await expect(closingNow).resolves.toBe('stay');
+
+    // Close anyway closes, and the log says so.
+    const closingAgain = r.session.prepareToClose();
+    await r.until((s) => s.question !== null);
+    r.session.answerQuestion('close-anyway');
+    await expect(closingAgain).resolves.toBe('close');
+    expect(r.lines).toContain('error the window is closing with unsaved changes');
     // With no project open there is nothing to do.
     const home = start();
     await home.session.start();
-    await expect(home.session.prepareToClose()).resolves.toBeUndefined();
+    await expect(home.session.prepareToClose()).resolves.toBe('close');
+  });
+
+  it('a session end (log off, shut down) flushes and never asks; an open question is closed for the user', async () => {
+    const r = await opened();
+    project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-12' }));
+    await expect(r.session.prepareToClose('session-end')).resolves.toBe('close');
+    expect(r.onDisk('Job').info.jobNumber).toBe('J-12');
+
+    r.saveAnswer = { ok: false, kind: 'failed', cause: 'disk full' };
+    project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-13' }));
+    await expect(r.session.prepareToClose('session-end')).resolves.toBe('close');
+    expect(r.session.getState().question).toBeNull();
+    expect(r.lines).toContain('error the session is ending with unsaved changes: disk full');
+
+    // The user is being asked when Windows ends the session.
+    const asking = r.session.prepareToClose();
+    await r.until((s) => s.question !== null);
+    await expect(r.session.prepareToClose('session-end')).resolves.toBe('close');
+    await expect(asking).resolves.toBe('close');
+    expect(r.session.getState().question).toBeNull();
+  });
+
+  it('closing the window during ← Projects joins its question; Close anyway closes the window', async () => {
+    const r = await opened();
+    r.saveAnswer = { ok: false, kind: 'failed', cause: 'disk full' };
+    project(r).store.dispatch(updateProjectInfo({ jobNumber: 'J-14' }));
+    const leaving = r.session.backToProjects();
+    await r.until((s) => s.question !== null);
+    let asked = 0;
+    const closing = r.session.prepareToClose('close', () => (asked += 1));
+    await r.until((s) => s.question?.leaving === 'window');
+    expect(asked).toBe(1);
+    r.session.answerQuestion('close-anyway');
+    await expect(closing).resolves.toBe('close');
+    await leaving;
   });
 });
 
@@ -433,14 +493,35 @@ describe('Add files…', () => {
     expect(r.dialogs).toBe(2);
   });
 
-  it('closing the window while files are being added tells the import to stop and saves what was added', async () => {
+  it('closing the window while files are being added tells the import to stop, waits for it, and saves what was added; the unfinished copy goes', async () => {
+    const step: ReturnType<typeof stepped> = stepped(() => r);
+    const r: Rig = await opened({ importer: step.importer });
+    r.picks = [new File([pdf(300)], 'first.pdf'), new File([pdf(400)], 'second.pdf')];
+    const adding = r.session.addFiles();
+    const secondFile = await step.secondCopied;
+    const closing = r.session.prepareToClose();
+    await Promise.resolve();
+    expect(step.signal()?.aborted).toBe(true);
+    // The page in hand finishes; only then is the window allowed to close.
+    step.finishSecond();
+    await expect(closing).resolves.toBe('close');
+    await adding;
+    const saved = Object.values(r.onDisk('Job').sources);
+    expect(saved.map((s) => s.originalName)).toEqual(['first.pdf']);
+    await r.until((state) => state.busy === 0);
+    expect(r.store.sourceNames('Job')).not.toContain(secondFile);
+  });
+
+  it('an import that does not stop in time does not hold the window: after the wait, what was added is saved', async () => {
     const step: ReturnType<typeof stepped> = stepped(() => r);
     const r: Rig = await opened({ importer: step.importer });
     r.picks = [new File([pdf(300)], 'first.pdf'), new File([pdf(400)], 'second.pdf')];
     const adding = r.session.addFiles();
     await step.secondCopied;
-    await r.session.prepareToClose();
-    expect(step.signal()?.aborted).toBe(true);
+    const started = Date.now();
+    await expect(r.session.prepareToClose()).resolves.toBe('close');
+    expect(Date.now() - started).toBeGreaterThanOrEqual(250);
+    expect(r.lines).toContain('warn the import did not stop within 300 ms; saving what it has added so far');
     expect(Object.values(r.onDisk('Job').sources).map((s) => s.originalName)).toEqual(['first.pdf']);
     step.finishSecond();
     await adding;

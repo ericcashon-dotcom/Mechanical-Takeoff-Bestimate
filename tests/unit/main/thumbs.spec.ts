@@ -6,7 +6,7 @@ import { createHandleTable } from '../../../src/main/handles';
 import { createThumbStore, toArrayBuffer } from '../../../src/main/thumbs';
 import type { ThumbStore } from '../../../src/main/thumbs';
 import type { ProjectHandle } from '../../../src/shared/ipc';
-import { REFUSAL_NOT_OPEN, REFUSAL_THUMB_EXISTS, REFUSAL_UNKNOWN_HANDLE } from '../../../src/shared/refusals';
+import { REFUSAL_NOT_OPEN, REFUSAL_THUMB_EXISTS, REFUSAL_THUMB_NOT_DISCARDABLE, REFUSAL_UNKNOWN_HANDLE } from '../../../src/shared/refusals';
 import { PNG_BYTES, dirLinkType, libraryRig, rejection, scratchFolder, snapshot } from './rig';
 import type { LibraryRig } from './rig';
 
@@ -64,6 +64,26 @@ describe('thumbs.write and thumbs.read', () => {
     expect(results.map((x) => x.status).sort()).toEqual(['fulfilled', 'rejected']);
     expect(await nodeFs.readdir(path.join(folder, 'thumbs'))).toEqual([`${ID}.png`]);
     expect(new Uint8Array((await r.thumbs.read(handle, ID))!)).toEqual(new Uint8Array(png(1)));
+  });
+});
+
+describe('thumbs.discard (an import that stopped or failed, 8.9)', () => {
+  it('deletes a thumbnail this run wrote whose sheet no save has named; refuses any other, and one a save has named', async () => {
+    const r = await rig();
+    const { handle, folder } = await r.project('Job');
+    await r.thumbs.write(handle, ID, png(1));
+    await r.thumbs.write(handle, ID2, png(2));
+    expect(r.thumbs.discardable(folder)).toEqual([`${ID}.png`, `${ID2}.png`].sort());
+    // A save that names the sheet of ID2 (whether or not it then succeeds) takes it off the list.
+    r.thumbs.saveReceived(handle, { doc: { sheets: { [ID2]: {} } } });
+    await expect(r.thumbs.discard(handle, ID2)).rejects.toThrow(new Refused(REFUSAL_THUMB_NOT_DISCARDABLE));
+    await r.thumbs.discard(handle, ID);
+    expect(await nodeFs.readdir(path.join(folder, 'thumbs'))).toEqual([`${ID2}.png`]);
+    expect(r.lines).toContain(`info thumbnail of sheet ${ID} discarded from "Job"`);
+    // Once only; a thumbnail that was there before this run is never on the list.
+    await expect(r.thumbs.discard(handle, ID)).rejects.toThrow(new Refused(REFUSAL_THUMB_NOT_DISCARDABLE));
+    await expect(r.thumbs.discard(handle, '../../x')).rejects.toThrow(Refused);
+    expect(r.thumbs.busy(folder)).toBe(false);
   });
 });
 
