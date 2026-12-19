@@ -75,6 +75,7 @@ describe('the IPC contract', () => {
         'tilesRelease',
         'thumbsRead',
         'thumbsWrite',
+        'thumbsDiscard',
         'shellStartupNotice',
         'shellLog',
         // shell.onCloseRequested, as three calls: the page waits for main's question, may say

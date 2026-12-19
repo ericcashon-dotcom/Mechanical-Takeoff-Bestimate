@@ -116,6 +116,12 @@ export interface Platform {
   readonly thumbs: {
     read(h: ProjectHandle, sheetId: Id): Promise<Blob | null>;
     write(h: ProjectHandle, sheetId: Id, bytes: ArrayBuffer): Promise<void>;
+    /**
+     * Deletes the thumbnail of a sheet that was written in this run and that no save has
+     * named since (an import that stopped or failed, 8.9); any other is refused. Not in
+     * section 12: added with the clean-up of an import that stops (later in Phase 1).
+     */
+    discard(h: ProjectHandle, sheetId: Id): Promise<void>;
   };
   readonly shell: {
     /**

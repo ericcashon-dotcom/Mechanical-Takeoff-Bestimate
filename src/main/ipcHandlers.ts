@@ -117,6 +117,7 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
       // As soon as a save is RECEIVED, the copies it names can no longer be discarded,
       // whether or not the save then succeeds (section 12, sources.discard).
       sources.saveReceived(handle, args[1]);
+      thumbs.saveReceived(handle, args[1]);
       return library.save(handle, args[1] as unknown as ProjectFile);
     },
 
@@ -186,6 +187,11 @@ export function createHandlers(deps: IpcDeps): HandlerTable {
       const handle = need(checkProjectHandle(args[0]));
       const sheetId = need(checkId(args[1], 'the sheet id'));
       return thumbs.write(handle, sheetId, need(checkBytes(args[2], MAX_THUMB_BYTES, 'the thumbnail')));
+    },
+    thumbsDiscard: (args) => {
+      arity(args, 2);
+      const handle = need(checkProjectHandle(args[0]));
+      return thumbs.discard(handle, need(checkId(args[1], 'the sheet id')));
     },
 
     shellStartupNotice: (args) => {

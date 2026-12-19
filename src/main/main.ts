@@ -13,7 +13,7 @@
  *    (src/main/closeGate.ts); quitting goes the same way, because it closes the window;
  *  - nothing here reads a path from the page. The one file dialog is main's own.
  */
-import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
 import { APP_ENTRY_URL, APP_NAME, APP_ORIGIN, APP_SCHEME, LOCAL_SCHEME, TEST_DELAY_WINDOW_ENV, TEST_SWITCH } from '../shared/identity';
@@ -22,13 +22,15 @@ import { createAppProtocolHandler } from './appProtocol';
 import { createCloseGate } from './closeGate';
 import type { CloseGate } from './closeGate';
 import { createHandleTable } from './handles';
+import type { ProjectEntry } from './handles';
 import { createHandlers, registerIpcHandlers } from './ipcHandlers';
-import { createLibrary } from './library';
+import { createLibrary, MAX_PROJECT_FILE_BYTES } from './library';
 import { createLocalFileHandler } from './localFiles';
 import { createFileLogger, describeError } from './log';
 import type { Logger } from './log';
 import { createRealPathGuard } from './pathGuard';
-import { createRescueWriter } from './rescue';
+import { createRescueWriter, RESCUE_DIR_NAME } from './rescue';
+import { sweepUnreferenced } from './sweep';
 import { createKeyedQueue } from './saveQueue';
 import { describeBlockedUrl, lockDownSession } from './session';
 import { createSourceStore } from './sources';
@@ -283,9 +285,29 @@ async function start(logger: Logger): Promise<void> {
   const queue = createKeyedQueue();
   // Copies of unsaved work after a failed save go to <AppData>\Pipe Takeoff\rescue (section 6).
   const rescue = createRescueWriter({ root: roots.userDataDir, guard, log: logger });
-  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue, rescue });
   const sources = createSourceStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue, pickFiles });
   const thumbs = createThumbStore({ libraryDir: roots.libraryDir, handles, guard, log: logger, queue });
+  // When a project opens, the files of an import that was cut short (a full copy of a
+  // drawing, thumbnails) are cleared out, to the Recycle Bin, behind the project's saves.
+  const afterOpen = (entry: ProjectEntry): void => {
+    queue
+      .run(entry.folderPath, () =>
+        sweepUnreferenced({
+          libraryDir: roots.libraryDir,
+          folderPath: entry.folderPath,
+          folderName: entry.folderName,
+          guard,
+          log: logger,
+          rescueDir: path.join(roots.userDataDir, RESCUE_DIR_NAME),
+          maxReferenceBytes: MAX_PROJECT_FILE_BYTES,
+          protectedNames: { sources: sources.discardableIn(entry.folderPath), thumbs: thumbs.discardable(entry.folderPath) },
+          importRunning: () => sources.busy(entry.folderPath) || thumbs.busy(entry.folderPath),
+          remove: (file) => shell.trashItem(file),
+        }),
+      )
+      .catch((err: unknown) => logger.error(`clean-up of "${entry.folderName}" failed: ${describeError(err)}`));
+  };
+  const library = createLibrary({ libraryDir: roots.libraryDir, appVersion: __APP_VERSION__, log: logger, guard, handles, queue, rescue, afterOpen });
   const tiles = createTileStore({ cacheDir: roots.cacheDir, guard, log: logger });
   const gate = createCloseGate({ log: logger });
   closeGate = gate;

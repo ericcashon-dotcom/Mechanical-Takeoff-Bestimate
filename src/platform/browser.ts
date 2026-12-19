@@ -37,6 +37,7 @@ import {
   REFUSAL_NOT_OPEN,
   REFUSAL_SAVE_NOT_OPEN,
   REFUSAL_THUMB_EXISTS,
+  REFUSAL_THUMB_NOT_DISCARDABLE,
   REFUSAL_TOKEN_MISMATCH,
   REFUSAL_UNKNOWN_HANDLE,
   REFUSAL_UNKNOWN_TOKEN,
@@ -129,13 +130,15 @@ interface Folder {
   readonly sources: Map<string, Uint8Array>;
   /** The thumbs "folder": sheet id → PNG bytes. */
   readonly thumbs: Map<string, Uint8Array>;
+  /** The thumbnails `thumbs.write` made in this run whose sheet no save has named. */
+  readonly thumbsAdded: Set<string>;
   /** The copies `sources.add` made in this run that no save has named. */
   readonly added: Set<string>;
   /** The tail of this folder's queue of copies and discards. */
   copies: Promise<unknown>;
 }
 
-const newFolder = (name: string, text: string | null): Folder => ({ name, text, sources: new Map(), thumbs: new Map(), added: new Set(), copies: Promise.resolve() });
+const newFolder = (name: string, text: string | null): Folder => ({ name, text, sources: new Map(), thumbs: new Map(), thumbsAdded: new Set(), added: new Set(), copies: Promise.resolve() });
 
 interface PickedEntry {
   readonly file: File;
@@ -462,6 +465,7 @@ export function createBrowserPlatform(options: BrowserPlatformOptions): BrowserS
           // whether or not the save then succeeds.
           const sources = isPlainObject(file.doc) && isPlainObject(file.doc.sources) ? Object.values(file.doc.sources as Record<string, unknown>) : [];
           for (const source of sources) if (isPlainObject(source) && typeof source.file === 'string') entry.folder.added.delete(source.file);
+          if (isPlainObject(file.doc) && isPlainObject(file.doc.sheets)) for (const sheetId of Object.keys(file.doc.sheets)) entry.folder.thumbsAdded.delete(sheetId);
           if (!entry.open) throw new PlatformError('refused', REFUSAL_SAVE_NOT_OPEN);
           try {
             text = serializeProjectFile(file);
@@ -579,6 +583,15 @@ export function createBrowserPlatform(options: BrowserPlatformOptions): BrowserS
             throw new PlatformError('refused', REFUSAL_THUMB_EXISTS);
           }
           entry.folder.thumbs.set(id, data);
+          entry.folder.thumbsAdded.add(id);
+        }),
+      discard: (handle, sheetId) =>
+        call(() => {
+          const entry = openEntryOf(handle);
+          const id = valueOf(checkId(sheetId, 'the sheet id'));
+          if (!entry.folder.thumbsAdded.has(id)) throw new PlatformError('refused', REFUSAL_THUMB_NOT_DISCARDABLE);
+          entry.folder.thumbs.delete(id);
+          entry.folder.thumbsAdded.delete(id);
         }),
     },
     shell: {

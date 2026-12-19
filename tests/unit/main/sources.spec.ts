@@ -736,7 +736,7 @@ describe('sources.discard', () => {
       library: r.library,
       sources: r.sources,
       tiles: undefined as never,
-      thumbs: undefined as never,
+      thumbs: { saveReceived: () => undefined } as never,
       closeGate: undefined as never,
       log: r.log,
       takeStartupNotice: () => null,

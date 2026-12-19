@@ -253,6 +253,8 @@ export interface IpcContract {
 
   thumbsRead: { args: [handle: ProjectHandle, sheetId: Id]; result: ArrayBuffer | null };
   thumbsWrite: { args: [handle: ProjectHandle, sheetId: Id, bytes: ArrayBuffer]; result: void };
+  /** Deletes a thumbnail written in this run whose sheet no save has named (an import that stopped or failed, 8.9). */
+  thumbsDiscard: { args: [handle: ProjectHandle, sheetId: Id]; result: void };
 
   shellStartupNotice: { args: []; result: StartupNotice };
   shellCloseRequested: { args: []; result: CloseRequest };
@@ -286,6 +288,7 @@ export const IPC: Readonly<Record<IpcName, string>> = {
   tilesRelease: 'ptk:tiles.release',
   thumbsRead: 'ptk:thumbs.read',
   thumbsWrite: 'ptk:thumbs.write',
+  thumbsDiscard: 'ptk:thumbs.discard',
   shellStartupNotice: 'ptk:shell.startupNotice',
   shellCloseRequested: 'ptk:shell.closeRequested',
   shellCloseAnswer: 'ptk:shell.closeAnswer',

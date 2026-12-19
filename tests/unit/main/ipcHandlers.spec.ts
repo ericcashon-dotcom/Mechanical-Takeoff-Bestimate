@@ -74,6 +74,8 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
       discard: record('sources.discard', undefined),
       saveReceived: (...args: unknown[]) => void libraryCalls.push(['sources.saveReceived', ...args]),
       discardable: () => [],
+      discardableIn: () => [],
+      busy: () => false,
     },
     tiles: {
       index: record('tiles.index', null),
@@ -81,7 +83,14 @@ function rig(libraryOverrides: Partial<Library> = {}): Rig {
       write: record('tiles.write', undefined),
       clear: record('tiles.clear', undefined),
     },
-    thumbs: { read: record('thumbs.read', null), write: record('thumbs.write', undefined) },
+    thumbs: {
+      read: record('thumbs.read', null),
+      write: record('thumbs.write', undefined),
+      discard: record('thumbs.discard', undefined),
+      saveReceived: (...args: unknown[]) => void libraryCalls.push(['thumbs.saveReceived', ...args]),
+      discardable: () => [],
+      busy: () => false,
+    },
     closeGate: {
       wait: record('closeGate.wait', { id: 1, reason: 'close' }),
       answer: (id: number, answer: CloseAnswer) => {
@@ -158,6 +167,7 @@ const GOOD: Readonly<Record<IpcName, unknown[]>> = {
   tilesRelease: [SET],
   thumbsRead: [HANDLE, ID],
   thumbsWrite: [HANDLE, ID, new ArrayBuffer(8)],
+  thumbsDiscard: [HANDLE, ID],
   shellStartupNotice: [],
   shellLog: ['info', 'hello'],
   shellCloseRequested: [],
@@ -213,14 +223,14 @@ describe('the calls built in this stage', () => {
     await expect(r.invoke('projectSave', HANDLE, file)).resolves.toEqual({ kind: 'value', value: { ok: true } });
     // A save is shown to the source store first: from its receipt on, the copies it names
     // can no longer be discarded (section 12), whether or not the save then succeeds.
-    expect(r.libraryCalls).toEqual([['list'], ['create', { name: 'Job', jobNumber: 'J-1' }], ['load', HANDLE], ['sources.saveReceived', HANDLE, file], ['save', HANDLE, file]]);
+    expect(r.libraryCalls).toEqual([['list'], ['create', { name: 'Job', jobNumber: 'J-1' }], ['load', HANDLE], ['sources.saveReceived', HANDLE, file], ['thumbs.saveReceived', HANDLE, file], ['save', HANDLE, file]]);
     expect(r.lines).toEqual([]);
   });
 
   it('a save that fails has still been shown to the source store', async () => {
     const r = rig({ save: () => Promise.resolve({ ok: false, kind: 'failed', cause: 'disk full' } as const) });
     await expect(r.invoke('projectSave', HANDLE, { doc: 1 })).resolves.toEqual({ kind: 'value', value: { ok: false, kind: 'failed', cause: 'disk full' } });
-    expect(r.libraryCalls).toEqual([['sources.saveReceived', HANDLE, { doc: 1 }]]);
+    expect(r.libraryCalls).toEqual([['sources.saveReceived', HANDLE, { doc: 1 }], ['thumbs.saveReceived', HANDLE, { doc: 1 }]]);
   });
 
   it('the sources, tiles and thumbs calls reach their store with checked arguments', async () => {
@@ -347,6 +357,8 @@ describe('run-time checks (rule 8): a wrong call is refused, logged, and reaches
     ['tilesRelease', 0, BAD_SETS],
     ['thumbsRead', 0, BAD_HANDLES],
     ['thumbsRead', 1, BAD_IDS],
+    ['thumbsDiscard', 0, BAD_HANDLES],
+    ['thumbsDiscard', 1, BAD_IDS],
     ['thumbsWrite', 0, BAD_HANDLES],
     ['thumbsWrite', 1, BAD_IDS],
     ['thumbsWrite', 2, [...BAD_BYTES, new ArrayBuffer(MAX_THUMB_BYTES + 1)]],

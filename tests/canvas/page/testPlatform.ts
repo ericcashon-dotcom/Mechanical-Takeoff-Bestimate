@@ -140,6 +140,10 @@ export function makeTestPlatform(store: TestStore, options: { readonly sourceMod
         store.thumbWrites.set(sheetId, (store.thumbWrites.get(sheetId) ?? 0) + 1);
         return Promise.resolve();
       },
+      discard: (_h: ProjectHandle, sheetId: Id): Promise<void> => {
+        store.thumbs.delete(sheetId);
+        return Promise.resolve();
+      },
     },
     shell: {
       onCloseRequested: () => notHere('shell.onCloseRequested'),

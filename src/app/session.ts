@@ -386,6 +386,12 @@ export function createSession(options: SessionOptions): SessionStore {
           platform.shell.log('warn', `import: could not discard an unused copy: ${describeUnknown(discardError).message}`);
         });
       }
+      // And the thumbnails written for its sheets (8.9): nothing refers to them either.
+      for (const sheet of result.command.sheets) {
+        platform.thumbs.discard(project.handle, sheet.id).catch((discardError: unknown) => {
+          platform.shell.log('warn', `import: could not discard an unused thumbnail: ${describeUnknown(discardError).message}`);
+        });
+      }
     };
     if (openProjectNow() !== project) {
       // The project is no longer open, so nothing would save this change: the file is not

@@ -88,6 +88,11 @@ function rig(files: Record<string, FakeFile>, selfTest: SelfTestResult = { ok: t
         thumbs.set(sheetId, bytes);
         return Promise.resolve();
       },
+      discard: (_h: ProjectHandle, sheetId: string): Promise<void> => {
+        calls.push(`unthumb ${sheetId}`);
+        thumbs.delete(sheetId);
+        return Promise.resolve();
+      },
     },
   } as unknown as Platform;
 
@@ -310,9 +315,13 @@ describe('what is refused, with its message, and with the copy removed (8.9)', (
       expect(onFile).toEqual(results);
       // The copy this import made is removed again, and only that.
       expect(r.calls.filter((call) => call.startsWith('discard'))).toEqual(c.discards ? [`discard S0000000000a.${c.outcome === 'unsupported' ? 'png' : 'pdf'}`] : []);
+      // So is every thumbnail it wrote for its pages: no file of the failed import is left behind.
+      const written = r.calls.filter((call) => call.startsWith('thumb ')).map((call) => call.slice('thumb '.length));
+      expect(r.calls.filter((call) => call.startsWith('unthumb ')).map((call) => call.slice('unthumb '.length))).toEqual(written);
+      expect([...r.thumbs.keys()]).toEqual([]);
       expect(r.calls.some((call) => call.startsWith('open'))).toBe(c.asksWorker);
       // The worker's document is closed again whenever it was opened.
-      if (c.asksWorker) expect(r.calls.at(-2)).toBe('close');
+      if (c.asksWorker) expect(r.calls.filter((call) => !call.startsWith('unthumb')).at(-2)).toBe('close');
       // Every per-file result is in the log.
       expect(r.logs.some((l) => l.includes(`import: "x.pdf": ${c.outcome}`))).toBe(true);
     });
@@ -324,6 +333,7 @@ describe('what is refused, with its message, and with the copy removed (8.9)', (
     const { results } = await run(r, ['x.pdf']);
     expect(results[0]).toMatchObject({ outcome: 'failed', message: 'This file could not be added: thumbs.write: the thumbnail exists already.' });
     expect(r.calls.at(-1)).toBe('discard S0000000000a.pdf');
+    expect(r.calls.some((call) => call.startsWith('unthumb'))).toBe(false);
   });
 
   it('names the outcome of an error by what it is', () => {
@@ -384,7 +394,9 @@ describe('a batch (8.9, 8.14)', () => {
     expect(results.map((x) => [x.originalName, x.outcome])).toEqual([['a.pdf', 'imported']]);
     expect(onFile).toEqual(results);
     // Page 1 of b.pdf finished (its thumbnail was written); page 2 was never asked for.
-    expect(r.calls.slice(6)).toEqual(['add b.pdf as S0000000000c', 'selfTest', 'open S0000000000c.pdf', 'page 1 of b.pdf', 'thumb S0000000000d', 'close', 'discard S0000000000c.pdf']);
+    expect(r.calls.slice(6)).toEqual(['add b.pdf as S0000000000c', 'selfTest', 'open S0000000000c.pdf', 'page 1 of b.pdf', 'thumb S0000000000d', 'close', 'discard S0000000000c.pdf', 'unthumb S0000000000d']);
+    // The thumbnail of the file that was added stays; the unfinished file's is gone.
+    expect([...r.thumbs.keys()]).toEqual(['S0000000000b']);
     expect(r.calls.some((call) => call.startsWith('add c.pdf'))).toBe(false);
   });
 

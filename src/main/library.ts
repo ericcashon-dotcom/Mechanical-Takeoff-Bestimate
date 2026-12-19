@@ -61,6 +61,11 @@ export interface LibraryDeps {
   readonly maxProjectFileBytes?: number;
   /** Writes the rescue copy after a failed save (section 6). Without it no copy is written (unit tests of other things). */
   readonly rescue?: RescueWriter;
+  /**
+   * Called once a project has opened from its own project.json (not awaited; it must not
+   * throw): main clears the files no project file names out of sources\ and thumbs\ there.
+   */
+  readonly afterOpen?: (entry: ProjectEntry) => void;
 }
 
 export interface Library {
@@ -278,6 +283,7 @@ export function createLibrary(deps: LibraryDeps): Library {
       if (removed.length > 0) log.info(`removed ${String(removed.length)} stale temp file(s) in "${entry.folderName}"`);
       entry.open = true;
       entry.openedAt = utcStamp(now());
+      deps.afterOpen?.(entry);
       const { file, migratedFrom } = outcome.result;
       return { ok: true, file, openedFrom: 'project', ...(migratedFrom !== undefined ? { migratedFrom } : {}) };
     },

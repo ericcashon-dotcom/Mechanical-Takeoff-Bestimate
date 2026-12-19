@@ -183,6 +183,7 @@ export async function createElectronPlatform(options: ElectronPlatformOptions = 
     thumbs: {
       read: async (h, sheetId) => toBlob(unwrap(await native.thumbsRead(h, sheetId)), THUMB_MEDIA_TYPE),
       write: async (h, sheetId, bytes) => unwrap(await native.thumbsWrite(h, sheetId, bytes)),
+      discard: async (h, sheetId) => unwrap(await native.thumbsDiscard(h, sheetId)),
     },
     shell: {
       onCloseRequested: (cb) => {

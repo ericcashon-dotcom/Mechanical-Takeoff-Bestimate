@@ -18,6 +18,8 @@ export const REFUSAL_TOKEN_MISMATCH = 'the picked file does not match what was p
 export const REFUSAL_NOT_DISCARDABLE = 'this file was not added in this run of the program, or a save has named it since; it is not deleted';
 /** A second `thumbs.write` for the same sheet. */
 export const REFUSAL_THUMB_EXISTS = 'this sheet already has a thumbnail; a stored thumbnail is never replaced';
+/** `thumbs.discard` on anything but a thumbnail of this run whose sheet no save has named. */
+export const REFUSAL_THUMB_NOT_DISCARDABLE = 'this thumbnail was not written in this run of the program, or a save has named its sheet since; it is not deleted';
 /** A second Add files dialog while one is open. */
 export const REFUSAL_DIALOG_OPEN = 'the Add files dialog is already open';
 
