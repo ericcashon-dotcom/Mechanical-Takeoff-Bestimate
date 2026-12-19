@@ -17,7 +17,10 @@
  */
 import { _electron, chromium, expect, test as base } from '@playwright/test';
 import type { Browser, BrowserContext, ConsoleMessage, ElectronApplication, Page } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { built, repoRoot, tmpDir } from '../../../scripts/paths.mjs';
@@ -49,7 +52,12 @@ export interface LaunchExtras {
   readonly env?: Readonly<Record<string, string>>;
   /** Do not wait for the page to be idle (the test does its own waiting). */
   readonly noWait?: boolean;
-  /** Electron: start WITHOUT the test switch, as a user does. There is then no test hook, so nothing waits for idle. */
+  /**
+   * Electron: start WITHOUT the test switch, as a user does. There is then no test hook, so
+   * nothing waits for idle. The program is then reached through Chromium's debugging port,
+   * not through Playwright's Electron support, so `electronApp` is null (see
+   * `launchThroughDebuggingPort`).
+   */
   readonly noTestSwitch?: boolean;
 }
 
@@ -59,7 +67,7 @@ export interface AppUnderTest {
   readonly page: Page;
   /** Electron only; null on the browser backend. */
   readonly storage: StoragePaths | null;
-  /** Electron only; null on the browser backend. */
+  /** Electron only; null on the browser backend, and when started with `noTestSwitch`. */
   readonly electronApp: ElectronApplication | null;
   /**
    * Closes the program and starts it again. Electron: on the same storage, so everything
@@ -167,6 +175,106 @@ export function rootArgs(): string[] {
   return process.platform === 'linux' && process.getuid?.() === 0 ? ['--no-sandbox'] : [];
 }
 
+/** A program started outside Playwright's Electron support and reached through its debugging port. */
+interface DebugPortLaunch {
+  readonly child: ChildProcess;
+  readonly browser: Browser;
+  readonly page: Page;
+}
+
+/**
+ * Starts the program as a user does (no test switch) and attaches through Chromium's
+ * debugging port (`--remote-debugging-port=0`, the port the program picks itself, read from
+ * its "DevTools listening on" line), with `chromium.connectOverCDP`.
+ *
+ * Why not `_electron.launch()`: without the test switch the program does not honour the
+ * 400 ms window delay (`TEST_DELAY_WINDOW_ENV`; a user never gets it), and attaching
+ * Playwright's Electron support to a packaged build whose window appears during the attach
+ * hung 11 launches of 62 in the toolchain spike, and once on the Windows runner (a 60 s
+ * timeout in security.spec.ts). The debugging-port route attaches after the program has
+ * started, so there is no such race: 6 of 6 in the spike (docs/spikes/electron-toolchain.md,
+ * section 4). It cannot reach the main process, which the tests that use it do not need.
+ */
+async function launchThroughDebuggingPort(storage: StoragePaths, extras: LaunchExtras, onStderr: (text: string) => void): Promise<DebugPortLaunch> {
+  const { args } = electronCommand(storage, [...(extras.args ?? []), '--remote-debugging-port=0'], false);
+  const child = spawn(electronBinary(), [...args, ...rootArgs()], { cwd: repoRoot, env: electronEnv(storage, extras.env), stdio: ['ignore', 'ignore', 'pipe'] });
+  let seen = '';
+  const endpoint = new Promise<string>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the program did not open its debugging port within 60 s')), 60_000);
+    child.stderr?.on('data', (chunk: Buffer) => {
+      const text = chunk.toString();
+      onStderr(text);
+      seen += text;
+      const match = /DevTools listening on (ws:\/\/\S+)/.exec(seen);
+      if (match?.[1] !== undefined) {
+        clearTimeout(timer);
+        resolve(match[1]);
+      }
+    });
+    child.once('exit', (code) => {
+      clearTimeout(timer);
+      reject(new Error(`the program ended (exit code ${String(code)}) before it opened its debugging port`));
+    });
+  });
+  try {
+    const ws = await endpoint;
+    // Attach only once the window's page exists: attaching while it is being created is the
+    // race that hangs (it hung 1 launch in 30 here when the attach came at once).
+    const port = new URL(ws).port;
+    const deadline = Date.now() + 60_000;
+    while (!(await debugTargets(port)).some((t) => t.type === 'page' && t.url.startsWith('app://'))) {
+      if (Date.now() > deadline) throw new Error('the program did not open its window within 60 s');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const browser = await chromium.connectOverCDP(ws, { timeout: 60_000 });
+    const context = browser.contexts()[0];
+    if (context === undefined) throw new Error('the program has no browser context');
+    let page = context.pages().find((p) => p.url().startsWith('app://'));
+    while (page === undefined) {
+      if (Date.now() > deadline) throw new Error('the program did not open its window within 60 s');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      page = context.pages().find((p) => p.url().startsWith('app://'));
+    }
+    return { child, browser, page };
+  } catch (err) {
+    // Never leave a half-started Electron behind.
+    child.kill('SIGKILL');
+    throw err;
+  }
+}
+
+/** The debugging port's list of targets (pages, workers), or [] when it does not answer yet. Local only. */
+function debugTargets(port: string): Promise<{ type: string; url: string }[]> {
+  return new Promise((resolve) => {
+    const request = http.get({ host: '127.0.0.1', port: Number(port), path: '/json/list', timeout: 5_000 }, (response) => {
+      let body = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk: string) => (body += chunk));
+      response.on('end', () => {
+        try {
+          resolve(JSON.parse(body) as { type: string; url: string }[]);
+        } catch {
+          resolve([]);
+        }
+      });
+    });
+    request.on('timeout', () => request.destroy());
+    request.on('error', () => resolve([]));
+  });
+}
+
+/** Ends a program started by `launchThroughDebuggingPort`: disconnects, then ends the process (10 s, then by force). */
+async function endDebugPortLaunch(launch: DebugPortLaunch): Promise<void> {
+  await launch.browser.close().catch(() => undefined);
+  const { child } = launch;
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
+  child.kill();
+  const timer = setTimeout(() => child.kill('SIGKILL'), 10_000);
+  await exited;
+  clearTimeout(timer);
+}
+
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   staticServer: [
     // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form
@@ -205,6 +313,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     let page: Page | null = null;
     let electronApp: ElectronApplication | null = null;
     let context: BrowserContext | null = null;
+    let debugPort: DebugPortLaunch | null = null;
     let stderr = '';
 
     const watch = (p: Page): void => {
@@ -226,7 +335,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     };
 
     const start = async (extras: LaunchExtras): Promise<void> => {
-      if (kind === 'electron' && storage !== null) {
+      if (kind === 'electron' && storage !== null && extras.noTestSwitch === true) {
+        debugPort = await launchThroughDebuggingPort(storage, extras, (text) => (stderr += text));
+        page = debugPort.page;
+        watch(page);
+      } else if (kind === 'electron' && storage !== null) {
         const { executablePath, args } = electronCommand(storage, extras.args, extras.noTestSwitch !== true);
         electronApp = await _electron.launch({
           ...(executablePath !== undefined ? { executablePath } : {}),
@@ -256,6 +369,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     };
 
     const close = async (): Promise<void> => {
+      if (debugPort !== null) {
+        const closing = debugPort;
+        debugPort = null;
+        await endDebugPortLaunch(closing);
+      }
       if (electronApp !== null) {
         const closing = electronApp;
         electronApp = null;
