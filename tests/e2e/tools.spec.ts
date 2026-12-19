@@ -148,6 +148,24 @@ test('Space pans whatever was clicked last and never adds a point; Esc and C cle
   await expect(page.getByTestId('cal-dialog')).toHaveCount(0);
   expect((await documentNow(app)).sheets[second]?.calibration).toBeNull();
 
+  // ---- A typed distance that reads back as 0'-0" is refused in plain words ------------------------
+  const raster = (await documentNow(app)).sheets[second]?.raster;
+  if (raster === undefined) throw new Error('no second sheet');
+  await clickSheet(app, { x: raster.widthPx * 0.3 + 0.25, y: raster.heightPx * 0.5 + 0.5 });
+  await clickSheet(app, { x: raster.widthPx * 0.7 + 0.25, y: raster.heightPx * 0.5 + 0.5 });
+  await expect(page.getByTestId('cal-distance-input')).toBeFocused();
+  await page.keyboard.type('0.001');
+  const echo = page.getByTestId('cal-parse-echo');
+  await expect(echo).toHaveAttribute('data-state', 'refused');
+  await expect(echo).toHaveText(`That distance reads as ${formatFeetInches(0, { precision: 1 / 16 })}: it is less than 1/32 of an inch. Type the real distance between the two points, for example 40' 6".`);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('cal-dialog')).toBeVisible();
+  expect((await documentNow(app)).sheets[second]?.calibration, 'no scale from a distance of 0').toBeNull();
+  await page.screenshot({ path: shot(app, 'distance-reads-as-zero') });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('cal-dialog')).toHaveCount(0);
+  expect((await canvasFacts(app)).tool).toEqual({ id: 'calibrate', state: 'idle' });
+
   // ---- Measure on a sheet without a scale: why there is no length, and nothing made ----------------
   const docBeforeMeasure = await documentNow(app);
   await page.keyboard.press('m');
